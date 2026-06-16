@@ -15,4 +15,3 @@ This project demonstrates how two neural networks (Alice and Bob) can learn to d
 2. Install dependencies:
 ```bash
    pip install -r requirements.txt# Neural-Cryptography
-# Neural-Cryptography
