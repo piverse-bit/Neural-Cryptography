@@ -1,0 +1,144 @@
+%% glossary_entries.tex
+%% Acronyms and Glossary entries for the ENCF documentation
+
+%% ──────────────── ACRONYMS ─────────────────────────────────────
+
+\newacronym{encf}{ENCF}{Evolutionary Neural Cryptography Framework}
+\newacronym{nn}{NN}{Neural Network}
+\newacronym{gan}{GAN}{Generative Adversarial Network}
+\newacronym{rl}{RL}{Reinforcement Learning}
+\newacronym{ea}{EA}{Evolutionary Algorithm}
+\newacronym{gp}{GP}{Genetic Programming}
+\newacronym{ga}{GA}{Genetic Algorithm}
+\newacronym{es}{ES}{Evolution Strategy}
+\newacronym{map}{MAP}{Maximum A Posteriori}
+\newacronym{mle}{MLE}{Maximum Likelihood Estimation}
+\newacronym{kl}{KL}{Kullback--Leibler}
+\newacronym{mi}{MI}{Mutual Information}
+\newacronym{dag}{DAG}{Directed Acyclic Graph}
+\newacronym{ast}{AST}{Abstract Syntax Tree}
+\newacronym{cfg}{CFG}{Context-Free Grammar}
+\newacronym{api}{API}{Application Programming Interface}
+\newacronym{ui}{UI}{User Interface}
+\newacronym{cli}{CLI}{Command-Line Interface}
+\newacronym{aes}{AES}{Advanced Encryption Standard}
+\newacronym{des}{DES}{Data Encryption Standard}
+\newacronym{rsa}{RSA}{Rivest--Shamir--Adleman}
+\newacronym{ecc}{ECC}{Elliptic Curve Cryptography}
+\newacronym{ots}{OTS}{One-Time Signature}
+\newacronym{prf}{PRF}{Pseudo-Random Function}
+\newacronym{prg}{PRG}{Pseudo-Random Generator}
+\newacronym{nist}{NIST}{National Institute of Standards and Technology}
+\newacronym{sts}{STS}{Statistical Test Suite}
+\newacronym{elo}{ELO}{Elo Rating System}
+\newacronym{uml}{UML}{Unified Modelling Language}
+\newacronym{json}{JSON}{JavaScript Object Notation}
+\newacronym{yaml}{YAML}{YAML Ain't Markup Language}
+\newacronym{sql}{SQL}{Structured Query Language}
+\newacronym{mlp}{MLP}{Multilayer Perceptron}
+\newacronym{lstm}{LSTM}{Long Short-Term Memory}
+\newacronym{cnn}{CNN}{Convolutional Neural Network}
+\newacronym{sgd}{SGD}{Stochastic Gradient Descent}
+\newacronym{adam}{ADAM}{Adaptive Moment Estimation}
+\newacronym{bpp}{BPP}{Bits Per Permutation}
+\newacronym{ber}{BER}{Bit Error Rate}
+\newacronym{snr}{SNR}{Signal-to-Noise Ratio}
+\newacronym{rng}{RNG}{Random Number Generator}
+\newacronym{prng}{PRNG}{Pseudo-Random Number Generator}
+\newacronym{sec}{SEC}{Security Evaluation Coefficient}
+\newacronym{fifo}{FIFO}{First-In First-Out}
+
+%% ──────────────── GLOSSARY ENTRIES ────────────────────────────
+
+\newglossaryentry{operation_graph}{
+  name={operation graph},
+  description={A \gls{dag} whose nodes represent primitive
+    cryptographic or mathematical operations and whose edges represent
+    data-flow dependencies. An operation graph uniquely encodes an
+    encryption or decryption algorithm as a mutable data structure}
+}
+
+\newglossaryentry{mutation_operator}{
+  name={mutation operator},
+  description={A function $\mu: \mathcal{G} \to \mathcal{G}$ that
+    transforms one operation graph into another while preserving
+    structural validity. Mutation operators are the atomic building
+    blocks of the evolution engine}
+}
+
+\newglossaryentry{fitness_landscape}{
+  name={fitness landscape},
+  description={A mapping from the space of all valid operation graphs to
+    a scalar fitness value. The topology of the landscape (ruggedness,
+    neutrality, deceptiveness) determines the difficulty of evolutionary
+    search}
+}
+
+\newglossaryentry{invertibility}{
+  name={invertibility},
+  description={The property of an operation graph $G_\Enc$ guaranteeing
+    the existence of a complementary graph $G_\Dec$ such that
+    $\Dec(\Enc(P, k), k) = P$ for all plaintexts $P$ and keys $k$}
+}
+
+\newglossaryentry{coevolution}{
+  name={co-evolution},
+  description={An evolutionary dynamic in which the fitness of one
+    population is determined, at least in part, by interactions with one
+    or more other co-evolving populations. In the ENCF, \Alice\ and
+    \Bob\ co-evolve with \Eve\ in an adversarial setting}
+}
+
+\newglossaryentry{tournament}{
+  name={tournament},
+  description={A structured competition between evolved cryptographic
+    lineages evaluated under standardised security and performance metrics.
+    Tournament results produce rankings used to guide further evolutionary
+    pressure}
+}
+
+\newglossaryentry{avalanche_effect}{
+  name={avalanche effect},
+  description={A desirable property of cryptographic functions whereby a
+    single-bit change in the plaintext or key causes, on average,
+    50\,\% of the ciphertext bits to change. The strict avalanche
+    criterion (SAC) formalises this requirement}
+}
+
+\newglossaryentry{confusion}{
+  name={confusion},
+  description={Shannon's principle that the relationship between the key
+    and the ciphertext should be as complex and involved as possible,
+    making key deduction from ciphertext statistically intractable}
+}
+
+\newglossaryentry{diffusion}{
+  name={diffusion},
+  description={Shannon's principle that redundancy in the plaintext
+    should be spread out over the ciphertext, obscuring statistical
+    structure. Diffusion is typically achieved through permutation and
+    mixing operations}
+}
+
+\newglossaryentry{elo_rating}{
+  name={Elo rating},
+  description={A method for calculating the relative skill levels of
+    players in zero-sum games, adapted here for ranking evolved
+    cryptographic lineages based on pairwise competition outcomes}
+}
+
+\newglossaryentry{primitives}{
+  name={primitive operations},
+  description={The atomic building blocks available to the mutation
+    engine and algorithm representation: bitwise XOR, modular addition,
+    rotation, substitution, transposition, and others drawn from the
+    primitive library}
+}
+
+\newglossaryentry{selection_pressure}{
+  name={selection pressure},
+  description={The degree to which fitter individuals are favoured over
+    less fit individuals during the selection phase of an evolutionary
+    algorithm. High selection pressure accelerates convergence but may
+    reduce diversity}
+}

@@ -1,0 +1,272 @@
+%% sections/09_phase8_coevolution.tex
+%% Chapter 9: Co-evolution
+
+\chapter{Phase 8: Co-evolutionary Dynamics}
+\label{chap:coevolution}
+
+\epigraph{%
+  \textit{``It takes all the running you can do, to keep in the
+  same place. If you want to get somewhere else, you must run at
+  least twice as fast as that!''}
+}{Lewis Carroll, \textit{Through the Looking-Glass}}
+
+\section{Introduction}
+\label{sec:coev-intro}
+
+Co-evolution is the defining characteristic of the encf that
+distinguishes it from both classical cipher design and the Phase~0
+baseline. When \Alice, \Bob, and \Eve\ evolve simultaneously and their
+fitness functions are coupled---\Alice's fitness depends on \Eve's
+failure, and \Eve's fitness depends on \Alice's encryption---the
+system exhibits co-evolutionary dynamics that are qualitatively richer
+and more complex than any single-population evolutionary system.
+
+This chapter provides a formal analysis of these dynamics, including
+population models, game-theoretic stability analysis, and practical
+generation scheduling algorithms.
+
+\section{The Three-Population Co-evolutionary Model}
+\label{sec:coev-model}
+
+\subsection{Population Definitions}
+
+At generation $g$, the encf maintains three populations:
+
+\begin{align}
+  \Pop_A^{(g)} &= \{G_{\Enc,1}^{(g)}, \ldots, G_{\Enc,N_A}^{(g)}\}
+    && \text{(\Alice's encryption population)} \\
+  \Pop_B^{(g)} &= \{G_{\Dec,1}^{(g)}, \ldots, G_{\Dec,N_B}^{(g)}\}
+    && \text{(\Bob's decryption population)} \\
+  \Pop_E^{(g)} &= \{G_{E,1}^{(g)}, \ldots, G_{E,N_E}^{(g)}\}
+    && \text{(\Eve's attack population)}
+\end{align}
+
+The populations have sizes $N_A, N_B, N_E$ (typically equal, though
+asymmetric configurations are supported).
+
+\subsection{Co-evolutionary Fitness Coupling}
+
+The fitness of each individual depends on individuals in the other
+populations through pairwise evaluation:
+
+\begin{align}
+  \Fitness_A(G_\Enc, \Pop_B, \Pop_E) &=
+    \bar\varepsilon_B(G_\Enc, \Pop_B)^{-1} \cdot
+    \overline{\mathcal{L}}_E(G_\Enc, \Pop_E) \\
+  \Fitness_B(G_\Dec, \Pop_A) &=
+    1 - \bar\varepsilon_B(\Pop_A, G_\Dec) \\
+  \Fitness_E(G_E, \Pop_A) &=
+    1 - \bar{\mathcal{L}}_E(G_E, \Pop_A),
+\end{align}
+
+where $\bar\varepsilon_B(G_\Enc, \Pop_B)$ is the mean reconstruction
+error of \Bob's population against $G_\Enc$, and
+$\overline{\mathcal{L}}_E(G_\Enc, \Pop_E)$ is the mean attack loss
+of \Eve's population against $G_\Enc$.
+
+\section{Game-Theoretic Analysis}
+\label{sec:coev-gametheory}
+
+\subsection{The Co-evolutionary Game}
+
+The encf co-evolutionary system can be modelled as an
+evolutionary game with three players. Define:
+\begin{itemize}
+  \item Strategy sets $\mathcal{S}_A, \mathcal{S}_B, \mathcal{S}_E$
+    as the spaces of valid TCOGs for each agent;
+  \item Payoff functions $u_A, u_B, u_E$ as the fitness functions
+    defined above;
+  \item The game $\Gamma = (\mathcal{S}_A \times \mathcal{S}_B
+    \times \mathcal{S}_E,\; u_A, u_B, u_E)$.
+\end{itemize}
+
+\begin{definition}[Nash Equilibrium in ENCF]
+  \label{def:nash}
+  A strategy triple $(G_\Enc^*, G_\Dec^*, G_E^*)$ is a Nash equilibrium
+  of $\Gamma$ if:
+  \begin{align}
+    u_A(G_\Enc^*, G_\Dec^*, G_E^*) &\geq
+      u_A(G_\Enc, G_\Dec^*, G_E^*)\; \forall G_\Enc, \\
+    u_B(G_\Enc^*, G_\Dec^*, G_E^*) &\geq
+      u_B(G_\Enc^*, G_\Dec, G_E^*)\; \forall G_\Dec, \\
+    u_E(G_\Enc^*, G_\Dec^*, G_E^*) &\geq
+      u_E(G_\Enc^*, G_\Dec^*, G_E)\; \forall G_E.
+  \end{align}
+\end{definition}
+
+\begin{proposition}[Existence of Nash Equilibrium]
+  \label{prop:nash-exist}
+  If the strategy spaces $\mathcal{S}_A, \mathcal{S}_B, \mathcal{S}_E$
+  are compact and the payoff functions are continuous, a Nash equilibrium
+  exists by Nash's theorem. In the discrete TCOG setting, the finite
+  strategy space over bounded complexity guarantees existence of a
+  Nash equilibrium in mixed strategies.
+\end{proposition}
+
+\subsection{Evolutionary Stability}
+
+In the context of evolutionary game theory, a stronger stability concept
+is the \emph{evolutionarily stable strategy} (ESS):
+
+\begin{definition}[Evolutionary Stable Strategy]
+  \label{def:ess}
+  A mixed strategy $\mathbf{p}^* = (p_A^*, p_B^*, p_E^*)$ over
+  $\mathcal{S}_A \times \mathcal{S}_B \times \mathcal{S}_E$ is an ESS
+  if, for any mutant strategy $\mathbf{q} \neq \mathbf{p}^*$:
+  \begin{equation}
+    u_i(\mathbf{p}^*, \mathbf{p}^*) \geq u_i(\mathbf{q}, \mathbf{p}^*)
+    \quad \forall i \in \{A, B, E\},
+  \end{equation}
+  with strict inequality if $u_i(\mathbf{q}, \mathbf{p}^*) =
+  u_i(\mathbf{p}^*, \mathbf{p}^*)$.
+\end{definition}
+
+Whether the encf co-evolutionary dynamics converge to an ESS or
+exhibit Red Queen cycling is an empirical question addressed by the
+experiments in Chapter~\ref{chap:tournament}.
+
+\section{Selection Strategies}
+\label{sec:coev-selection}
+
+\subsection{Tournament Selection}
+
+Within each population, selection is performed using $k$-tournament
+selection: $k$ individuals are drawn uniformly at random, and the
+fittest among them is selected for reproduction.
+
+\begin{equation}
+  P(\text{select } x) =
+    \sum_{j=1}^{N} \binom{N-1}{k-1}^{-1}
+    \binom{j-1}{k-1}
+    \cdot \mathbf{1}[x \text{ has rank } j],
+  \label{eq:tournament-selection}
+\end{equation}
+
+where the rank is computed within the current generation's population.
+The selection pressure increases with $k$; the default is $k=5$.
+
+\subsection{Elitism}
+
+The top-$e$ individuals (by fitness) in each population are preserved
+unchanged into the next generation, where $e = \lfloor e_{\text{frac}}
+\cdot N \rfloor$ and $e_{\text{frac}} = 0.1$ by default. Elitism
+prevents fitness regression across generations.
+
+\subsection{Host-Parasite Co-selection}
+
+For the \Alice/\Eve\ pair, a host-parasite co-selection scheme is
+applied: each \Alice\ individual is evaluated against the $k_E$ best
+\Eve\ attackers (``parasites''), and each \Eve\ individual is
+evaluated against the $k_A$ best \Alice\ encryptors (``hosts''). This
+ensures that evolutionary pressure is applied by the strongest
+representatives of each opposing population.
+
+\section{Population Dynamics Model}
+\label{sec:coev-dynamics}
+
+\subsection{Replicator Equation Approximation}
+
+The continuous-time dynamics of the co-evolutionary populations can be
+approximated by the replicator equation from evolutionary game theory:
+
+\begin{equation}
+  \dot{p}_{A,i} = p_{A,i}\!\left[u_A(s_i, \mathbf{p}) -
+    \bar{u}_A(\mathbf{p})\right],
+  \label{eq:replicator}
+\end{equation}
+
+where $p_{A,i}$ is the proportion of strategy $s_i$ in \Alice's
+population, $u_A(s_i, \mathbf{p})$ is its payoff against the current
+mixed strategy profile $\mathbf{p}$, and $\bar{u}_A$ is the mean payoff.
+Analogous equations hold for $\Pop_B$ and $\Pop_E$.
+
+The replicator equation predicts that strategies with above-average
+payoff grow in frequency while below-average strategies decline.
+In the presence of cycling dynamics, the replicator equation exhibits
+oscillatory solutions---a formal prediction that is tested empirically.
+
+\section{Generation Scheduling}
+\label{sec:coev-schedule}
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} Co-evolutionary Generation Loop
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Config $,
+_B^{(0)}, _E^{(0)}$}
+Output: Evolutionary record $
+$}{
+// Phase A: Evaluate fitness (co-evolutionary)
+$}{
+$_A(G_) $ CoEvalA($G_$,
+$_B^{(g-1)}$, $_E^{(g-1)}$)
+}
+$}{
+$_B(G_) $ CoEvalB($G_$,
+$_A^{(g-1)}$)
+}
+$}{
+$_E(G_E) $ CoEvalE($G_E$,
+$_A^{(g-1)}$)
+}
+// Phase B: Selection and reproduction
+$_A^{(g)} $ SelectAndMutate(
+$_A^{(g-1)}$, AliceAgent)
+$_B^{(g)} $ BobTrack(
+$_B^{(g-1)}$, $_A^{(g)}$)
+$_E^{(g)} $ SelectAndMutate(
+$_E^{(g-1)}$, EveAgent)
+// Phase C: Logging and checkpointing
+$$.log(g, $_A^{(g)}, _B^{(g)}, _E^{(g)}$)
+} = 0$}{
+Checkpoint.save(g, $_A, _B, _E$, AgentWeights)
+}
+}
+return $$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{Co-evolutionary Generation Loop}\label{alg:coev-generation}
+\end{figure}
+
+
+\section{Convergence Criteria}
+\label{sec:coev-convergence}
+
+The co-evolutionary system is considered to have converged when one of:
+
+\begin{enumerate}
+  \item \textbf{Equilibrium convergence:} all three populations'
+    diversity indices fall below $D_{\min}$ simultaneously, and the
+    mean fitness of each population changes by less than $\delta_f$
+    over $\tau_{\text{conv}}$ consecutive generations;
+  \item \textbf{Cycling detection:} the fitness trajectory exhibits
+    periodic oscillations with period $T_{\text{cycle}}$ detected by
+    autocorrelation analysis;
+  \item \textbf{Budget exhaustion:} $G_{\max}$ generations reached.
+\end{enumerate}
+
+\section{Summary}
+\label{sec:coev-summary}
+
+This chapter has provided a rigorous treatment of the co-evolutionary
+dynamics of the encf:
+\begin{itemize}
+  \item Three-population model with coupled fitness functions;
+  \item Game-theoretic formulation with Nash equilibrium and ESS concepts;
+  \item Tournament selection with elitism and host-parasite co-selection;
+  \item Replicator equation approximation for continuous-time analysis;
+  \item Complete generation scheduling algorithm;
+  \item Convergence criteria covering equilibrium, cycling, and budget.
+\end{itemize}
+
+\index{co-evolution}
+\index{Nash equilibrium}
+\index{evolutionary stable strategy}
+\index{replicator equation}
+\index{tournament selection}
+\index{Red Queen dynamics}

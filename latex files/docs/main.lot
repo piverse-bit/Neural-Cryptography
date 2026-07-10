@@ -1,0 +1,34 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Selected milestones in the history of cryptographic co-evolution between cipher design and cryptanalysis.}}{20}{table.1.1}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Chapter overview and recommended reading paths.}}{26}{table.1.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Phase~0 hyperparameter configuration.}}{35}{table.2.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Design patterns used in the encf and their application contexts.}}{44}{table.3.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Example $2^3$ full factorial design for evolution hyperparameter experiments.}}{48}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Benchmark algorithms used for security metric comparison.}}{51}{table.4.2}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Core primitive operation library. $n$ denotes bit-width; $k_i$ denotes key sub-block of width $w$.}}{56}{table.5.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Taxonomy of TCOG mutation operators.}}{59}{table.6.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {11.1}{\ignorespaces Benchmark security metrics for context.}}{86}{table.11.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {12.1}{\ignorespaces NIST STS tests applied in the ENCF security evaluation.}}{91}{table.12.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {14.1}{\ignorespaces Open research problems in the ENCF programme.}}{100}{table.14.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{Complete mathematical notation used throughout this monograph. }}{103}{table.A.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{Complete TCOG primitive operation library. }}{105}{table.B.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Default hyperparameter values across all encf phases.}}{109}{table.D.1}%
+\addvspace {10\p@ }

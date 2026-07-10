@@ -1,0 +1,233 @@
+%% sections/08_phase7_eve_evolution.tex
+%% Chapter 8: Eve Evolution
+
+\chapter{Phase 7: \Eve\ Evolution}
+\label{chap:eve}
+
+\epigraph{%
+  \textit{``The best attack is one that was not anticipated.''}
+}{attributed to Sun Tzu}
+
+\section{Introduction}
+\label{sec:eve-intro}
+
+\Eve\ is the adversarial agent of the encf. Her task is to
+develop effective cryptanalytic techniques against \Alice's current
+encryption, without access to the shared key. Unlike \Alice\ and \Bob,
+who co-operate, \Eve\ competes against them. Her evolution is driven
+by the adversarial signal: every time \Alice\ successfully hides
+information from \Eve, \Eve\ receives a negative reward; every time
+\Eve\ recovers plaintext bits, she receives a positive reward.
+
+This chapter describes \Eve's adaptive cryptanalysis framework,
+including her attack memory, failure analysis, transfer learning
+mechanism, and the formal model of her evolving attack capability.
+
+\section{Formal Model of Adaptive Cryptanalysis}
+\label{sec:eve-formal}
+
+\subsection{Eve's Attack Space}
+
+\Eve's attack is modelled as a neural network $f_E(\cdot; \theta_E)$
+parameterised by weights $\theta_E$. Unlike the Phase~0 \Eve, the
+encf's \Eve\ is not a fixed architecture: her architecture
+is itself subject to evolutionary search, allowing her to adapt not
+just her weights but her structural approach to cryptanalysis.
+
+\Eve's attack graph $G_E$ is an asymmetric TCOG: it takes only
+ciphertext $C$ as input (no key) and produces a plaintext estimate:
+
+\begin{equation}
+  \tilde{P} = G_E(C;\, \theta_E) \in [-1, 1]^n.
+  \label{eq:eve-attack}
+\end{equation}
+
+Her loss (to be minimised) is the reconstruction error:
+
+\begin{equation}
+  \mathcal{L}_E =
+    \frac{1}{n} \norm{\tilde{P} - P}_1 \in [0, 1].
+  \label{eq:eve-loss-formal}
+\end{equation}
+
+\subsection{Attack Success Metric}
+
+The primary metric for \Eve's success is the \emph{per-bit advantage}:
+
+\begin{equation}
+  \text{Adv}_E = \abs{\PP[\tilde{P}_i = P_i] - 0.5} \in [0, 0.5],
+  \label{eq:eve-advantage}
+\end{equation}
+
+where $\text{Adv}_E = 0$ corresponds to random guessing (security
+achieved) and $\text{Adv}_E = 0.5$ corresponds to perfect decryption
+(complete cryptanalytic break).
+
+\section{Attack Memory and History}
+\label{sec:eve-memory}
+
+\subsection{Attack Archive}
+
+\Eve\ maintains a persistent \emph{attack archive} $\mathcal{A}_E$:
+a collection of (encryption graph, attack graph, advantage) triples:
+
+\begin{equation}
+  \mathcal{A}_E = \{(G_\Enc^{(i)}, G_E^{(i)}, \text{Adv}_E^{(i)})\}_{i=1}^M,
+  \label{eq:attack-archive}
+\end{equation}
+
+where $M$ is the archive size (capped at a maximum to prevent unbounded
+growth). The archive serves two purposes:
+\begin{enumerate}
+  \item \textbf{Transfer learning:} when \Alice\ produces a new
+    encryption graph similar to a previously encountered one, \Eve\
+    can initialise her attack from a known effective starting point;
+  \item \textbf{Failure analysis:} by analysing which attack patterns
+    failed against which encryption structures, \Eve\ can avoid
+    repeating ineffective strategies.
+\end{enumerate}
+
+\subsection{Similarity-Guided Initialisation}
+
+When \Eve\ encounters a new encryption graph $G_\Enc^{(g)}$, she
+initialises her attack by:
+
+\begin{align}
+  G_E^{(0)} &= G_E^{(i^*)} \quad \text{where} \notag \\
+  i^* &= \arg\min_{i \in \mathcal{A}_E}
+    d(G_\Enc^{(g)}, G_\Enc^{(i)}),
+  \label{eq:eve-init}
+\end{align}
+
+using the TCOG edit distance of Definition~\ref{def:graph-edit}.
+If the archive is empty or the closest match has distance greater
+than a threshold $d_{\text{thresh}}$, \Eve\ initialises from a
+random attack graph.
+
+\section{Transfer Learning for Cryptanalysis}
+\label{sec:eve-transfer}
+
+\subsection{Meta-Learning Framework}
+
+\Eve's transfer learning is formalised as a meta-learning problem
+\citep{Sutton2018}: she learns a \emph{prior} over attack strategies
+that can be rapidly adapted to new encryption graphs with minimal
+evaluation budget.
+
+The meta-learning objective for \Eve\ is:
+
+\begin{equation}
+  \min_{\theta_E} \sum_{g=1}^{G} \mathcal{L}_E\!\left(
+    G_E^{(g)},\, G_\Enc^{(g)};\,
+    \text{finetune}(\theta_E, G_\Enc^{(g)}, \Delta_{\text{budget}})
+  \right),
+  \label{eq:eve-metalearning}
+\end{equation}
+
+where $\text{finetune}(\theta_E, G_\Enc^{(g)}, \Delta)$ denotes $\Delta$
+gradient steps of adaptation from the meta-learned prior $\theta_E$ to
+the specific encryption $G_\Enc^{(g)}$.
+
+\subsection{Structural Pattern Library}
+
+In addition to weight-level transfer, \Eve\ maintains a
+\emph{structural pattern library}: a catalogue of sub-graph patterns
+in encryption graphs that have been associated with high attack success.
+These patterns serve as ``fingerprints'' of cryptographic weakness.
+
+\begin{definition}[Cryptographic Weakness Pattern]
+  \label{def:weakness}
+  A cryptographic weakness pattern is a sub-graph $P_w = (V_w, E_w)$
+  of a TCOG, together with an associated vulnerability type
+  $\upsilon \in \{\text{linear, differential, algebraic, structural}\}$
+  and an estimated advantage $\widehat{\text{Adv}} \in [0, 0.5]$.
+\end{definition}
+
+When a new encryption graph $G_\Enc$ is encountered, the pattern
+library is searched for matching sub-graphs. Any detected patterns
+inform \Eve's attack strategy selection.
+
+\section{Failure Analysis}
+\label{sec:eve-failure}
+
+\Eve\ maintains a \emph{failure diary}: a structured log of
+cryptanalytic attempts that failed, annotated with the encryption
+graph features that correlated with failure:
+
+\begin{lstlisting}[language=Python, caption={Failure diary entry}]
+{
+  "enc_graph_id":   "a3f7b2d1",
+  "attack_graph_id": "x9c2e4f7",
+  "advantage_achieved": 0.001,
+  "evaluation_budget_used": 5000,
+  "enc_features": {
+    "node_count": 8,
+    "key_xor_count": 3,
+    "rotation_count": 2,
+    "sbox_count": 1,
+    "avalanche_coefficient": 0.492
+  },
+  "failure_hypothesis": "high_diffusion_layer",
+  "timestamp": "2024-03-01T15:22:01Z"
+}
+\end{lstlisting}
+
+Failure diary entries are used to train a \emph{failure predictor}:
+a classifier that estimates the probability that a given attack
+strategy will fail against a given encryption structure. This predictor
+prunes the attack search space, improving \Eve's evaluation efficiency.
+
+\section{Adaptive Attack Generation}
+\label{sec:eve-adaptive}
+
+\Eve's attack graph generation follows the same evolutionary machinery
+as \Alice's encryption graph generation, with adaptations:
+
+\begin{enumerate}
+  \item The fitness function is $\text{Adv}_E$ (advantage to maximise);
+  \item The graph is not subject to invertibility constraints (attack
+    graphs need not be invertible);
+  \item The search space includes \texttt{SHIFT} and other
+    non-invertible operations that are excluded from encryption graphs;
+  \item Transfer initialisation from the attack archive
+    (Section~\ref{sec:eve-memory}) replaces random initialisation.
+\end{enumerate}
+
+\section{Eve's Evolutionary Dynamics}
+\label{sec:eve-dynamics}
+
+\Eve's evolution exhibits a characteristic pattern across generations:
+
+\begin{itemize}
+  \item \textbf{Early generations:} \Eve\ achieves moderate advantage
+    against early, simple encryption graphs. Her attack archive grows;
+  \item \textbf{Middle generations:} as \Alice's encryption improves,
+    \Eve's advantage decreases. Transfer learning begins contributing
+    as the archive matures;
+  \item \textbf{Late generations:} \Eve\ specialises in detecting
+    structural patterns in \Alice's evolved encryption family. Arms
+    race dynamics emerge.
+\end{itemize}
+
+The long-term dynamics of this arms race are studied formally in
+Chapter~\ref{chap:coevolution}.
+
+\section{Summary}
+\label{sec:eve-summary}
+
+\Eve's adaptive cryptanalysis framework provides:
+\begin{itemize}
+  \item An evolutionary attack graph search over an unconstrained
+    operation graph space;
+  \item Persistent attack archive with similarity-guided initialisation;
+  \item Meta-learning for rapid adaptation to new encryption graphs;
+  \item Structural weakness pattern library for targeted attacks;
+  \item Failure analysis to prune the attack search space.
+\end{itemize}
+
+\index{Eve@\Eve}
+\index{attack archive}
+\index{transfer learning!cryptanalysis}
+\index{failure analysis}
+\index{advantage}
+\index{meta-learning}

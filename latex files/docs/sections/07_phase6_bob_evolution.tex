@@ -1,0 +1,208 @@
+%% sections/07_phase6_bob_evolution.tex
+%% Chapter 7: Bob Evolution
+
+\chapter{Phase 6: \Bob\ Evolution}
+\label{chap:bob}
+
+\epigraph{%
+  \textit{``A lock is only as good as the key that opens it.''}
+}{Traditional saying}
+
+\section{Introduction}
+\label{sec:bob-intro}
+
+\Bob\ is the decryption agent. His evolutionary task is to maintain
+a decryption algorithm $G_\Dec$ that correctly inverts \Alice's
+current encryption $G_\Enc$, even as \Alice\ continuously modifies her
+encryption. This presents a \emph{moving-target tracking} problem:
+\Bob\ must pursue a changing objective, adapt quickly to each new
+variant of \Alice's algorithm, and maintain decryption accuracy
+throughout the co-evolutionary process.
+
+\section{Formal Problem Statement}
+\label{sec:bob-problem}
+
+At each generation $g$, \Alice\ operates with encryption graph
+$G_\Enc^{(g)}$. \Bob's objective is to find or maintain a decryption
+graph $G_\Dec^{(g)}$ such that:
+
+\begin{equation}
+  \varepsilon_B^{(g)} =
+    \frac{1}{N_{\text{eval}}} \sum_{i=1}^{N_{\text{eval}}}
+    \frac{1}{n} \norm{G_\Dec^{(g)}(G_\Enc^{(g)}(P_i, k_i), k_i)
+    - P_i}_1
+    < \varepsilon_{\text{target}},
+  \label{eq:bob-objective}
+\end{equation}
+
+where $\varepsilon_{\text{target}} = 0.05$ (at most 5\% bit error rate)
+is the default correctness threshold.
+
+\subsection{Synchronisation Challenge}
+
+The fundamental challenge is that \Bob's decryption graph $G_\Dec$
+must track \Alice's encryption graph $G_\Enc$ despite:
+\begin{enumerate}
+  \item \Alice\ evolving at speed $\Delta_A$ mutations per generation;
+  \item \Bob\ having access only to \Alice's \emph{outputs}
+    (ciphertexts) and the shared key---not \Alice's graph structure;
+  \item The inverse graph $G_\Enc^{-1}$ being computable in theory
+    (Theorem~\ref{thm:invertibility}) but potentially expensive to
+    recompute from scratch after each mutation.
+\end{enumerate}
+
+\section{Inverse Graph Tracking}
+\label{sec:bob-tracking}
+
+\subsection{Structural Inversion}
+
+When \Alice\ applies a mutation $\mu$ to her encryption graph, the
+resulting change to the ideal decryption graph can often be computed
+analytically. Let $G_\Enc' = \mu(G_\Enc)$ and let $\Delta\mu$ be the
+\emph{induced decryption mutation}:
+
+\begin{proposition}[Induced Mutation Correspondence]
+  \label{prop:induced-mutation}
+  For each encryption mutation $\mu \in \{\textsc{Insert}, \textsc{Delete},
+  \textsc{Swap}, \textsc{MutateParam}\}$, there exists a corresponding
+  decryption mutation $\mu^{-1}$ such that:
+  \begin{equation}
+    (G_\Enc')^{-1} = \mu^{-1}(G_\Dec).
+  \end{equation}
+  The correspondence is:
+  \begin{itemize}
+    \item $\textsc{Insert}(e, t, \sigma)^{-1}
+      = \textsc{Insert}(e^{-1}, t^{-1}, \sigma^{-1})$;
+    \item $\textsc{Delete}(w)^{-1} = \textsc{Delete}(w^{-1})$;
+    \item $\textsc{Swap}(w_1, w_2)^{-1} = \textsc{Swap}(w_1^{-1}, w_2^{-1})$;
+    \item $\textsc{MutateParam}(w, \delta)^{-1}
+      = \textsc{MutateParam}(w^{-1}, -\delta)$.
+  \end{itemize}
+\end{proposition}
+
+This correspondence allows \Bob\ to maintain exact synchronisation with
+\Alice\ when \Alice's mutation history is known. In the co-evolutionary
+setting, \Alice's mutations are communicated to \Bob\ as part of the
+generation protocol (not as secret information, since the graph
+structure itself is public knowledge in the co-evolutionary model;
+only the key $k$ is secret).
+
+\subsection{Approximate Tracking via Evolutionary Search}
+
+When the structural correspondence cannot be directly applied (e.g.,
+due to \Alice\ applying multiple mutations simultaneously or using
+crossover), \Bob\ falls back to evolutionary search over the decryption
+graph space:
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} \Bob's Approximate Tracking Algorithm
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  New encryption graph $G_'$; current decryption graph
+$G_$; evaluation budget $B_{$}
+Output: Updated decryption graph $G_'$
+// First: attempt structural inversion
+if $G_'.mutation\_log$ is available then {
+$G_' $ ApplyInducedMutations($G_$,
+$G_'.mutation\_log$)
+}$}{
+return $G_'$
+}
+}
+// Fallback: evolutionary search
+$_B  \{G_\} $ RandomVariants($G_$, $k=10$)
+}$}{
+$G_{} $ MutationEngine.Mutate(
+SampleParent($_B$))
+}, G_') <
+_{G  _B} _B(G, G_')$}{
+$_B $ Replace($_B$, $G_{}$)
+}
+}
+return $_{G  _B} _B(G, G_')$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{\Bob's Approximate Tracking Algorithm}\label{alg:bob-track}
+\end{figure}
+
+
+\section{Bob's Fitness Function}
+\label{sec:bob-fitness}
+
+Unlike \Alice, whose fitness is a composite security metric, \Bob's
+fitness is more straightforward: decryption accuracy is paramount.
+
+\begin{equation}
+  \Fitness_B(G_\Dec) =
+    1 - \varepsilon_B(G_\Dec, G_\Enc^{\text{current}})
+    - \lambda_{\text{cpx}} \Phi_{\text{cpx}}(G_\Dec),
+  \label{eq:bob-fitness}
+\end{equation}
+
+where the complexity penalty discourages \Bob\ from developing
+unnecessarily large decryption graphs.
+
+\section{Robustness to Partial Information}
+\label{sec:bob-robustness}
+
+In an extended adversarial model, \Bob\ may not have access to
+\Alice's complete mutation log. In this \emph{partial information}
+setting, \Bob\ must infer the structure of $G_\Dec^*$ from:
+
+\begin{itemize}
+  \item Ciphertext/plaintext pairs $(C, P)$ obtained by querying
+    \Alice\ with known plaintexts and the shared key;
+  \item The structural class of the current $G_\Enc$ (its primitive
+    type histogram, without full edge-level detail);
+  \item Historical trajectories of \Alice's evolution.
+\end{itemize}
+
+This setting is studied as a separate experimental condition in the
+methodology (Chapter~\ref{chap:methodology}) and constitutes an
+important robustness metric: a co-evolutionary system in which \Bob\
+loses synchronisation represents a cryptographic failure mode where
+the communicating parties can no longer exchange messages.
+
+\section{Synchronisation Protocol}
+\label{sec:bob-protocol}
+
+The synchronisation protocol between \Alice\ and \Bob\ is formalised
+as follows:
+
+\begin{enumerate}
+  \item At the start of each generation, \Alice\ publishes her current
+    graph structure $G_\Enc^{(g)}$ to \Bob\ (this is the ``public''
+    structure, analogous to a publicly known algorithm, with the key
+    remaining secret);
+  \item \Bob\ computes $G_\Dec^{(g)} = (G_\Enc^{(g)})^{-1}$ using
+    the structural inversion procedure of Proposition~\ref{prop:induced-mutation};
+  \item \Bob\ validates the result: if $\varepsilon_B < \varepsilon_{\text{target}}$,
+    synchronisation is successful; otherwise, evolutionary search is invoked;
+  \item The synchronisation lag $\ell_{\text{sync}}^{(g)}$---the number
+    of mutations by which \Bob\ lags behind \Alice---is tracked as a
+    diagnostic metric.
+\end{enumerate}
+
+\section{Summary}
+\label{sec:bob-summary}
+
+\Bob's evolution subsystem provides:
+\begin{itemize}
+  \item Structural synchronisation via induced mutation correspondence;
+  \item Approximate tracking via evolutionary search when structural
+    synchronisation fails;
+  \item A correctness-focused fitness function with complexity penalty;
+  \item Robustness analysis under partial information conditions;
+  \item Synchronisation lag as a key diagnostic metric.
+\end{itemize}
+
+\index{Bob@\Bob}
+\index{synchronisation}
+\index{inverse graph}
+\index{decryption tracking}
+\index{reconstruction error}

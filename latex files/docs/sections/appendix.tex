@@ -1,0 +1,310 @@
+%% sections/appendix.tex
+%% Appendix: Reference Tables, Notation, Schemas
+
+\chapter{Notation Reference}
+\label{app:notation}
+
+\section{Mathematical Notation Summary}
+\label{app:sec:notation}
+
+\begin{longtable}{l l p{7cm}}
+  \caption{Complete mathematical notation used throughout this monograph.
+           \label{tab:notation}} \\
+  \toprule
+  \textbf{Symbol} & \textbf{Type} & \textbf{Meaning} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\textit{(continued from previous page)}} \\
+  \toprule
+  \textbf{Symbol} & \textbf{Type} & \textbf{Meaning} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{3}{r}{\textit{(continues on next page)}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  $\Enc$   & Function space & Set of all encryption functions \\
+  $\Dec$   & Function space & Set of all decryption functions \\
+  $\Key$   & Set & Key space $\{0,1\}^\ell$ \\
+  $\Msg$   & Set & Message (plaintext) space $\{0,1\}^n$ \\
+  $\Ciphertext$ & Set & Ciphertext space $\{0,1\}^n$ \\
+  $P$      & Vector & Plaintext, $P \in \Msg$ \\
+  $C$      & Vector & Ciphertext, $C \in \Ciphertext$ \\
+  $k$      & Vector & Key, $k \in \Key$ \\
+  $n$      & Integer & Plaintext/ciphertext bit-length \\
+  $\ell$   & Integer & Key bit-length \\
+  $G_\Enc$ & TCOG & Encryption operation graph \\
+  $G_\Dec$ & TCOG & Decryption operation graph \\
+  $G_E$    & TCOG & Attack (Eve's) operation graph \\
+  $\Pop$   & Set & Population of individuals \\
+  $\Pop_A, \Pop_B, \Pop_E$ & Sets & Agent-specific populations \\
+  $N$      & Integer & Population size \\
+  $\Gen$   & Integer & Generation index (also written $g$) \\
+  $\Fitness$ & Function & Fitness function $\mathcal{G} \to \RR$ \\
+  $\mu$    & Operator & Mutation operator \\
+  $\pi_A$  & Policy & \Alice's policy function \\
+  $\theta_A, \theta_B, \theta_E$ & Parameter vectors &
+    Neural network weights \\
+  $\Hent{X}$ & Real & Shannon entropy of $X$ in bits \\
+  $\MI{X}{Y}$ & Real & Mutual information between $X$ and $Y$ \\
+  $\KL{P}{Q}$ & Real & KL divergence from $Q$ to $P$ \\
+  $\alpha_{\text{av}}$ & Real & Avalanche coefficient $\in [0,1]$ \\
+  $\rho_{\text{diff}}$ & Real & Diffusion coefficient $\in [0,1]$ \\
+  $\varepsilon_B$ & Real & Bob's bit error rate $\in [0,1]$ \\
+  $\text{Adv}_E$ & Real & Eve's per-bit advantage $\in [0, 0.5]$ \\
+  $\Sigma(G)$ & Real & Composite security score $\in [0,1]$ \\
+  $D(\Pop)$   & Real & Population diversity index $\in [0,1]$ \\
+  $d(G_1, G_2)$ & Integer & TCOG edit distance \\
+  $R_i$    & Real & Elo/Glicko rating of lineage $\Lambda_i$ \\
+  $\xor$   & Operator & Bitwise exclusive-or \\
+  $\concat$ & Operator & Bit string concatenation \\
+  $\bm{w}$ & Vector & Bold lowercase = vector \\
+  $\mathbf{W}$ & Matrix & Bold uppercase = matrix \\
+  $\RR, \ZZ, \NN$ & Number sets & Reals, integers, naturals \\
+  $\FF_2$ & Field & Binary field $\{0,1\}$ \\
+  $\BigO{\cdot}$ & Function & Asymptotic upper bound \\
+  $\lfloor x \rceil$ & Integer & Nearest integer to $x$ \\
+  $[L]$    & Set & $\{1, 2, \ldots, L\}$ \\
+\end{longtable}
+
+%% ─────────────────────────────────────────────────────────────────────────
+\chapter{Primitive Operation Reference}
+\label{app:primitives}
+
+\section{Complete Primitive Library}
+\label{app:sec:primitives}
+
+This appendix provides the complete specification of every primitive
+operation in the ENCF library. Each entry states: functional definition,
+invertibility class, inverse primitive, parameter space, and typical
+use case.
+
+\begin{longtable}{l l c l l}
+  \caption{Complete TCOG primitive operation library.
+           \label{tab:full-primitives}} \\
+  \toprule
+  \textbf{Name} & \textbf{$f(x,\sigma)$} & \textbf{Class}
+    & \textbf{Inverse} & \textbf{Parameters} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{c}{\textit{(continued)}} \\
+  \toprule
+  \textbf{Name} & \textbf{$f(x,\sigma)$} & \textbf{Class}
+    & \textbf{Inverse} & \textbf{Parameters} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r}{\textit{(continues)}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  \texttt{XOR}     & $x \xor c$              & $I$ & \texttt{XOR}($c$)
+    & $c \in \{0,1\}^n$ \\
+  \texttt{ROT}     & $\text{RotL}(x,r)$      & $I$ & \texttt{ROT}($n-r$)
+    & $r \in [1,n-1]$ \\
+  \texttt{PERM}    & $\pi(x)$                & $I$ & \texttt{PERM}($\pi^{-1}$)
+    & $\pi \in S_n$ \\
+  \texttt{SBOX}    & $S[x]$                  & $I$ & \texttt{SBOXINV}
+    & $S: [0,255]\to[0,255]$ bijective \\
+  \texttt{SBOXINV} & $S^{-1}[x]$             & $I$ & \texttt{SBOX}
+    & Derived from $S$ \\
+  \texttt{KADD}    & $(x+k_i)\bmod 2^n$      & $C$ & \texttt{KSUB}
+    & key slice $i$ \\
+  \texttt{KSUB}    & $(x-k_i)\bmod 2^n$      & $C$ & \texttt{KADD}
+    & key slice $i$ \\
+  \texttt{KXOR}    & $x \xor k_i$            & $C$ & \texttt{KXOR}
+    & key slice $i$ \\
+  \texttt{KPERM}   & $\pi_{k_i}(x)$          & $C$ & \texttt{KPERMINV}
+    & key slice $i$ \\
+  \texttt{KPERMINV}& $\pi_{k_i}^{-1}(x)$    & $C$ & \texttt{KPERM}
+    & key slice $i$ \\
+  \texttt{KMUL}    & $(x \cdot k_i) \bmod p$ & $C$ & \texttt{KMULINV}
+    & prime $p$, key slice $i$ \\
+  \texttt{KMULINV} & $(x \cdot k_i^{-1})\bmod p$ & $C$ & \texttt{KMUL}
+    & Requires $\gcd(k_i, p)=1$ \\
+  \texttt{MIX2}    & Feistel step            & $I$ & \texttt{MIX2INV}
+    & None \\
+  \texttt{MIX2INV} & Inverse Feistel step    & $I$ & \texttt{MIX2}
+    & None \\
+  \texttt{SPLIT}   & $(x) \to (x_H, x_L)$   & $I$ & \texttt{CONCAT}
+    & split position \\
+  \texttt{CONCAT}  & $(x_H, x_L) \to x$     & $I$ & \texttt{SPLIT}
+    & None \\
+  \texttt{SHIFT}   & $x \ll s \bmod 2^n$     & $N$ & ---
+    & $s \in [1,n-1]$ (non-invertible) \\
+  \texttt{AND}     & $x \land c$             & $N$ & ---
+    & $c \in \{0,1\}^n$ (non-invertible) \\
+\end{longtable}
+
+%% ─────────────────────────────────────────────────────────────────────────
+\chapter{Configuration Schema Reference}
+\label{app:config}
+
+\section{Full YAML Configuration Example}
+\label{app:sec:yaml-config}
+
+\begin{lstlisting}[language=bash, caption={Complete ENCF configuration file}]
+# encf_config.yaml
+experiment_name: "encf_main_experiment_v1"
+output_dir:      "./results/exp_v1"
+log_level:       "INFO"
+
+phase0:
+  message_length:      16
+  key_length:          16
+  batch_size:          256
+  learning_rate_ab:    0.0008
+  learning_rate_e:     0.0008
+  eve_steps_per_round: 2
+  adversarial_weight:  1.0
+  total_steps:         50000
+
+evolution:
+  population_size:     50
+  elite_fraction:      0.10
+  mutation_rate:       0.30
+  crossover_rate:      0.20
+  max_complexity:      64
+  min_complexity:      2
+  generations:         1000
+  seed:                42
+  alice_lr:            0.001
+  bob_lr:              0.001
+  eve_lr:              0.001
+  novelty_archive_size: 100
+  stagnation_limit:    200
+
+evaluation:
+  n_eval_samples:      10000
+  security_weights:
+    entropy:    0.15
+    avalanche:  0.25
+    diffusion:  0.20
+    key_aval:   0.15
+    mi:         0.10
+    nist:       0.15
+  win_threshold: 0.02
+
+tournament:
+  format:           "swiss"    # or "round_robin"
+  n_lineages:       16
+  n_rounds:         8
+  k_factor:         32
+  initial_rating:   1500
+
+checkpoint:
+  interval_generations: 50
+  keep_last_n:          5
+
+logging:
+  structured: true
+  file:       "./results/exp_v1/run.log"
+\end{lstlisting}
+
+%% ─────────────────────────────────────────────────────────────────────────
+\chapter{Experimental Parameter Tables}
+\label{app:params}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Default hyperparameter values across all encf phases.}
+  \label{tab:full-hyperparams}
+  \small
+  \begin{tabularx}{\textwidth}{l l l X}
+    \toprule
+    \textbf{Phase} & \textbf{Parameter} & \textbf{Default} & \textbf{Notes} \\
+    \midrule
+    Phase~0 & $n$ (msg length)  & 16    & Bits \\
+    Phase~0 & $\ell$ (key len)  & 16    & Bits \\
+    Phase~0 & $B$ (batch size)  & 256   & \\
+    Phase~0 & $\eta_{AB}$       & $8\times10^{-4}$ & Adam \\
+    Phase~0 & $\eta_E$          & $8\times10^{-4}$ & Adam \\
+    Phase~0 & $s_E$             & 2     & Eve steps/round \\
+    Phase~0 & $\lambda$         & 1.0   & Adversarial weight \\
+    Phase~0 & $T$               & 50\,000 & Total steps \\
+    \midrule
+    Evolution & $N$             & 50    & Pop. size \\
+    Evolution & $e_{\text{frac}}$ & 0.10 & Elite fraction \\
+    Evolution & $p_m$           & 0.30  & Mutation rate \\
+    Evolution & $G_{\max}$      & 1000  & Max generations \\
+    Evolution & $C_{\max}$      & 64    & Max complexity \\
+    Evolution & $k_{\text{tour}}$ & 5   & Tournament size \\
+    Evolution & $\tau_{\text{adapt}}$ & 10 & Adapt interval \\
+    Evolution & $F$             & 1.2   & Rate adapt factor \\
+    \midrule
+    Evaluation & $N_{\text{eval}}$ & 10\,000 & Eval samples \\
+    Evaluation & $\alpha$        & 0.01  & NIST $p$-threshold \\
+    \midrule
+    Tournament & $K$            & 32    & Elo $K$-factor \\
+    Tournament & $R_0$          & 1500  & Initial rating \\
+    Tournament & $\delta_{\text{win}}$ & 0.02 & Win threshold \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+%% ─────────────────────────────────────────────────────────────────────────
+\chapter{Compilation Instructions}
+\label{app:compile}
+
+\section{Prerequisites}
+\label{app:sec:prereqs}
+
+The following packages must be present in the \LaTeX\ distribution:
+
+\begin{itemize}
+  \item \texttt{amsmath, amssymb, amsthm} (AMS math);
+  \item \texttt{algorithm2e} (pseudocode);
+  \item \texttt{tikz, pgfplots} (diagrams; v3.1 and v1.18 or later);
+  \item \texttt{mdframed} (theorem boxes; requires TikZ);
+  \item \texttt{biblatex} with \texttt{biber} backend;
+  \item \texttt{glossaries} (acronyms and glossary);
+  \item \texttt{makeidx} (index);
+  \item \texttt{booktabs, tabularx, longtable} (tables);
+  \item \texttt{listings} (code listings);
+  \item \texttt{lmodern, microtype} (typography);
+  \item \texttt{hyperref, cleveref} (cross-references).
+\end{itemize}
+
+\section{Compilation Sequence}
+\label{app:sec:compile-seq}
+
+\begin{lstlisting}[language=bash, caption={Full compilation sequence}]
+cd "/path/to/Neural Cryptography/latex files/docs"
+
+# First pass (generates aux files)
+pdflatex -interaction=nonstopmode main.tex
+
+# Bibliography
+biber main
+
+# Glossary and acronyms
+makeglossaries main
+
+# Index
+makeindex main
+
+# Second pass (resolves references)
+pdflatex -interaction=nonstopmode main.tex
+
+# Third pass (final cross-references)
+pdflatex -interaction=nonstopmode main.tex
+\end{lstlisting}
+
+\section{Troubleshooting}
+\label{app:sec:troubleshoot}
+
+\begin{itemize}
+  \item If \texttt{mdframed} and \texttt{tikz-uml} produce errors,
+    try removing \verb|\usepackage{tikz-uml}| from \texttt{main.tex};
+    the UML package is optional and not required for compilation;
+  \item If \texttt{minitoc} is unavailable, remove the
+    \verb|% minitoc removed| command from chapter files;
+  \item The \texttt{glossaries} package requires running
+    \texttt{makeglossaries} between \texttt{pdflatex} passes;
+  \item The \texttt{listings} package with \texttt{language=bash}
+    may require defining a custom language if not supported by the
+    installed version; replace with \texttt{language=bash} as fallback.
+\end{itemize}

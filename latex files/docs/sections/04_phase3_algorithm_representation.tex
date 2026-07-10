@@ -1,0 +1,336 @@
+%% sections/04_phase3_algorithm_representation.tex
+%% Chapter 4: Algorithm Representation
+
+\chapter{Phase 3: Algorithm Representation}
+\label{chap:alg-rep}
+
+\epigraph{%
+  \textit{``To represent is to transform; the choice of representation
+  is the choice of what transformations are possible.''}
+}{adapted from \citet{Koza1992}}
+
+\section{Introduction}
+\label{sec:algrep-intro}
+
+The central technical challenge of the encf is representing
+encryption algorithms as mutable data structures that can be:
+(a) executed efficiently on batches of plaintext/key pairs;
+(b) mutated by the mutation engine while preserving invertibility;
+(c) evaluated against cryptographic security metrics;
+(d) serialised, stored, compared, and visualised.
+
+This chapter introduces the \emph{Typed Cryptographic Operation Graph}
+(TCOG), the formal algorithm representation at the heart of the
+encf. The TCOG is a typed dag whose nodes represent
+primitive cryptographic and mathematical operations, whose edges
+represent data-flow dependencies, and whose type system encodes the
+invertibility constraints required for a valid encryption/decryption pair.
+
+\section{Motivation}
+\label{sec:algrep-motivation}
+
+\subsection{Why Not Use Neural Networks Directly?}
+
+The Phase~0 system represents \Alice's encryption as a continuous,
+differentiable neural network. This representation has two critical
+drawbacks for evolutionary search:
+
+\begin{enumerate}
+  \item \textbf{Continuous search space:} neural network weights are
+    real-valued, making the concept of ``a different algorithm'' fuzzy.
+    Two networks with slightly different weights may implement nearly
+    identical functions, while two with identical weights but different
+    architectures implement entirely different functions. The
+    algorithm-level structure is conflated with the parameter-level
+    structure;
+
+  \item \textbf{Non-interpretable:} a trained neural network provides
+    no insight into the cryptographic operations it implements. There
+    is no way to inspect the network and determine whether it achieves
+    confusion, diffusion, or any other classically defined property.
+\end{enumerate}
+
+\subsection{Why a Graph Representation?}
+
+A dag-based representation of algorithms has a long history in
+program synthesis and genetic programming \citep{Koza1992}. For
+cryptographic algorithms specifically:
+
+\begin{itemize}
+  \item Every standard cipher (AES, DES, ChaCha) can be expressed as
+    a computation graph whose nodes are arithmetic/logical operations
+    and whose edges are data dependencies;
+  \item Graph mutations (node insertion, deletion, rewiring) correspond
+    to meaningful algorithmic modifications;
+  \item Invertibility can be tracked at the graph level using a type
+    system that annotates each node with its invertibility class;
+  \item The graph structure provides a natural substrate for structural
+    comparison, distance metrics, and visualisation.
+\end{itemize}
+
+\section{Mathematical Foundations}
+\label{sec:algrep-math}
+
+\subsection{Formal Definition of a TCOG}
+
+\begin{definition}[Typed Cryptographic Operation Graph]
+  \label{def:tcog}
+  A TCOG is a tuple $G = (V, E, \tau, \sigma, \iota)$ where:
+  \begin{itemize}
+    \item $V$ is a finite set of nodes, partitioned into:
+      $V = V_{\text{in}} \cup V_{\text{op}} \cup V_{\text{out}}$
+      (input, operation, and output nodes);
+    \item $E \subseteq V \times V$ is a set of directed edges such
+      that $(V, E)$ forms a dag;
+    \item $\tau: V_{\text{op}} \to \mathcal{T}$ assigns each operation
+      node a type from the primitive type set $\mathcal{T}$;
+    \item $\sigma: V_{\text{op}} \to \mathcal{P}$ assigns each node
+      its parameters (e.g., rotation amount, constant XOR mask);
+    \item $\iota: V_{\text{op}} \to \{I, N, C\}$ assigns each node an
+      \emph{invertibility class}: $I$ (invertible), $N$ (non-invertible),
+      or $C$ (conditionally invertible, i.e., invertible given the key).
+  \end{itemize}
+\end{definition}
+
+\begin{definition}[Valid Encryption Graph]
+  \label{def:valid-enc}
+  A TCOG $G$ is a \emph{valid encryption graph} if:
+  \begin{enumerate}
+    \item All paths from $V_{\text{in}}$ to $V_{\text{out}}$ pass
+      through at least one node of class $C$ (key-dependent operation);
+    \item The number of nodes of class $N$ (non-invertible) is zero,
+      or they appear only in branches that are bypassed by the key-
+      dependent routing mechanism;
+    \item The graph is acyclic ($G$ has no directed cycles);
+    \item Input and output dimensions are consistent (same bit width).
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Invertibility Preservation]
+  \label{thm:invertibility}
+  For every valid encryption graph $G$, the inverse graph $G^{-1}$
+  exists and can be constructed by the following procedure:
+  \begin{enumerate}
+    \item Reverse all edges in $G$;
+    \item Replace each operation node $v$ of type $\tau(v)$ with a
+      node of type $\tau(v)^{-1}$ (the inverse primitive);
+    \item Maintain the same key-connection structure.
+  \end{enumerate}
+  The resulting graph $G^{-1}$ satisfies
+  $G^{-1}(G(P, k), k) = P$ for all $P, k$.
+\end{theorem}
+
+\begin{proof}
+  The proof follows by structural induction on the number of
+  operation nodes in $G$. For a single operation node $v$ with type
+  $\tau(v) \in \mathcal{T}_I \cup \mathcal{T}_C$ (invertible or
+  conditionally invertible), the inverse is well-defined by the
+  primitive library (Appendix~\ref{app:primitives}). For the
+  inductive step: if $G = G_2 \circ G_1$ (sequential composition),
+  then $(G_2 \circ G_1)^{-1} = G_1^{-1} \circ G_2^{-1}$, which
+  follows from the definition of function composition. The dag
+  structure ensures that every composition order is well-defined. $\square$
+\end{proof}
+
+\subsection{Execution Semantics}
+
+The execution of a TCOG $G$ on input $(P, k)$ is defined by a
+topological evaluation order. Let $\sigma(v)$ denote the topological
+sort of $V$ and $\text{val}(v)$ the computed value at node $v$:
+
+\begin{align}
+  \text{val}(v) &= P \quad \text{for } v \in V_{\text{in}}^P,\\
+  \text{val}(v) &= k \quad \text{for } v \in V_{\text{in}}^k,\\
+  \text{val}(v) &= \tau(v)\!\left(\{\text{val}(u) : (u,v) \in E\},\,
+                   \sigma(v)\right)
+                   \quad \text{for } v \in V_{\text{op}},\\
+  G(P,k) &= \text{val}(v_{\text{out}}).
+\end{align}
+
+\section{The Primitive Operation Library}
+\label{sec:algrep-primitives}
+
+The primitive library $\mathcal{T}$ defines the set of allowed
+node types. Each primitive is specified by its:
+\begin{itemize}
+  \item Functional semantics (what it computes);
+  \item Invertibility class;
+  \item Inverse primitive (for class $I$ and $C$);
+  \item Input/output type signature (bit-width constraints).
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Core primitive operation library. $n$ denotes bit-width;
+           $k_i$ denotes key sub-block of width $w$.}
+  \label{tab:primitives}
+  \small
+  \begin{tabularx}{\textwidth}{l l c l X}
+    \toprule
+    \textbf{Primitive} & \textbf{Operation} & \textbf{Class}
+      & \textbf{Inverse} & \textbf{Notes} \\
+    \midrule
+    \texttt{XOR}   & $x \xor c$           & $I$ & \texttt{XOR}($c$)
+      & Self-inverse; $c$ constant or key \\
+    \texttt{KADD}  & $(x + k_i) \bmod 2^n$ & $C$ & \texttt{KSUB}($k_i$)
+      & Key-dependent add \\
+    \texttt{KSUB}  & $(x - k_i) \bmod 2^n$ & $C$ & \texttt{KADD}($k_i$)
+      & Inverse of \texttt{KADD} \\
+    \texttt{ROT}   & $\text{RotL}(x, r)$  & $I$ & \texttt{ROT}($n-r$)
+      & Circular left rotation by $r$ \\
+    \texttt{PERM}  & $\pi(x)$             & $I$ & \texttt{PERM}($\pi^{-1}$)
+      & Fixed bit permutation \\
+    \texttt{KPERM} & $\pi_k(x)$           & $C$ & \texttt{KPERM}$^{-1}$
+      & Key-dependent permutation \\
+    \texttt{SBOX}  & $S[x]$               & $I$ & \texttt{SBOXINV}
+      & Bijective S-box \\
+    \texttt{MIX2}  & $[x_0 \xor x_1,\; x_0]$ & $I$ & \texttt{MIX2}$^{-1}$
+      & Feistel-like mixing \\
+    \texttt{SPLIT} & $(x) \to (x_H, x_L)$ & $I$ & \texttt{CONCAT}
+      & Split high/low halves \\
+    \texttt{CONCAT} & $(x_H, x_L) \to x$  & $I$ & \texttt{SPLIT}
+      & Inverse of \texttt{SPLIT} \\
+    \texttt{KMUL}  & $(x \cdot k_i) \bmod p$ & $C$ & \texttt{KMULINV}
+      & Modular mult.; $p$ prime \\
+    \texttt{SHIFT} & $x \ll s \bmod 2^n$  & $N$ & --- & Non-invertible \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The class-$N$ primitive \texttt{SHIFT} is included in the library for
+use in non-invertible branches (e.g., key schedule sub-computations)
+but is excluded from the main encryption path by the validator.
+
+\section{Graph Construction and Validation}
+\label{sec:algrep-validation}
+
+\subsection{Validation Algorithm}
+
+The validator enforces all constraints of Definition~\ref{def:valid-enc}
+using a two-pass algorithm:
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} TCOG Validation
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Graph $G = (V, E, , , )$
+Output: (reason)}
+// Pass 1: Structural checks
+if $(V, E)$ contains a directed cycle then {
+return (``cycle detected'')
+}
+Check input/output dimension consistency
+// Pass 2: Invertibility check
+Compute topological order $ = (v_1, v_2, , v_{|V|})$
+}$ on the key-to-output path}{
+if $(v) = N$ then {
+return (``non-invertible on encryption path'')
+}
+}
+// Pass 3: Key-dependency check
+Check that at least one $v$ with $(v) = C$ lies on every
+path from plaintext input to output
+if no such $v$ exists then {
+return (``keyless encryption path'')
+}
+return
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{TCOG Validation}\label{alg:tcog-validate}
+\end{figure}
+
+
+\section{Serialisation Format}
+\label{sec:algrep-serial}
+
+TCOGs are serialised to JSON for storage, network transmission,
+and experiment logging:
+
+\begin{lstlisting}[language=bash, caption={TCOG JSON serialisation example}]
+{
+  "version": "1.0",
+  "graph_id": "a3f7b2d1",
+  "lineage_id": "gen042_pop017",
+  "nodes": [
+    {"id": "in_P",  "kind": "input",  "role": "plaintext", "width": 16},
+    {"id": "in_K",  "kind": "input",  "role": "key",       "width": 16},
+    {"id": "op_0",  "kind": "op",     "type": "KADD",
+     "params": {"key_slice": [0,16]}, "inv_class": "C"},
+    {"id": "op_1",  "kind": "op",     "type": "ROT",
+     "params": {"amount": 5},         "inv_class": "I"},
+    {"id": "op_2",  "kind": "op",     "type": "SBOX",
+     "params": {"table": [...]},      "inv_class": "I"},
+    {"id": "op_3",  "kind": "op",     "type": "KADD",
+     "params": {"key_slice": [8,16]}, "inv_class": "C"},
+    {"id": "out_C", "kind": "output", "role": "ciphertext", "width": 16}
+  ],
+  "edges": [
+    ["in_P", "op_0"], ["in_K", "op_0"],
+    ["op_0", "op_1"],
+    ["op_1", "op_2"],
+    ["op_2", "op_3"], ["in_K", "op_3"],
+    ["op_3", "out_C"]
+  ],
+  "complexity": 4,
+  "validated": true,
+  "fitness_cache": null
+}
+\end{lstlisting}
+
+\section{Graph Distance and Similarity}
+\label{sec:algrep-distance}
+
+Measuring similarity between two TCOGs is essential for diversity
+tracking (Definition~\ref{def:diversity}) and for analysing evolutionary
+trajectories. We define a graph edit distance adapted for TCOGs:
+
+\begin{definition}[TCOG Edit Distance]
+  \label{def:graph-edit}
+  The edit distance $d(G_1, G_2)$ between two TCOGs is the minimum
+  number of elementary edit operations (node insertion, node deletion,
+  node relabelling, edge insertion, edge deletion) required to transform
+  $G_1$ into $G_2$, where each operation has unit cost.
+\end{definition}
+
+Computing exact graph edit distance is NP-hard in general
+\citep{Gamma1995}, so the encf uses the following
+polynomial-time approximation for large populations:
+
+\begin{equation}
+  \widetilde{d}(G_1, G_2) = \frac{1}{2}\bigl(
+    \abs{V_1} + \abs{V_2} - 2\,\abs{V_1 \cap V_2}
+  \bigr),
+  \label{eq:approx-ged}
+\end{equation}
+
+where $V_1 \cap V_2$ is the set of nodes common to both graphs after
+optimal node-type alignment (computed by the Hungarian algorithm on the
+node-type histogram).
+
+\section{Summary}
+\label{sec:algrep-summary}
+
+The TCOG representation provides:
+\begin{itemize}
+  \item A formal mathematical substrate for defining, executing, and
+    composing encryption algorithms;
+  \item A type system that enforces invertibility at the representation
+    level, guaranteeing correctness before evaluation;
+  \item A rich primitive library covering all standard cryptographic
+    operations;
+  \item Efficient serialisation and a computable graph distance metric.
+\end{itemize}
+
+Chapter~\ref{chap:mutation} builds on this representation to define the
+complete mutation engine.
+
+\index{TCOG}
+\index{operation graph}
+\index{primitive operations}
+\index{invertibility}
+\index{serialisation}

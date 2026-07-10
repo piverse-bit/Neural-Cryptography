@@ -1,0 +1,124 @@
+%% sections/ch9_code_structures.tex
+%% Chapter 9: Reference Code Structures
+%% ============================================================
+
+\chapter{Reference Code Structures}
+\label{chap:code_structures}
+
+\epigraph{%
+  ``Talk is cheap. Show me the code.''
+}{Linus Torvalds}
+
+\section{Introduction}
+To bridge the gap between mathematical definitions and code execution, this chapter provides python class interfaces and API signatures for the core components of the \textbf{Evolutionary Neural Cryptography Framework (ENCF)}. These interfaces establish the concrete code contracts that developers must implement.
+
+\section{TCOG Graph Structures}
+The Typed Cryptographic Operation Graph (TCOG) is defined through a node container (\texttt{TCOGNode}) and a graph manager (\texttt{TCOG}).
+
+\begin{lstlisting}[caption={TCOGNode and TCOG API Signatures}]
+import torch
+from typing import List, Dict, Tuple, Any
+
+class TCOGNode:
+    """Represents a single operation or variable node in the graph."""
+    def __init__(self, node_id: str, op_type: str, word_size: int = 32):
+        self.node_id: str = node_id
+        self.op_type: str = op_type          # e.g., "XOR", "ADD", "ROTL"
+        self.word_size: int = word_size      # 8, 16, 32, or 64 bits
+        self.inputs: List[str] = []          # IDs of source nodes
+        self.outputs: List[str] = []         # IDs of target nodes
+
+class TCOG:
+    """Manages the Directed Acyclic Graph structure and topological execution."""
+    def __init__(self, graph_id: str):
+        self.graph_id: str = graph_id
+        self.nodes: Dict[str, TCOGNode] = {}
+        self.input_nodes: List[str] = []     # IDs of inputs (e.g., Msg, Key)
+        self.output_nodes: List[str] = []    # IDs of outputs (e.g., Ciphertext)
+
+    def add_node(self, node_id: str, op_type: str, word_size: int) -> bool:
+        """Adds a node to the graph. Returns True if successful."""
+        pass
+
+    def add_edge(self, from_node: str, to_node: str) -> bool:
+        """Adds a directed edge. Raises ValueError if cycle is detected."""
+        pass
+
+    def is_acyclic(self) -> bool:
+        """Checks graph topology for cycles using Kahn's algorithm."""
+        pass
+
+    def execute(self, inputs: Dict[str, torch.Tensor]) -> Dict[str, torch.Tensor]:
+        """Executes the graph topologically. Returns outputs mapping."""
+        pass
+
+    def generate_inverse(self) -> 'TCOG':
+        """Generates the topological inverse decryption graph."""
+        pass
+\end{lstlisting}
+
+\section{Agent Interfaces}
+All agents (Alice, Bob, Eve) derive from a common interface contract.
+
+\begin{lstlisting}[caption={BaseAgent and AliceAgent Class Signatures}]
+class BaseAgent:
+    """Abstract Base Class for all learning and evolutionary agents."""
+    def __init__(self, agent_id: str, config: Any):
+        self.agent_id: str = agent_id
+        self.config: Any = config
+
+    def save_checkpoint(self, path: str) -> bool:
+        """Serializes model weights and metadata to disk."""
+        pass
+
+    def load_checkpoint(self, path: str) -> bool:
+        """Loads weights and state from a disk archive."""
+        pass
+
+class AliceAgent(BaseAgent):
+    """Alice Agent that generates and optimizes encryption ciphers (TCOGs)."""
+    def __init__(self, agent_id: str, config: Any, policy_network: torch.nn.Module):
+        super().__init__(agent_id, config)
+        self.policy_network: torch.nn.Module = policy_network
+        self.rating: float = 1500.0          # Initial Glicko-2 rating
+        self.rating_deviation: float = 350.0 # Initial RD
+        self.volatility: float = 0.06        # Initial Volatility
+
+    def propose_cipher(self, seed: torch.Generator) -> TCOG:
+        """Uses the policy network to generate a new TCOG structure."""
+        pass
+
+    def update_policy(self, loss: torch.Tensor) -> float:
+        """Executes a policy gradient update step. Returns loss value."""
+        pass
+\end{lstlisting}
+
+\section{Matchmaker \& Glicko-2 Engine}
+The tournament coordinator schedules games and updates agent ratings.
+
+\begin{lstlisting}[caption={Matchmaker and Rating Manager Signatures}]
+class Matchmaker:
+    """Manages active populations and schedules tournament matches."""
+    def __init__(self, db_path: str, pool_size: int = 100):
+        self.db_path: str = db_path
+        self.pool_size: int = pool_size
+
+    def select_opponents(self, agent_id: str) -> List[str]:
+        """Queries database for opponents with compatible Glicko ratings."""
+        pass
+
+    def record_match_outcome(self, alice_id: str, eve_id: str, score: float) -> bool:
+        """Writes match score (1.0 = Alice win, 0.0 = Eve win) to database."""
+        pass
+
+class Glicko2Calculator:
+    """Implements standard Glicko-2 math equations for rating updates."""
+    @staticmethod
+    def update_rating(
+        rating: float, rd: float, volatility: float, 
+        opponents: List[Tuple[float, float, float]] # list of (r, rd, score)
+    ) -> Tuple[float, float, float]:
+        """Calculates and returns updated (rating, rd, volatility)."""
+        pass
+\end{lstlisting}
+These classes must be imported and registered under a central runner class to coordinate training loops.

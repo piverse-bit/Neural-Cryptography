@@ -1,0 +1,594 @@
+%% sections/01_phase0_baseline.tex
+%% Chapter 1: Phase 0 — The Baseline Neural Cryptography System
+
+\chapter{Phase 0: The Baseline Neural Cryptography System}
+\label{chap:phase0}
+
+\epigraph{%
+  \textit{``Before you can break the rules, you must first master them.''}
+}{attributed to Pablo Picasso}
+
+%% ── 1.1 Introduction ─────────────────────────────────────────
+\section{Introduction}
+\label{sec:p0-intro}
+
+Every evolutionary process requires a starting point: an initial
+organism from which variation, selection, and adaptation can proceed.
+For the encf, that starting point is the landmark neural
+cryptography system introduced by \citet{Abadi2016} at Google Brain.
+This chapter serves a dual purpose. First, it provides a precise,
+mathematically complete description of the Abadi--Andersen system,
+which we refer to as the \emph{Phase~0 Baseline}. Second, it subjects
+that system to rigorous critical analysis, identifying the structural
+limitations that motivate every subsequent phase of the encf.
+
+Phase~0 is not merely a historical footnote. It is a \emph{validated
+experimental baseline}: by reproducing and verifying its results, we
+establish that the encf implementation framework is correct,
+that our evaluation metrics are well-calibrated, and that subsequent
+improvements are attributable to the evolutionary machinery rather than
+to implementation artefacts. Reproducibility is a first-class concern
+throughout this monograph \citep{Martin2008}.
+
+%% ── 1.2 Motivation ───────────────────────────────────────────
+\section{Motivation for a Neural Cryptography Baseline}
+\label{sec:p0-motivation}
+
+Classical cipher design is a highly specialised discipline that combines
+deep mathematical insight, careful engineering, and extensive
+cryptanalytic validation. The process of designing a cipher such as
+aes involved years of public scrutiny, formal security proofs,
+and comprehensive testing \citep{FIPS197}. The question that
+\citet{Abadi2016} posed was provocative: \emph{can a neural network
+learn to encrypt, without any explicit guidance about what encryption
+means?}
+
+Their affirmative answer demonstrated that adversarial training is a
+powerful enough inductive bias to produce emergent encryption behaviour.
+The practical implication is significant: if a neural network can
+discover an encryption scheme from scratch, then an \emph{evolutionary}
+framework might discover a \emph{richer, more diverse, and more
+adaptable} family of encryption schemes by exploring a structured
+algorithm space rather than a continuous parameter space.
+
+The Phase~0 baseline thus motivates the encf in two ways:
+\begin{enumerate}
+  \item It \emph{proves} that learned encryption is achievable, giving
+    empirical grounding to the framework's ambitions;
+  \item It \emph{exposes} the limitations of purely gradient-based
+    approaches, making the case for an evolutionary alternative.
+\end{enumerate}
+
+%% ── 1.3 Problem Statement ────────────────────────────────────
+\section{Problem Statement}
+\label{sec:p0-problem}
+
+Let $\Msg = \{0,1\}^n$ denote the message space of $n$-bit plaintexts,
+$\Key = \{0,1\}^\ell$ the key space of $\ell$-bit keys, and
+$\Ciphertext = \{0,1\}^n$ the ciphertext space. The fundamental problem
+of symmetric encryption is to construct a pair of efficient algorithms:
+
+\begin{align}
+  \Enc &: \Msg \times \Key \to \Ciphertext, \label{eq:enc-fn}\\
+  \Dec &: \Ciphertext \times \Key \to \Msg, \label{eq:dec-fn}
+\end{align}
+
+such that the correctness condition holds:
+\begin{equation}
+  \forall P \in \Msg,\; \forall k \in \Key:\quad
+  \Dec(\Enc(P, k), k) = P,
+  \label{eq:correctness}
+\end{equation}
+
+and the security condition holds: no computationally bounded adversary
+$\Adv$ without knowledge of $k$ can recover $P$ from $\Enc(P, k)$ with
+probability significantly greater than $1/|\Msg|$.
+
+The Abadi--Andersen formulation replaces the classical constraint
+``efficiently computable algorithm'' with ``feedforward neural network,''
+and replaces the formal security reduction with an adversarial training
+objective. This yields an approximate and empirical notion of security
+rather than a formal one, a distinction whose implications are discussed
+in Section~\ref{sec:p0-limitations}.
+
+%% ── 1.4 Network Architecture ─────────────────────────────────
+\section{Network Architecture}
+\label{sec:p0-arch}
+
+\subsection{Alice: The Encryption Network}
+
+\Alice\ is a feedforward neural network parameterised by weights
+$\theta_A$. It takes as input the concatenation of plaintext $P \in
+\{0,1\}^n$ and key $k \in \{0,1\}^\ell$, and produces ciphertext
+$C \in \RR^n$ (with components in $[-1, 1]$):
+
+\begin{equation}
+  C = f_A(P \concat k;\, \theta_A),
+  \label{eq:alice-network}
+\end{equation}
+
+where $\concat$ denotes vector concatenation. The original implementation
+uses $n = \ell = 16$ bits. The architecture is:
+
+\begin{enumerate}
+  \item \textbf{Input layer:} $n + \ell = 32$ units, values in $\{-1,+1\}$
+    (binary encoding where $0 \mapsto -1$, $1 \mapsto +1$);
+  \item \textbf{Fully connected layer:} $2(n+\ell) = 64$ units, sigmoid
+    activation;
+  \item \textbf{Convolutional layers (4):} filter widths $4, 2, 1, 1$;
+    stride 1; 2 filters per layer; sigmoid activation;
+  \item \textbf{Output layer:} $n = 16$ units, $\tanh$ activation,
+    outputs in $(-1, 1)$.
+\end{enumerate}
+
+The convolutional layers process the feature sequence over the ``bit
+position'' dimension, allowing \Alice\ to learn local correlations
+between input bits that are position-dependent. The use of $\tanh$ at
+the output layer produces soft-assignment ciphertext values that are
+binarised at evaluation time via the sign function.
+
+\subsection{Bob: The Decryption Network}
+
+\Bob\ is a network with the same architectural template as \Alice,
+parameterised by $\theta_B$. It receives the ciphertext $C$ and key $k$:
+
+\begin{equation}
+  \hat{P} = f_B(C \concat k;\, \theta_B).
+  \label{eq:bob-network}
+\end{equation}
+
+\Bob's objective is to minimise the reconstruction error
+$\norm{\hat{P} - P}_1$. Crucially, \Bob\ shares the key $k$ with
+\Alice\ but has access to the ciphertext only---not the plaintext.
+The network must therefore invert whatever transformation \Alice\ has
+learned, using only the shared key as an ``index'' into the inverse
+mapping.
+
+\subsection{Eve: The Eavesdropper Network}
+
+\Eve\ is a deeper network parameterised by $\theta_E$, representing
+the most capable adversary the system must defend against. It receives
+only the ciphertext $C$---no key:
+
+\begin{equation}
+  \tilde{P} = f_E(C;\, \theta_E).
+  \label{eq:eve-network}
+\end{equation}
+
+\Eve's architecture has more parameters than \Alice\ and \Bob\ to
+reflect the assumption that a determined adversary can invest more
+computational resources in cryptanalysis than the communicating parties
+invest in encryption. In the original paper, \Eve\ uses two fully
+connected layers of size $2n$ followed by the same convolutional stack.
+
+The three-network architecture is illustrated schematically in
+Figure~\ref{fig:p0-architecture}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.5cm and 2.5cm,
+    box/.style={rectangle, draw, rounded corners=4pt,
+                minimum width=2.2cm, minimum height=1cm,
+                font=\small\bfseries},
+    arr/.style={-Stealth, thick},
+    darr/.style={-Stealth, thick, dashed, evered}
+  ]
+    \node[box, fill=aliceblue!25, draw=aliceblue] (A) {\Alice};
+    \node[box, fill=bobgreen!25, draw=bobgreen, right=3cm of A] (B) {\Bob};
+    \node[box, fill=evered!25, draw=evered, below=2cm of A,
+          xshift=3.5cm] (E) {\Eve};
+
+    \node[above=0.7cm of A, font=\small] (P) {Plaintext $P$};
+    \node[right=0.5cm of A, font=\small, yshift=0.4cm] (k1) {Key $k$};
+
+    \node[above=0.7cm of B, font=\small] (Phat) {$\hat{P}$};
+    \node[left=0.5cm of B, font=\small, yshift=0.4cm] (k2) {Key $k$};
+
+    \node[below=0.6cm of E, font=\small] (Ptilde) {$\tilde{P}$};
+
+    %% Connections
+    \draw[arr] (P) -- (A);
+    \draw[arr] (A) -- node[above, font=\small]{$C$} (B);
+    \draw[arr] (B) -- (Phat);
+    \draw[darr] (A) -- ++(0,-0.9) -| node[near start, right,
+      font=\small, evered]{$C$ (public)} (E);
+    \draw[darr] (E) -- (Ptilde);
+  \end{tikzpicture}
+  \caption{Phase~0 architecture. \Alice\ encrypts plaintext $P$ using
+    shared key $k$ to produce ciphertext $C$. \Bob\ decrypts $C$ using
+    the same key. \Eve\ attempts to recover $P$ from $C$ without the key.}
+  \label{fig:p0-architecture}
+\end{figure}
+
+%% ── 1.5 Loss Functions ───────────────────────────────────────
+\section{Loss Functions and Training Objective}
+\label{sec:p0-loss}
+
+\subsection{Bob's Reconstruction Loss}
+
+\Bob's loss is the mean absolute error between the reconstructed plaintext
+$\hat{P}$ and the true plaintext $P$, normalised per bit:
+
+\begin{equation}
+  \mathcal{L}_B(\theta_A, \theta_B) =
+    \frac{1}{n} \sum_{i=1}^{n} \abs{\hat{P}_i - P_i},
+  \label{eq:bob-loss}
+\end{equation}
+
+where components are in $[-1, 1]$ (with the $\{-1, +1\}$ encoding
+applied to the ground-truth plaintext). When $\mathcal{L}_B = 0$, \Bob\
+perfectly reconstructs the plaintext; when $\mathcal{L}_B = 1$, every
+bit is wrong.
+
+\subsection{Eve's Reconstruction Loss}
+
+\Eve's loss has the identical functional form:
+
+\begin{equation}
+  \mathcal{L}_E(\theta_E) =
+    \frac{1}{n} \sum_{i=1}^{n} \abs{\tilde{P}_i - P_i}.
+  \label{eq:eve-loss}
+\end{equation}
+
+\Eve\ is trained to \emph{minimise} $\mathcal{L}_E$ independently of
+\Alice\ and \Bob. A value of $\mathcal{L}_E = 0.5$ corresponds to random
+guessing (since each bit is $\{-1,+1\}$ with equal probability under the
+training distribution), and is the target outcome for \Alice\ and \Bob.
+
+\subsection{The Combined Alice--Bob Objective}
+
+\Alice\ and \Bob\ are trained jointly against a combined objective that
+balances reconstruction accuracy (for \Bob) with adversarial resistance
+(against \Eve):
+
+\begin{equation}
+  \mathcal{L}_{AB}(\theta_A, \theta_B) =
+    \mathcal{L}_B(\theta_A, \theta_B)
+    + \left(1 - \mathcal{L}_E(\theta_E)\right)^2,
+  \label{eq:ab-loss}
+\end{equation}
+
+where the second term is a squared penalty applied when \Eve\ achieves
+low reconstruction error. The quadratic form creates a steep gradient
+that strongly penalises any configuration in which \Eve\ can
+recover plaintext with high accuracy.
+
+\begin{remark}[Asymmetry of the Objective]
+  \label{rem:ab-asymmetry}
+  The two terms in \eqref{eq:ab-loss} are incommensurable in scale:
+  $\mathcal{L}_B \in [0, 1]$ while $(1 - \mathcal{L}_E)^2 \in [0, 1]$.
+  In practice, a hyperparameter $\lambda \geq 0$ is introduced:
+  \begin{equation}
+    \mathcal{L}_{AB} = \mathcal{L}_B + \lambda (1 - \mathcal{L}_E)^2.
+    \label{eq:ab-loss-lambda}
+  \end{equation}
+  The original paper implicitly sets $\lambda = 1$. The sensitivity of
+  training dynamics to $\lambda$ is an important hyperparameter in the
+  encf's Phase~0 reproduction (see Section~\ref{sec:p0-impl}).
+\end{remark}
+
+\subsection{Training Protocol}
+
+The three networks are trained in an alternating schedule:
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} Phase~0 Alternating Training Protocol
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Batch size $B$; learning rates $_A, _B, _E$;
+steps per step $s_E$ for ; total steps $T$
+Output: Trained weights $_A^*, _B^*, _E^*$
+Initialise $_A, _B, _E$ randomly
+for $t = 1$ to $T$ do {
+Sample batch $\{(P^{(i)}, k^{(i)})\}_{i=1}^B$ uniformly
+Compute $C^{(i)} = f_A(P^{(i)}  k^{(i)}; _A)$
+// Train Alice and Bob jointly
+Compute $^{(i)} = f_B(C^{(i)}  k^{(i)}; _B)$
+Compute $^{(i)} = f_E(C^{(i)}; _E)$
+Compute $_{AB}$ via
+Update $_A  _A - _A _{_A}
+_{AB}$
+Update $_B  _B - _B _{_B}
+_{AB}$
+// Train Eve for $s_E$ steps
+for $j = 1$ to $s_E$ do {
+Sample fresh batch $\{(P^{(i)}, k^{(i)})\}$
+Recompute $C^{(i)}$ with fixed $_A$
+Compute $_E$ via
+Update $_E  _E - _E _{_E}
+_E$
+}
+}
+return $_A, _B, _E$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{Phase~0 Alternating Training Protocol}\label{alg:p0-training}
+\end{figure}
+
+
+The value $s_E = 2$ (two \Eve\ updates per \Alice/\Bob\ update) is used
+in the original paper to give \Eve\ a small advantage, ensuring that the
+security signal in $\mathcal{L}_{AB}$ reflects a genuinely capable
+adversary rather than an under-trained one.
+
+%% ── 1.6 Training Dynamics ────────────────────────────────────
+\section{Training Dynamics and Empirical Results}
+\label{sec:p0-dynamics}
+
+\subsection{Phase Transition Behaviour}
+
+The training dynamics of the Phase~0 system exhibit a characteristic
+\emph{phase transition}. During an initial period (typically the first
+500--2000 training steps), both $\mathcal{L}_B$ and $\mathcal{L}_E$
+remain near 0.5, indicating that neither \Bob\ nor \Eve\ can reconstruct
+the plaintext significantly better than chance. This is a period of
+\emph{encryption co-discovery}: \Alice\ is learning a transformation
+that is simultaneously easy for \Bob\ (who has the key) and hard for
+\Eve\ (who does not).
+
+After the phase transition, the system enters a regime in which:
+\begin{itemize}
+  \item $\mathcal{L}_B \to 0$: \Bob\ reconstructs nearly perfectly;
+  \item $\mathcal{L}_E \approx 0.5$: \Eve\ is no better than random.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.85\textwidth,
+      height=6cm,
+      xlabel={Training Step},
+      ylabel={Reconstruction Error},
+      ymin=0, ymax=1.05,
+      xmin=0, xmax=15000,
+      legend pos=outer north east,
+      grid=major,
+      grid style={gray!20},
+      tick label style={font=\small},
+      label style={font=\small}
+    ]
+    %% Bob's error (decreases to 0)
+    \addplot[thick, bobgreen, smooth] coordinates {
+      (0,0.50) (500,0.48) (1000,0.45) (2000,0.38) (3000,0.20)
+      (4000,0.08) (5000,0.03) (7000,0.01) (10000,0.005) (15000,0.002)
+    };
+    \addlegendentry{\Bob\ error $\mathcal{L}_B$}
+    %% Eve's error (stays near 0.5)
+    \addplot[thick, evered, dashed, smooth] coordinates {
+      (0,0.50) (500,0.49) (1000,0.47) (2000,0.44) (3000,0.46)
+      (4000,0.49) (5000,0.50) (7000,0.50) (10000,0.50) (15000,0.50)
+    };
+    \addlegendentry{\Eve\ error $\mathcal{L}_E$}
+    %% Phase transition marker
+    \draw[dashed, gray, thick] (axis cs:3000,0) -- (axis cs:3000,1.0);
+    \node[above, font=\tiny, gray] at (axis cs:3000,1.0) {phase transition};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Idealised training dynamics of the Phase~0 system.
+    \Bob's reconstruction error decreases to near zero while \Eve's
+    remains near 0.5 (random guessing) after the phase transition.}
+  \label{fig:p0-dynamics}
+\end{figure}
+
+\subsection{Stability Analysis}
+
+The training process is not always stable. Several failure modes have
+been documented:
+
+\begin{enumerate}
+  \item \textbf{Eve dominates:} \Eve\ finds a weak period in \Alice's
+    encryption and establishes a strong foothold, preventing the
+    phase transition from occurring. This typically results from
+    $s_E$ being too large or $\eta_E$ being too high relative to
+    $\eta_A$;
+  \item \textbf{Bob fails to track:} \Alice\ evolves an encryption that
+    \Eve\ cannot break but that \Bob\ also cannot invert, causing
+    $\mathcal{L}_B$ to stagnate at non-zero values;
+  \item \textbf{Collapse to trivial cipher:} \Alice\ discovers that
+    the trivial transformation $C = P$ satisfies the training objective
+    if \Eve\ also collapses ($\mathcal{L}_E = 0.5$ trivially when
+    $C = P$ and \Eve\ has never seen $P$). This degenerate solution
+    is prevented by careful initialisation and batch normalisation.
+\end{enumerate}
+
+%% ── 1.7 Implementation Specification ────────────────────────
+\section{Implementation Specification (Phase 0)}
+\label{sec:p0-impl}
+
+This section provides the complete implementation specification for the
+Phase~0 reproduction, serving as both a reference and a test of the
+encf infrastructure.
+
+\subsection{Hyperparameter Configuration}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Phase~0 hyperparameter configuration.}
+  \label{tab:p0-hyperparams}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} & \textbf{Notes} \\
+    \midrule
+    Message length $n$ & 16 bits & \\
+    Key length $\ell$ & 16 bits & \\
+    Batch size $B$ & 256 & \\
+    \Alice/\Bob\ learning rate $\eta_{AB}$ & $8 \times 10^{-4}$ & Adam \\
+    \Eve\ learning rate $\eta_E$ & $8 \times 10^{-4}$ & Adam \\
+    \Eve\ steps per round $s_E$ & 2 & \\
+    Adversarial weight $\lambda$ & 1.0 & \\
+    Total training steps $T$ & 50\,000 & \\
+    Conv filter widths & $[4, 2, 1, 1]$ & \\
+    Filters per conv layer & 2 & \\
+    FC layer width & $4n$ & \\
+    Activation (hidden) & sigmoid & \\
+    Activation (output) & $\tanh$ & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Data Flow Specification}
+
+\begin{lstlisting}[language=Python, caption={Phase~0 data flow (pseudocode)},
+  label=lst:p0-dataflow]
+# Encoding: binary {0,1} -> bipolar {-1,+1}
+def to_bipolar(x):
+    return 2.0 * x - 1.0  # maps 0 -> -1, 1 -> +1
+
+def from_bipolar(x):
+    return (torch.sign(x) + 1.0) / 2.0  # maps to {0,1}
+
+# Forward pass
+P_bp  = to_bipolar(P)    # (B, n)
+k_bp  = to_bipolar(k)    # (B, l)
+
+alice_in = torch.cat([P_bp, k_bp], dim=-1)  # (B, n+l)
+C        = alice(alice_in)                   # (B, n), tanh output
+
+bob_in = torch.cat([C, k_bp], dim=-1)       # (B, n+l)
+P_hat  = bob(bob_in)                         # (B, n), tanh output
+
+eve_in = C                                   # (B, n) -- no key
+P_tilde = eve(eve_in)                        # (B, n), tanh output
+
+# Losses
+L_bob = (P_hat  - P_bp).abs().mean()
+L_eve = (P_tilde - P_bp).abs().mean()
+L_AB  = L_bob + (1.0 - L_eve).pow(2)
+\end{lstlisting}
+
+%% ── 1.8 Critical Evaluation ──────────────────────────────────
+\section{Critical Evaluation and Identified Limitations}
+\label{sec:p0-limitations}
+
+The Phase~0 system is an important proof of concept, but it suffers from
+several fundamental limitations that motivate the encf's
+evolutionary approach.
+
+\subsection{Limitation 1: Static, Opaque Encryption}
+
+The encryption function learned by \Alice\ is a fixed neural network.
+Once training converges, the function is immutable. There is no mechanism
+for adapting to new cryptanalytic techniques, changing threat models, or
+evolving security requirements. Moreover, the function is completely
+opaque: it is impossible to inspect the learned transformation and
+characterise it in terms of classical cryptographic operations.
+
+\begin{keyinsight}{Immutability Prevents Long-Term Security}
+  A fixed encryption function, however well-trained, presents a static
+  target. Given sufficient computational resources and novel attack
+  vectors, any static function can be analysed and potentially broken.
+  Evolutionary adaptation is the only known mechanism by which a system
+  can respond to new attacks without prior knowledge of their form.
+\end{keyinsight}
+
+\subsection{Limitation 2: No Formal Security Guarantee}
+
+The security of the Phase~0 cipher is empirical: it resists the specific
+adversary $f_E(\cdot;\,\theta_E)$ used during training. There is no
+formal reduction from this empirical resistance to computational
+hardness. Specifically:
+
+\begin{enumerate}
+  \item A more powerful adversary (deeper network, longer training)
+    may succeed where \Eve\ fails;
+  \item The evaluation metric ($\mathcal{L}_E \approx 0.5$) is necessary
+    but not sufficient for security---\Eve\ might fail to recover entire
+    plaintexts but succeed in recovering individual bits with non-trivial
+    probability;
+  \item There is no analysis of the avalanche effect, diffusion
+    coefficient, or other standard security metrics.
+\end{enumerate}
+
+\subsection{Limitation 3: Single Algorithm, Single Lineage}
+
+The Phase~0 system produces a single \Alice/\Bob\ pair. There is no
+concept of population diversity, alternative algorithm families, or
+competitive selection. The evolutionary framework requires:
+\begin{itemize}
+  \item A \emph{population} of candidate encryption algorithms;
+  \item Mechanisms for generating variation within and between populations;
+  \item Selection mechanisms that favour security-conferring properties.
+\end{itemize}
+
+\subsection{Limitation 4: No Explicit Algorithmic Structure}
+
+The neural network representation of \Alice's encryption provides no
+leverage for human analysis. The encf's algorithm representation
+(Chapter~\ref{chap:alg-rep}) addresses this by encoding encryption
+algorithms as typed operation graphs---structured, inspectable,
+mutable data structures that support formal analysis and manual
+interpretation.
+
+\subsection{Limitation 5: Convergence to Local Optima}
+
+Gradient descent over the combined \Alice/\Bob/\Eve\ objective is
+susceptible to local optima and saddle points \citep{Goodfellow2016}.
+The training dynamics described in Section~\ref{sec:p0-dynamics} show
+multiple failure modes. Evolutionary search, operating over a discrete
+algorithm space with population-level diversity maintenance, is
+fundamentally less susceptible to the mode collapse and saddle point
+problems that afflict gradient-based methods in adversarial settings.
+
+%% ── 1.9 Phase 0 as Evolutionary Seed ────────────────────────
+\section{Phase 0 as an Evolutionary Seed}
+\label{sec:p0-seed}
+
+Despite its limitations, the Phase~0 system provides the evolutionary
+framework with an invaluable starting point. Rather than beginning
+evolution from a randomly initialised population of encryption
+algorithms, the encf can initialise the algorithm population
+with operation-graph representations derived from analysis of the
+Phase~0 \Alice\ network.
+
+Specifically, by performing \emph{structural distillation}---analysing
+the activation patterns and weight structures of the trained \Alice\
+network to infer an approximate operation-graph representation---we
+obtain a set of candidate initial algorithms that are already known to
+exhibit some degree of encryption behaviour. These candidates serve as
+the \emph{progenitor population} from which evolutionary search begins.
+
+The distillation process is not injective (many operation graphs may
+approximate the same network function), and the approximation introduces
+variation that itself constitutes the first generation of mutations.
+This is entirely consistent with the evolutionary metaphor: the Phase~0
+network is the primordial organism from which the evolutionary tree grows.
+
+%% ── 1.10 Summary ─────────────────────────────────────────────
+\section{Chapter Summary}
+\label{sec:p0-summary}
+
+This chapter has provided a complete description and critical analysis
+of the Phase~0 baseline system. The key findings are:
+
+\begin{itemize}
+  \item The Abadi--Andersen system demonstrates that adversarial neural
+    training can produce emergent encryption behaviour, validating the
+    feasibility of learned cryptography;
+  \item The system suffers from five fundamental limitations: static
+    encryption, absence of formal security, single-lineage design, lack
+    of algorithmic structure, and vulnerability to gradient-based failure;
+  \item These limitations collectively motivate the evolutionary,
+    population-based, structured-representation approach of the encf;
+  \item The Phase~0 system provides the progenitor population for
+    evolutionary search through structural distillation.
+\end{itemize}
+
+The following chapter introduces the complete software architecture of
+the encf, within which all subsequent phases---including the
+Phase~0 baseline---are implemented.
+
+\index{Alice@\Alice}
+\index{Bob@\Bob}
+\index{Eve@\Eve}
+\index{Phase 0}
+\index{loss function}
+\index{adversarial training}
+\index{phase transition}

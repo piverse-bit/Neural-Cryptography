@@ -1,0 +1,74 @@
+%% sections/ch8_glossary.tex
+%% Chapter 8: Glossary of Terms & Primitives
+%% ============================================================
+
+\chapter{Glossary of Terms \& Primitives}
+\label{chap:glossary}
+
+\epigraph{%
+  ``Define your terms before you debate.''
+}{Voltaire}
+
+\section{Introduction}
+This chapter provides a glossary of terms and an algebraic catalog of the Primitive Operations Library (POL) used in the \textbf{Evolutionary Neural Cryptography Framework (ENCF)}. These definitions form the mathematical vocabulary shared between the Mathematics \& Cryptography domain (Domain A) and the Machine Learning \& Evolution domain (Domain B).
+
+\section{Glossary of Core Terms}
+\begin{description}
+    \item[Typed Cryptographic Operation Graph (TCOG)] A Directed Acyclic Graph (DAG) whose vertices represent mathematical operations (primitives) and whose edges represent bit-vector data paths. Inputs consist of plaintext and key blocks; outputs are the corresponding ciphertext blocks.
+    \item[Primitive Operations Library (POL)] The collection of basic mathematical, arithmetic, and logic functions that can be instantiated as nodes within a TCOG.
+    \item[Strict Avalanche Criterion (SAC)] A property of cryptographic functions asserting that changing a single input bit causes each output bit to change with a probability of exactly 0.5.
+    \item[Co-evolutionary Stagnation] A state in competitive co-evolution where populations stop adapting due to a lack of gradient signals or because one population has permanently overpowered the other.
+    \item[Glicko-2 Volatility] A parameter in the Glicko-2 rating system measuring the degree of consistency in an agent's match outcomes. High volatility indicates erratic performance or recent model modifications.
+\end{description}
+
+\section{Catalog of Cryptographic Primitives}
+Every primitive operation node in a TCOG accepts one or more bit-vector inputs of size $w$ bits ($w \in \{8, 16, 32, 64\}$) and produces an output bit-vector of the same size. For each primitive, we define the algebraic function and its corresponding inversion formula.
+
+\subsection{1. Bitwise XOR}
+\begin{itemize}
+    \item \textbf{Mathematical Definition:} Let $x, y \in \{0, 1\}^w$. The XOR operation is defined bit-wise as:
+    \begin{equation}
+        f_{\text{XOR}}(x, y) = x \oplus y
+    \end{equation}
+    \item \textbf{Inversion Formula:} The operation is self-inverting. Given the output $z = x \oplus y$, the input $x$ is recovered via:
+    \begin{equation}
+        f_{\text{XOR}}^{-1}(z, y) = z \oplus y = x \oplus y \oplus y = x
+    \end{equation}
+\end{itemize}
+
+\subsection{2. Modular Addition / Subtraction}
+\begin{itemize}
+    \item \textbf{Mathematical Definition:} Let $x, y \in \mathbb{Z}_{2^w}$. Addition modulo $2^w$ is defined as:
+    \begin{equation}
+        f_{\text{ADD}}(x, y) = (x + y) \pmod{2^w}
+    \end{equation}
+    \item \textbf{Inversion Formula:} The inverse operation is modular subtraction. Given the output $z = (x + y) \pmod{2^w}$, the input $x$ is recovered via:
+    \begin{equation}
+        f_{\text{SUB}}(z, y) = (z - y) \pmod{2^w}
+    \end{equation}
+\end{itemize}
+
+\subsection{3. Bitwise Circular Rotation}
+\begin{itemize}
+    \item \textbf{Mathematical Definition:} Let $x \in \{0, 1\}^w$, and let $r \in \mathbb{Z}^+$ be the rotation offset ($0 < r < w$). Left circular rotation is defined as:
+    \begin{equation}
+        f_{\text{ROTL}}(x, r) = (x \ll r) \lor (x \gg (w - r))
+    \end{equation}
+    \item \textbf{Inversion Formula:} The inverse of a left rotation by $r$ bits is a right circular rotation by $r$ bits. Given $z = f_{\text{ROTL}}(x, r)$, the input $x$ is recovered via:
+    \begin{equation}
+        f_{\text{ROTR}}(z, r) = (z \gg r) \lor (z \ll (w - r))
+    \end{equation}
+\end{itemize}
+
+\subsection{4. S-Box Substitution}
+\begin{itemize}
+    \item \textbf{Mathematical Definition:} Let $x \in \{0, 1\}^8$. An S-box substitution is a non-linear mapping defined by a lookup table $S: \{0, 1\}^8 \to \{0, 1\}^8$.
+    \begin{equation}
+        f_{\text{SBOX}}(x) = S[x]
+    \end{equation}
+    \item \textbf{Inversion Formula:} The inverse operation requires an inverse lookup table $S^{-1}$ such that $S^{-1}[S[x]] = x$. Given $z = S[x]$, the input $x$ is recovered via:
+    \begin{equation}
+        f_{\text{INV\_SBOX}}(z) = S^{-1}[z]
+    \end{equation}
+\end{itemize}
+All primitives must be registered in the central system library with their mapped inverse function handles to allow the Bob agent to compile decryption operations.

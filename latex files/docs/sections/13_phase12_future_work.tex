@@ -1,0 +1,247 @@
+%% sections/13_phase12_future_work.tex
+%% Chapter 13: Future Work
+
+\chapter{Phase 12: Future Work and Open Problems}
+\label{chap:future}
+
+\epigraph{%
+  \textit{``Every ending is a new beginning.''}
+}{Marianne Williamson}
+
+\section{Introduction}
+\label{sec:fw-intro}
+
+The encf as described in this monograph represents a first-generation
+research platform. It is designed to be extensible: every major subsystem
+exposes abstract interfaces precisely to enable the future extensions
+described in this chapter. This chapter surveys the most promising
+directions for extending the framework, organised by research area, and
+provides concrete technical proposals for each extension.
+
+\section{Reinforcement Learning Extensions}
+\label{sec:future-rl}
+
+\subsection{Deep RL Agents with Graph Neural Networks}
+
+The current policy gradient formulation for \Alice\ (Chapter~\ref{chap:alice})
+uses a simple MLP over a fixed-dimensional state vector. A natural and
+powerful extension is to replace this with a \emph{graph neural network}
+(GNN) policy that operates directly on the TCOG graph structure:
+
+\begin{equation}
+  \pi_A(a | G_\Enc;\, \theta_A) =
+    \text{GNN}_\theta(G_\Enc) \to \text{action distribution},
+  \label{eq:gnn-policy}
+\end{equation}
+
+where the GNN encodes each node and its neighbourhood into a representation
+that is pooled into an action distribution. This allows the policy to
+exploit the structural features of the current algorithm directly, rather
+than relying on summary statistics.
+
+\subsection{Hierarchical Reinforcement Learning}
+
+A hierarchical RL formulation would allow \Alice\ to operate at two
+levels: a high-level policy that selects ``structural goals'' (e.g.,
+``add a diffusion layer'', ``increase key-dependency'') and a low-level
+policy that selects specific mutation operations to achieve those goals.
+This mirrors the human expert's approach to cipher design, where
+high-level design principles guide the selection of specific operations.
+
+\section{Symbolic AI Integration}
+\label{sec:future-symbolic}
+
+\subsection{Program Synthesis for Cipher Components}
+
+Program synthesis \citep{Gulwani2017} is the automated generation
+of programs satisfying a formal specification. Applied to the encf,
+program synthesis could be used to generate TCOG sub-components that
+provably satisfy specific cryptographic properties (e.g., ``this
+sub-graph implements a perfect diffusion layer over $GF(2^8)$'').
+
+The synthesis specifications would be stated as invariants in a suitable
+temporal logic, and the synthesiser would search for operation graphs
+satisfying those invariants. This approach bridges the gap between the
+empirical evolutionary approach of the encf and the formal
+verification tradition of classical cryptographic design.
+
+\subsection{Constraint Satisfaction for Inverse Generation}
+
+The inverse-graph generation problem (Chapter~\ref{chap:bob}) could
+be reformulated as a constraint satisfaction problem (CSP) over the
+TCOG grammar, with constraints encoding the correctness condition
+$\Dec(\Enc(P,k),k) = P$. SAT/SMT solvers (e.g., Z3) could provide
+exact solutions where the current evolutionary approach only provides
+approximate ones.
+
+\section{Genetic Programming Extensions}
+\label{sec:future-gp}
+
+\subsection{Grammar-Guided Genetic Programming}
+
+The current TCOG representation uses an implicit grammar defined by the
+primitive library and the invertibility type system. An explicit
+\emph{context-free grammar} (CFG) for cryptographic programs would
+enable grammar-guided gp (GGGP), in which all mutations are
+guaranteed to produce syntactically valid programs by construction.
+The grammar would encode not just type safety but also higher-level
+properties such as the presence of non-linearity and key-dependent
+branching.
+
+\subsection{Semantics-Aware Crossover}
+
+Standard graph crossover can produce offspring with poor fitness simply
+because the exchanged sub-graphs have incompatible semantic roles. A
+semantics-aware crossover operator would identify sub-graphs with
+similar functional roles (e.g., both implementing a mixing layer)
+before attempting exchange, dramatically improving the proportion of
+crossover-produced offspring with high fitness.
+
+\section{Transformer Agents}
+\label{sec:future-transformer}
+
+\subsection{Sequence-to-Sequence Algorithm Evolution}
+
+The TCOG serialisation format (Section~\ref{sec:algrep-serial}) produces
+a JSON sequence that can be treated as a string. A sequence-to-sequence
+transformer \citep{Vaswani2017} could learn to generate improved
+algorithm sequences from the current algorithm sequence and its fitness
+feedback:
+
+\begin{equation}
+  G_\Enc' \sim \text{Transformer}(G_\Enc, \Fitness(G_\Enc),
+  \text{SecurityReport}(G_\Enc)).
+  \label{eq:transformer-agent}
+\end{equation}
+
+Pre-training on the corpus of all algorithms evaluated across the
+encf's evolutionary runs would allow the transformer to develop
+an ``understanding'' of the algorithm space without requiring task-
+specific reward shaping.
+
+\subsection{In-Context Algorithm Improvement}
+
+Following the paradigm of in-context learning, a large pre-trained
+transformer could be prompted with examples of (algorithm, fitness)
+pairs and asked to propose improvements to a target algorithm. This
+constitutes a form of ``meta-evolutionary'' search in which the
+evolutionary history of the encf is used to train a model
+capable of one-shot algorithm improvement.
+
+\section{Automatic Cipher Discovery}
+\label{sec:future-autocrypt}
+
+\subsection{Quality-Diversity Search}
+
+The most ambitious extension of the encf is the application of
+quality-diversity (QD) algorithms \citep{Mouret2015} to the
+problem of \emph{automatic cipher discovery}: the generation of a
+diverse archive of high-quality encryption algorithms spanning the
+security-complexity trade-off space. MAP-Elites, applied to the TCOG
+space, would maintain a two-dimensional archive indexed by:
+
+\begin{itemize}
+  \item Algorithm complexity $c \in \{C_{\min}, \ldots, C_{\max}\}$;
+  \item Avalanche coefficient $\alpha \in [0, 1]$ (discretised into bins).
+\end{itemize}
+
+Each cell of the archive would contain the highest-composite-score
+algorithm found for that complexity/avalanche combination, providing
+a comprehensive map of the achievable (complexity, security) Pareto
+front.
+
+\subsection{Cross-Domain Transfer}
+
+Algorithms discovered in the 16-bit block-cipher domain of the
+encf could be transferred to:
+\begin{itemize}
+  \item Larger block sizes (64-bit, 128-bit) by composing multiple
+    evolved 16-bit building blocks;
+  \item Stream cipher mode by applying the evolved block cipher in
+    counter mode;
+  \item Hash function construction using the Merkle--Damg\aa rd
+    construction with an evolved compression function.
+\end{itemize}
+
+\section{Formal Security Analysis}
+\label{sec:future-formal}
+
+A critical future direction is bridging the empirical security
+evaluation of the encf with the formal security theory of
+\citet{Goldreich2001}. Specifically:
+
+\begin{enumerate}
+  \item \textbf{Reduction proofs:} Can any class of evolved algorithms
+    be shown to be computationally secure under a standard assumption
+    (e.g., hardness of the discrete logarithm problem)?
+  \item \textbf{Provable lower bounds:} Can lower bounds on \Eve's
+    advantage be established as a function of the algorithm complexity
+    and the number of evolutionary generations?
+  \item \textbf{Post-quantum security:} Are any evolved algorithm
+    classes resistant to quantum adversaries, and if so, can this
+    resistance be quantified?
+\end{enumerate}
+
+These questions require significant mathematical machinery beyond the
+scope of the current monograph but represent the ultimate goal of
+the encf research programme.
+
+\section{Open Problems}
+\label{sec:future-open}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Open research problems in the ENCF programme.}
+  \label{tab:open-problems}
+  \small
+  \begin{tabularx}{\textwidth}{l X c}
+    \toprule
+    \textbf{ID} & \textbf{Problem} & \textbf{Priority} \\
+    \midrule
+    OP-1 & Does the co-evolutionary system converge to Nash equilibria,
+      or exhibit persistent Red Queen dynamics? & High \\
+    OP-2 & What is the information-theoretic lower bound on
+      \Eve's advantage for $k$-complex evolved algorithms? & High \\
+    OP-3 & Can GNN-based policy networks improve mutation proposal
+      quality over MLP policies? & Medium \\
+    OP-4 & Does quality-diversity search over the TCOG space produce
+      algorithms with higher Pareto-optimal diversity? & Medium \\
+    OP-5 & Can evolved building blocks transfer to larger block sizes
+      without retraining? & Medium \\
+    OP-6 & What formal security class (if any) do the champion
+      evolved algorithms belong to? & High \\
+    OP-7 & Can symbolic AI (Z3, Lean) verify the correctness of
+      inverse-graph generation analytically? & Low \\
+    OP-8 & Do transformer agents learn a general ``cipher improvement''
+      skill from the evolutionary corpus? & Low \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Summary}
+\label{sec:future-summary}
+
+This chapter has surveyed eight major research directions for extending
+the encf:
+
+\begin{itemize}
+  \item Deep RL agents using GNN policies and hierarchical RL;
+  \item Symbolic AI integration via program synthesis and SMT solving;
+  \item Grammar-guided gp and semantics-aware crossover;
+  \item Transformer-based algorithm generation and in-context learning;
+  \item Automatic cipher discovery via quality-diversity search;
+  \item Formal security analysis and post-quantum robustness.
+\end{itemize}
+
+The encf has been designed with these extensions in mind: the
+abstract interface system, modular architecture, and reproducibility
+infrastructure of Chapter~\ref{chap:framework} are prerequisites for
+conducting the ambitious research programme outlined here.
+
+\index{future work}
+\index{reinforcement learning!extensions}
+\index{program synthesis}
+\index{transformer agents}
+\index{quality-diversity}
+\index{formal security}
+\index{open problems}

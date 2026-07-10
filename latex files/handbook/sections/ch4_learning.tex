@@ -1,0 +1,161 @@
+%% sections/ch4_learning.tex
+%% Chapter 4: Learning Roadmap
+%% ============================================================
+
+\chapter{Learning Roadmap}
+\label{chap:learning}
+
+\epigraph{%
+  ``Theory without practice is sterile; practice without theory is blind.''
+}{Folklore}
+
+\section{Introduction}
+Before executing any development tasks, developers must acquire a deep theoretical understanding of the underlying mathematics, cryptography, and machine learning paradigms. This chapter provides a learning roadmap, grouped into four developmental modules matching the framework roadmap. For each module, we outline the exact math, cryptography, and machine learning concepts that must be mastered, specify the key academic papers to read, and list reference implementations to study, explaining the explicit \emph{why} behind each requirement.
+
+\section{Module I: Baseline \& Abstractions (Phases 0--2)}
+This module establishes the continuous neural baseline and the type-safe configuration infrastructure of the framework.
+
+\subsection{1. Mathematics \& Cryptography Requirements}
+\begin{itemize}
+    \item \textbf{Probability and Information Theory:} Understanding random variables, probability mass functions, joint entropy, and conditional entropy.
+        \begin{itemize}
+            \item \emph{Why:} Essential to analyze information leakage and calculate the adversarial reconstruction losses for Bob and Eve.
+        \end{itemize}
+    \item \textbf{Symmetric Cryptographic Paradigms:} Concepts of symmetric key encryption, block ciphers, stream ciphers, and key exchange protocols.
+        \begin{itemize}
+            \item \emph{Why:} Provides the conceptual framework for defining Alice's inputs (plaintext, key), Bob's inputs (ciphertext, key), and Eve's interception capabilities.
+        \end{itemize}
+\end{itemize}
+
+\subsection{2. Machine Learning Requirements}
+\begin{itemize}
+    \item \textbf{Backpropagation and Optimization:} Matrix calculus, gradient descent, local minima, learning rate scheduling, and the mathematical mechanics of the Adam optimizer \citep{Kingma2015}.
+        \begin{itemize}
+            \item \emph{Why:} Critical to debug optimization issues during the adversarial training schedule.
+        \end{itemize}
+    \item \textbf{Asymmetric Adversarial Optimization:} The mathematics of minimax optimization, Nash equilibria in generative adversarial networks, and gradient scaling.
+        \begin{itemize}
+            \item \emph{Why:} Necessary to implement the scheduling ratios between Alice/Bob and the Eve network, preventing Eve from overpowering Alice early in the training.
+        \end{itemize}
+\end{itemize}
+
+\subsection{3. Required Reading \& References}
+\begin{itemize}
+    \item \textbf{Key Papers:}
+        \begin{itemize}
+            \item \citet{Abadi2016}: \emph{Learning to Protect Communications with Adversarial Neural Cryptography}. This paper defines the baseline Phase 0 architecture and loss equations.
+            \item \citet{Goodfellow2014}: \emph{Generative Adversarial Nets}. Introduces the adversarial training dynamics that underpin the Alice-Bob-Eve relationship.
+        \end{itemize}
+    \item \textbf{Reference Implementations:}
+        \begin{itemize}
+            \item The official TensorFlow or community PyTorch ports of the Abadi-Andersen model. Study these to understand the learning rate scheduling, tensor shaping, and key-plaintext concatenation.
+        \end{itemize}
+\end{itemize}
+
+\section{Module II: Evolutionary Representation (Phases 3--4)}
+This module transitions the framework from continuous neural networks to discrete, symbolic algorithms represented as TCOGs.
+
+\subsection{1. Mathematics \& Cryptography Requirements}
+\begin{itemize}
+    \item \textbf{Abstract Algebra and Finite Fields:} Modular arithmetic, ring operations in $\mathbb{Z}_{2^w}$, Galois fields, and bit-level permutation groups.
+        \begin{itemize}
+            \item \emph{Why:} Required to define correct type signatures for the Primitive Operations Library (POL) and ensure operations do not lose information (invertibility).
+        \end{itemize}
+    \item \textbf{Graph Theory and DAGs:} Adjacency matrices, topological sorting, cycle detection, path traversals, and dynamic graph modifications.
+        \begin{itemize}
+            \item \emph{Why:} Essential to represent ciphers as TCOGs and execute them efficiently in a dependency-respecting order.
+        \end{itemize}
+\end{itemize}
+
+\subsection{2. Machine Learning Requirements}
+\begin{itemize}
+    \item \textbf{Genetic Programming and Evolutionary Search:} Mutation operators, crossover operators, selection pressure, selection algorithms (NSGA-II), and fitness landscape characterization \citep{Koza1992}.
+        \begin{itemize}
+            \item \emph{Why:} Required to design the operators that modify TCOGs and guide the search toward secure cryptographic structures.
+        \end{itemize}
+\end{itemize}
+
+\subsection{3. Required Reading \& References}
+\begin{itemize}
+    \item \textbf{Key Papers:}
+        \begin{itemize}
+            \item \citet{Stanley2002}: \emph{Evolving Neural Networks through Augmenting Topologies} (NEAT). Provides insights into structurally modifying directed graph structures without losing compatibility.
+            \item \citet{Deb2002}: \emph{A Fast and Elitist Multiobjective Genetic Algorithm: NSGA-II}. Necessary to implement multi-objective selection algorithms for security and performance.
+        \end{itemize}
+    \item \textbf{Reference Implementations:}
+        \begin{itemize}
+            \item The DEAP (Distributed Evolutionary Algorithms in Python) framework or the PyTorch Geometric library. Study these to understand graph representation, topological execution, and structural mutation loops.
+        \end{itemize}
+\end{itemize}
+
+\section{Module III: Agent Evolution \& Co-evolution (Phases 5--9)}
+This module implements the reinforcement learning agent policy networks, co-evolutionary environments, and rating-based matchmaking systems.
+
+\subsection{1. Mathematics \& Cryptography Requirements}
+\begin{itemize}
+    \item \textbf{Evolutionary Game Theory:} Nash equilibria, Evolutionary Stable Strategies (ESS), and replicator dynamics.
+        \begin{itemize}
+            \item \emph{Why:} Necessary to analyze the competitive population dynamics of Alice/Bob and Eve, preventing training loops where agents cyclically rediscover old ciphers.
+        \item \textbf{Glicko-2 Rating System:} Rating deviations, volatility calculations, and rating updates under dynamic match outcomes.
+            \begin{itemize}
+                \item \emph{Why:} Used to rank agents and schedule balanced matches in the tournament database.
+            \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+\subsection{2. Machine Learning Requirements}
+\begin{itemize}
+    \item \textbf{Reinforcement Learning \& Policy Gradients:} Markov Decision Processes (MDPs), policy formulations, REINFORCE algorithm, advantage estimation, and entropy regularization \citep{Sutton2018}.
+        \begin{itemize}
+            \item \emph{Why:} Required to implement Alice's graph generator network, allowing it to learn to construct ciphers through gradient feedback.
+        \end{itemize}
+\end{itemize}
+
+\subsection{3. Required Reading \& References}
+\begin{itemize}
+    \item \textbf{Key Papers:}
+        \begin{itemize}
+            \item \citet{Williams1992}: \emph{Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning}. Formalizes the REINFORCE loss that trains the graph generator.
+            \item \citet{Rosin1997}: \emph{New Methods for Competitive Coevolution}. Details the mechanics of adversarial co-evolution, matchmaking, and rating updates.
+        \end{itemize}
+    \item \textbf{Reference Implementations:}
+        \begin{itemize}
+            \item PyTorch Reinforcement Learning libraries (Stable-Baselines3, Ray/RLlib). Study these to understand policy log-likelihood tracking, advantage calculations, and value function estimation.
+        \end{itemize}
+\end{itemize}
+
+\section{Module IV: Security \& Analytics (Phases 10--12)}
+This module implements the cryptographic security validation engines, randomness testing, and interactive reporting.
+
+\subsection{1. Mathematics \& Cryptography Requirements}
+\begin{itemize}
+    \item \textbf{Statistical Cryptanalysis:} Confusion and diffusion properties, Strict Avalanche Criterion (SAC), and spatial randomness analysis \citep{Webster1986}.
+        \begin{itemize}
+            \item \emph{Why:} Required to implement the validation tools that mathematically prove the security of evolved TCOGs.
+        \item \textbf{NIST SP 800-22 Test Battery:} Chi-square distributions, incomplete gamma functions, and mathematical formulations for monobit, runs, and spectral tests.
+            \begin{itemize}
+                \item \emph{Why:} The standard benchmark suite to prove that ciphertext outputs are statistically indistinguishable from uniform random noise.
+            \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+\subsection{2. Machine Learning Requirements}
+\begin{itemize}
+    \item \textbf{Dimensionality Reduction \& Data Visualization:} PCA, t-SNE, and coordinate layout algorithms for complex trees and Glicko ratings trajectories.
+        \begin{itemize}
+            \item \emph{Why:} Used to plot evolutionary paths and trace the lineage of secure ciphers.
+        \end{itemize}
+\end{itemize}
+
+\subsection{3. Required Reading \& References}
+\begin{itemize}
+    \item \textbf{Key Papers:}
+        \begin{itemize}
+            \item \citet{NIST_STS}: \emph{A Statistical Test Suite for Random and Pseudorandom Number Generators for Cryptographic Applications}. The official NIST publication detailing the math and implementation of the SP 800-22 tests.
+            \item \citet{Matsui1994}: \emph{Linear Cryptanalysis Method for DES Cipher}. Necessary to implement statistical cryptanalysis evaluations on the evolved ciphers.
+        \end{itemize}
+    \item \textbf{Reference Implementations:}
+        \begin{itemize}
+            \item The NIST SP 800-22 C reference implementation or Python equivalents. Study these to verify the computation of p-values, gamma functions, and bit-stream chunking.
+        \end{itemize}
+\end{itemize}

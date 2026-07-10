@@ -1,0 +1,1332 @@
+%% sections/ch3_roadmap.tex
+%% Chapter 3: Master Implementation Roadmap
+%% ============================================================
+
+\chapter{Master Implementation Roadmap}
+\_\_LATEX\_PLACEHOLDER\_0\_\_
+
+\section{Phase 0: Baseline Validation (Abadi--Andersen Model)}
+\_\_LATEX\_PLACEHOLDER\_1\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Replicate the 2016 Google Brain adversarial neural cryptography architecture (Alice, Bob, Eve). \\
+\textbf{Prerequisites} & Python 3.10+, PyTorch 2.0+ installed. \\
+\textbf{Dependencies} & None. \\
+\textbf{Primary Deliverables} & Baseline training script, baseline network definitions, model evaluation logs. \\
+\textbf{Estimated Effort} & 5 Days (8 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 0 Parameters}
+\_\_LATEX\_PLACEHOLDER\_2\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- scripts/
+|   |-- train_baseline.py    # Main training entrypoint
+|-- tests/
+|   |-- test_baseline.py     # Verification tests
+|-- baseline/
+|   |-- models.py            # AliceNet, BobNet, EveNet
+\end{verbatim}
+
+\subsection{Milestone 0.1: Architecture Implementation}
+\subsubsection{Task 0.1.1: Implement Alice, Bob, and Eve (Abadi--Andersen Baseline)}
+
+\begin{description}
+    \item[Objective] Replicate the 2016 Google Brain adversarial neural cryptography baseline.
+    \item[Prerequisites] PyTorch environment initialized.
+    \item[Dependencies] None.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{baseline/}
+            \item Create file: \texttt{baseline/models.py}
+            \item Create file: \texttt{scripts/train\_baseline.py}
+            \item Create file: \texttt{tests/test\_baseline.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{AliceNet} (inherits \texttt{torch.nn.Module})
+            \item \texttt{BobNet} (inherits \texttt{torch.nn.Module})
+            \item \texttt{EveNet} (inherits \texttt{torch.nn.Module})
+        \end{itemize}
+    \item[Interfaces] None (Standard PyTorch Modules).
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{AliceNet.forward(msg, key) -> ciphertext}
+            \item \texttt{BobNet.forward(ciphertext, key) -> decrypted\_msg}
+            \item \texttt{EveNet.forward(ciphertext) -> eavesdropped\_msg}
+            \item \texttt{compute\_losses(msg, decrypted, eavesdropped) -> AB\_loss, E\_loss}
+        \end{itemize}
+    \item[Input] 
+        \begin{itemize}
+            \item Message tensor $M \in \{0, 1\}^{B \times N}$
+            \item Key tensor $K \in \{0, 1\}^{B \times N}$
+        \end{itemize}
+    \item[Output] 
+        \begin{itemize}
+            \item Ciphertext tensor $C \in \mathbb{R}^{B \times N}$
+            \item Decrypted message tensor $M' \in [0, 1]^{B \times N}$
+            \item Eavesdropped message tensor $M\_E \in [0, 1]^{B \times N}$
+        \end{itemize}
+    \item[Internal Workflow] 
+        \begin{itemize}
+            \item Concatenate message $M$ and key $K$ along feature dimension ($2N$).
+            \item Apply linear projection mapping $2N \to 2N$.
+            \item Reshape to 1D spatial layout: \texttt{[-1, 2, N]}.
+            \item Apply 1D convolution, sigmoid, and output projection mapping to $[-1, 1]$.
+        \end{itemize}
+    \item[Execution Flow] $M, K \to \text{AliceNet} \to C \to \text{BobNet}(C, K) \to M'$ and $C \to \text{EveNet}(C) \to M\_E$.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{baseline/models.py}. Add imports: \texttt{torch}, \texttt{torch.nn}.
+            \item Define class \texttt{AliceNet}:
+                \begin{itemize}
+                    \item \texttt{self.fc = nn.Linear(2*N, 2*N)}
+                    \item \texttt{self.conv = nn.Conv1d(2, 2, kernel\_size=4, padding=1)}
+                    \item \texttt{self.out = nn.Linear(2*N, N)}
+                \end{itemize}
+            \item Define class \texttt{BobNet} with identical dimensions and structures.
+            \item Define class \texttt{EveNet} receiving input size $N$ and projecting through 1D convolution layers.
+            \item Create \texttt{scripts/train\_baseline.py}. Implement optimization loop using two independent Adam optimizers (\texttt{lr=0.0008}).
+            \item Implement training step. Alternately train Alice/Bob (1 step) and Eve (2 steps).
+            \item Add TensorBoard logs for reconstruction error: \texttt{writer.add\_scalar("Loss/Bob", bob\_loss, epoch)}.
+        \end{enumerate}
+    \item[Validation] Run training script for 100 steps to check for runtime errors.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_baseline.py}
+            \item Test: \texttt{test\_alice\_output\_shape()} asserts output is \texttt{(B, N)}.
+            \item Test: \texttt{test\_eve\_output\_range()} asserts outputs are scaled in $[0, 1]$.
+        \end{itemize}
+    \item[Integration Tests] Run `pytest tests/test\_baseline.py`.
+    \item[Expected Output] Eavesdropped error converges to $\approx 0.5$ (random guess) while Bob's error converges to $< 0.05$.
+    \item[Acceptance Criteria] Bob's bit reconstruction error drops below 0.05 within 20,000 steps.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Concatenating tensors along wrong dimension.
+            \item Forgetting to detach ciphertext when passing it to Eve, leading to leakage of Alice gradients.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Check input dimension sizes match using \texttt{assert msg.shape[-1] == N}.
+            \item Print \texttt{ciphertext.requires\_grad} before passing to EveNet.
+        \end{itemize}
+    \item[Performance Considerations] Use batch sizes $B \ge 256$ to ensure maximum GPU memory utilization.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{AliceNet}, \texttt{BobNet}, \texttt{EveNet} defined.
+            \item[\cmark] Reconstruction loss metrics implemented.
+            \item[\cmark] Optimization schedule runs alternately.
+            \item[\cmark] Output dimensions pass unit tests.
+        \end{itemize}
+    \item[Next Immediate Task] Task 1.1.1: Implement ENCFConfig Pydantic Schema.
+\end{description}
+
+---
+
+\section{Phase 1: Framework Design and Abstractions}
+\_\_LATEX\_PLACEHOLDER\_3\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Establish system-wide configuration schema, base interface classes, and logging contracts. \\
+\textbf{Prerequisites} & Phase 0 validation successfully complete. \\
+\textbf{Dependencies} & Phase 0. \\
+\textbf{Primary Deliverables} & Configuration parsing module, abstract interface base classes. \\
+\textbf{Estimated Effort} & 3 Days (5 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 1 Parameters}
+\_\_LATEX\_PLACEHOLDER\_4\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- config/
+|   |   |-- schemas.py       # Pydantic configuration schemas
+|   |-- interfaces.py        # Abstract base class definitions
+\end{verbatim}
+
+\subsection{Milestone 1.1: Configuration Schema}
+\subsubsection{Task 1.1.1: Define ENCFConfig Schema}
+
+\begin{description}
+    \item[Objective] Implement a type-safe, validated config schema for training, evolution, and agent parameters.
+    \item[Prerequisites] Python environment active, Pydantic installed.
+    \item[Dependencies] Phase 0.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/config/}
+            \item Create file: \texttt{encf/config/schemas.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{AgentConfig} (inherits \texttt{pydantic.BaseModel})
+            \item \texttt{EvolutionConfig} (inherits \texttt{pydantic.BaseModel})
+            \item \texttt{TrainingConfig} (inherits \texttt{pydantic.BaseModel})
+            \item \texttt{ENCFConfig} (inherits \texttt{pydantic.BaseModel})
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{ENCFConfig.from\_yaml(path) -> ENCFConfig}
+            \item \texttt{ENCFConfig.to\_dict() -> dict}
+        \end{itemize}
+    \item[Input] Configuration files written in YAML or JSON.
+    \item[Output] Type-checked, validated configuration object instance.
+    \item[Internal Workflow] Parse dictionary from file system $\to$ pass parameters to Pydantic validator engine $\to$ instantiate typed config classes.
+    \item[Execution Flow] \texttt{config.yaml} $\to$ parser $\to$ validation $\to$ \texttt{ENCFConfig} object instantiations.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/config/schemas.py}. Add imports: \texttt{pydantic}, \texttt{typing}.
+            \item Define subclass \texttt{AgentConfig} containing fields: \texttt{message\_len: int = 16}, \texttt{key\_len: int = 16}.
+            \item Define subclass \texttt{EvolutionConfig} containing fields: \texttt{mutation\_rate: float = 0.05}, \texttt{population\_size: int = 50}.
+            \item Define subclass \texttt{TrainingConfig} containing fields: \texttt{learning\_rate: float = 0.001}, \texttt{batch\_size: int = 256}.
+            \item Define main class \texttt{ENCFConfig} containing references to sub-configs.
+            \item Implement standard classmethod loader \texttt{from\_yaml} using PyYAML.
+        \end{enumerate}
+    \item[Validation] Parse valid and invalid config dictionaries directly and check for errors.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_config.py}
+            \item Test: \texttt{test\_invalid\_mutation\_rate()} asserts negative value raises validation error.
+            \item Test: \texttt{test\_defaults\_loaded()} checks default field instantiation.
+        \end{itemize}
+    \item[Integration Tests] Load and parse complete YAML test config from disk.
+    \item[Expected Output] Object structures populated with correct type-validated values.
+    \item[Acceptance Criteria] 100\% test coverage on configurations, with startup failing immediately upon loading incorrect values.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Missing default values causing validation errors on partially defined files.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Inspect errors returned by \texttt{pydantic.ValidationError}.
+        \end{itemize}
+    \item[Performance Considerations] Pydantic parsing runs only at initialization; no hot-loop performance constraints.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{AgentConfig}, \texttt{EvolutionConfig}, \texttt{TrainingConfig} declared.
+            \item[\cmark] YAML loader implemented.
+            \item[\cmark] Invalid configurations throw validation exception.
+        \end{itemize}
+    \item[Next Immediate Task] Task 2.1.1: Implement SeedManager.
+\end{description}
+
+---
+
+\section{Phase 2: Research Methodology and Statistical Setup}
+\_\_LATEX\_PLACEHOLDER\_5\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement the reproducibility engine, seed managers, and statistical verification pipelines. \\
+\textbf{Prerequisites} & Phase 1 configuration engine functional. \\
+\textbf{Dependencies} & Phase 1. \\
+\textbf{Primary Deliverables} & SeedManager module, statistical hypothesis testing utilities. \\
+\textbf{Estimated Effort} & 4 Days (6 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 2 Parameters}
+\_\_LATEX\_PLACEHOLDER\_6\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- utils/
+|   |   |-- reproducibility.py # SeedManager implementation
+|   |   |-- stats.py           # Statistical test calculators
+\end{verbatim}
+
+\subsection{Milestone 2.1: Seed Management Engine}
+\subsubsection{Task 2.1.1: Implement SeedManager}
+
+\begin{description}
+    \item[Objective] Provide a global interface that issues isolated, seed-linked PRNG states to different modules.
+    \item[Prerequisites] Python and NumPy packages.
+    \item[Dependencies] Phase 1 configuration schema.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{encf/utils/reproducibility.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{SeedManager} (singleton or class-level manager)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{SeedManager.set\_master\_seed(seed: int) -> None}
+            \item \texttt{SeedManager.get\_generator(module\_name: str) -> numpy.random.Generator}
+            \item \texttt{SeedManager.get\_pytorch\_seed(module\_name: str) -> int}
+        \end{itemize}
+    \item[Input] Master seed value (integer) and target module identifiers (strings).
+    \item[Output] Isolated NumPy Generator state or PyTorch seed integers.
+    \item[Internal Workflow] Hash master seed combined with the target module string using SHA-256 $\to$ extract 32-bit integer payload $\to$ instantiate NumPy Generator with this payload.
+    \item[Execution Flow] \texttt{master\_seed} + \texttt{module\_name} $\to$ SHA-256 hash $\to$ seed integer $\to$ \texttt{numpy.random.default\_rng(seed)}.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/utils/reproducibility.py}. Add imports: \texttt{hashlib}, \texttt{numpy}, \texttt{torch}.
+            \item Declare global variable storing master seed.
+            \item Implement method \texttt{set\_master\_seed(seed: int)}: sets local variables and calls \texttt{torch.manual\_seed(seed)}.
+            \item Implement \texttt{get\_generator(module\_name: str)}:
+                \begin{itemize}
+                    \item Hashing step: \texttt{hasher = hashlib.sha256(f"\{seed\}\_\{module\_name\}".encode())}
+                    \item Convert digest to int: \texttt{hash\_val = int(hasher.hexdigest(), 16) \% (2**32)}
+                    \item Return: \texttt{numpy.random.default\_rng(hash\_val)}
+                \end{itemize}
+        \end{enumerate}
+    \item[Validation] Ensure that calling \texttt{get\_generator("agent\_mutator")} multiple times yields the same sequence of random floats.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_reproducibility.py}
+            \item Test: \texttt{test\_determinism()} validates identical arrays are generated given identical master seed.
+            \item Test: \texttt{test\_isolation()} validates different module names produce uncorrelated random arrays.
+        \end{itemize}
+    \item[Integration Tests] Run simple mock training scripts using \texttt{SeedManager} and verify loss lines match exactly across two runs.
+    \item[Expected Output] Bit-wise identical logs and arrays.
+    \item[Acceptance Criteria] Zero non-deterministic operations remain active across CPU/GPU code paths.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Storing random state globally or modifying global seed values mid-execution.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Print generator state: \texttt{print(rng.bit\_generator.state)}.
+        \end{itemize}
+    \item[Performance Considerations] Generator state creation is fast; cache generators in dict to avoid instantiation overhead.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{SeedManager} class implemented.
+            \item[\cmark] Hashing algorithm configured for seed generation.
+            \item[\cmark] PyTorch global seeds aligned.
+        \end{itemize}
+    \item[Next Immediate Task] Task 3.1.1: Implement TCOG.
+\end{description}
+
+---
+
+\section{Phase 3: Algorithm Representation (TCOG)}
+\_\_LATEX\_PLACEHOLDER\_7\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement the Typed Cryptographic Operation Graph (TCOG) representation, primitives library, and execution engine. \\
+\textbf{Prerequisites} & Phase 2 reproducibility setup completed. \\
+\textbf{Dependencies} & Phase 2. \\
+\textbf{Primary Deliverables} & TCOG graph data structure, algebraic primitives registry, graph execution router. \\
+\textbf{Estimated Effort} & 6 Days (10 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 3 Parameters}
+\_\_LATEX\_PLACEHOLDER\_8\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- cryptography/
+|   |   |-- primitives.py    # Algebraic primitives (XOR, Modulo Add)
+|   |   |-- tcog.py          # Graph implementation
+|-- tests/
+|   |-- test_tcog.py         # Graph validation tests
+\end{verbatim}
+
+\subsection{Milestone 3.1: Primitives Library}
+\subsubsection{Task 3.1.1: Implement TCOG Node \& Edge Primitive Graph}
+
+\begin{description}
+    \item[Objective] Implement XOR ($\oplus$) and addition modulo $2^w$ as vectorized operations in PyTorch, structured inside a DAG.
+    \item[Prerequisites] PyTorch framework active.
+    \item[Dependencies] Phase 2.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/cryptography/}
+            \item Create file: \texttt{encf/cryptography/primitives.py}
+            \item Create file: \texttt{encf/cryptography/tcog.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{PrimitiveRegistry} (registry mapping name to callable)
+            \item \texttt{TCOGNode} (DAG node definition)
+            \item \texttt{TCOG} (DAG container and executor)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{xor\_primitive(x, y) -> tensor}
+            \item \texttt{modulo\_add\_primitive(x, y, w=16) -> tensor}
+            \item \texttt{TCOG.add\_node(primitive\_name, parent\_ids) -> node\_id}
+            \item \texttt{TCOG.forward(inputs) -> output\_tensors}
+        \end{itemize}
+    \item[Input] Message and Key tensors $X, Y \in \mathbb{R}^{B \times N}$ or integer formats.
+    \item[Output] Computed output tensor mapping to next node input.
+    \item[Internal Workflow] Perform modular additions or bitwise XORs on PyTorch float/int representations. Check for integer boundaries.
+    \item[Execution Flow] Input Tensors $\to$ topologically sorted nodes list $\to$ sequential node operations execution $\to$ final graph output.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/cryptography/primitives.py}. Define \texttt{xor\_primitive} using \texttt{torch.bitwise\_xor}.
+            \item Define \texttt{modulo\_add\_primitive} using \texttt{(x + y) \% (2**w)}.
+            \item Create \texttt{encf/cryptography/tcog.py}. Define class \texttt{TCOGNode} to hold inputs, outputs, parents, and target primitive pointer.
+            \item Implement class \texttt{TCOG}. Store nodes list.
+            \item Implement topological sort in \texttt{TCOG.forward} to verify cycle absence before running operations.
+        \end{enumerate}
+    \item[Validation] Execute simple two-step TCOGs and assert mathematical correctness of outputs.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_tcog.py}
+            \item Test: \texttt{test\_xor\_invertibility()} asserts $(x \oplus y) \oplus y == x$.
+            \item Test: \texttt{test\_cycle\_detection()} verifies cycles raise \texttt{ValueError}.
+        \end{itemize}
+    \item[Integration Tests] Build a deep chain of modulo additions and verify accuracy.
+    \item[Expected Output] Bitwise accurate, error-free execution of target operations.
+    \item[Acceptance Criteria] Invertible graphs compute forward pass in $< 10$ milliseconds.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Float representation of integers causing incorrect modulo calculations in high ranges.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Convert values to integer explicitly to check output matching.
+        \end{itemize}
+    \item[Performance Considerations] Use vectorized tensor operations. Avoid compiling python loops inside nodes.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] XOR and modulo addition primitives written.
+            \item[\cmark] TCOG node storage and DAG validation implemented.
+            \item[\cmark] Topological sorting logic active.
+        \end{itemize}
+    \item[Next Immediate Task] Task 4.1.1: Implement Mutation Operators.
+\end{description}
+
+---
+
+\section{Phase 4: Mutation Engine}
+\_\_LATEX\_PLACEHOLDER\_9\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement structural mutation operators, fitness landscape analyzers, and genetic selection engines. \\
+\textbf{Prerequisites} & Phase 3 TCOG class implemented. \\
+\textbf{Dependencies} & Phase 3. \\
+\textbf{Primary Deliverables} & Mutation engine class, graph validation filters. \\
+\textbf{Estimated Effort} & 5 Days (8 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 4 Parameters}
+\_\_LATEX\_PLACEHOLDER\_10\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- evolution/
+|   |   |-- mutators.py      # Mutation engine implementation
+|-- tests/
+|   |-- test_mutators.py     # Mutation validation tests
+\end{verbatim}
+
+\subsection{Milestone 4.1: Mutation Operators}
+\subsubsection{Task 4.1.1: Implement Mutation Operators (Insertion/Deletion/Replacement)}
+
+\begin{description}
+    \item[Objective] Implement cycle-free node insertion, node deletion, and primitive replacement operators on TCOGs.
+    \item[Prerequisites] TCOG class complete.
+    \item[Dependencies] Phase 3.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/evolution/}
+            \item Create file: \texttt{encf/evolution/mutators.py}
+            \item Create file: \texttt{tests/test\_mutators.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{TCOGMutator} (holds mutation logic)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{TCOGMutator.mutate\_insert\_node(tcog: TCOG) -> TCOG}
+            \item \texttt{TCOGMutator.mutate\_delete\_node(tcog: TCOG) -> TCOG}
+            \item \texttt{TCOGMutator.mutate\_replace\_primitive(tcog: TCOG) -> TCOG}
+        \end{itemize}
+    \item[Input] Input TCOG graph instance.
+    \item[Output] A new TCOG instance containing a single structural modification.
+    \item[Internal Workflow] Deep copy the graph $\to$ locate a candidate edge or node using \texttt{SeedManager} $\to$ apply modifications $\to$ run cycle check $\to$ return new graph.
+    \item[Execution Flow] TCOG $\to$ Mutator $\to$ Copy $\to$ Node insertion/removal $\to$ Cycle filter $\to$ Mutated TCOG.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/evolution/mutators.py}. Import copy, random generator from \texttt{SeedManager}.
+            \item Implement \texttt{mutate\_insert\_node}:
+                \begin{itemize}
+                    \item Pick a random edge $(u, v)$ in the TCOG.
+                    \item Insert new node $w$ mapping $u \to w \to v$, choosing type-safe primitives.
+                \end{itemize}
+            \item Implement \texttt{mutate\_delete\_node}:
+                \begin{itemize}
+                    \item Pick non-boundary node $u$, remove it, and reconnect parents of $u$ directly to children of $u$.
+                \end{itemize}
+            \item Implement \texttt{mutate\_replace\_primitive}:
+                \begin{itemize}
+                    \item Select a random node and change its primitive identifier (e.g. from XOR to Add).
+                \end{itemize}
+        \end{enumerate}
+    \item[Validation] Mutate a graph 100 times and verify that all outputs are syntactically valid and contain no cycles.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_mutators.py}
+            \item Test: \texttt{test\_insertion\_adds\_node()} checks node count increases by 1.
+            \item Test: \texttt{test\_deletion\_removes\_node()} checks node count decreases by 1.
+        \end{itemize}
+    \item[Integration Tests] Run a population mutation sweep over 50 graphs.
+    \item[Expected Output] Modified graphs that execute cleanly.
+    \item[Acceptance Criteria] Mutated graphs execute without throwing runtime exceptions.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Creating cycles when reconnecting inputs and outputs.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Print the adjacency list of the graph before and after mutations.
+        \end{itemize}
+    \item[Performance Considerations] Use copy-on-write techniques or deep-copy only modified branches to minimize garbage collection.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] Node insertion operator completed.
+            \item[\cmark] Node deletion operator completed.
+            \item[\cmark] Primitive replacement logic active.
+        \end{itemize}
+    \item[Next Immediate Task] Task 5.1.1: Implement Alice Agent.
+\end{description}
+
+---
+
+\section{Phase 5: Alice Agent Evolution}
+\_\_LATEX\_PLACEHOLDER\_11\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Build Alice's policy network, RL optimization loop, and reward signal generation. \\
+\textbf{Prerequisites} & Mutation engine and TCOG classes active. \\
+\textbf{Dependencies} & Phase 4. \\
+\textbf{Primary Deliverables} & Alice agent module, RL policy gradient optimizer, reward estimator. \\
+\textbf{Estimated Effort} & 6 Days (9 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 5 Parameters}
+\_\_LATEX\_PLACEHOLDER\_12\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- agents/
+|   |   |-- alice.py         # Alice agent policy and RL training
+|-- tests/
+|   |-- test_alice.py        # Policy evaluation tests
+\end{verbatim}
+
+\subsection{Milestone 5.1: Policy Network}
+\subsubsection{Task 5.1.1: Implement Alice Agent Policy Network and RL Training Loop}
+
+\begin{description}
+    \item[Objective] Implement the network layers that project graph state representations to discrete actions and compute policy gradients.
+    \item[Prerequisites] PyTorch reinforcement learning packages.
+    \item[Dependencies] Phase 4.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{encf/agents/alice.py}
+            \item Create file: \texttt{tests/test\_alice.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{AlicePolicyNet} (inherits \texttt{torch.nn.Module})
+            \item \texttt{AliceRLAgent} (handles policy sampling, step transitions, and training updates)
+        \end{itemize}
+    \item[Interfaces] Inherits from \texttt{BaseAgent} (if defined in Phase 1).
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{AliceRLAgent.sample\_action(graph\_state) -> action, log\_prob}
+            \item \texttt{AliceRLAgent.update\_policy(rewards, log\_probs) -> loss}
+        \end{itemize}
+    \item[Input] Representation tensor of the active graph.
+    \item[Output] Discrete action logits, sampled actions, and step probabilities.
+    \item[Internal Workflow] Graph representation passes through Linear layer $\to$ softmax $\to$ categorical probability distribution $\to$ action sampled.
+    \item[Execution Flow] Graph representation $\to$ \texttt{AlicePolicyNet} $\to$ Categorical distribution $\to$ Mutator action selection.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/agents/alice.py}. Define \texttt{AlicePolicyNet}.
+            \item Implement standard REINFORCE algorithm:
+                \begin{itemize}
+                    \item Collect logits: \texttt{logits = self.fc(state)}.
+                    \item Create distribution: \texttt{dist = torch.distributions.Categorical(logits=logits)}.
+                    \item Sample action: \texttt{action = dist.sample()}.
+                \end{itemize}
+            \item Implement \texttt{update\_policy}:
+                \begin{itemize}
+                    \item Compute policy loss: \texttt{loss = -log\_prob * advantage}.
+                    \item Execute optimizer step: \texttt{loss.backward()} followed by \texttt{optimizer.step()}.
+                \end{itemize}
+        \end{enumerate}
+    \item[Validation] Execute policy network on random states and verify action logits sum to 1.0.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_alice.py}
+            \item Test: \texttt{test\_policy\_output\_dims()} checks linear output matches primitive array size.
+            \item Test: \texttt{test\_loss\_minimization()} verifies that backward pass computes gradients for all parameters.
+        \end{itemize}
+    \item[Integration Tests] Run a mock RL loop for 10 epochs and ensure loss value changes.
+    \item[Expected Output] Non-zero gradient outputs for all parameters.
+    \item[Acceptance Criteria] Entropy of the policy distribution decreases as training progress is made.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Vanishing gradients if reward signals are too small or unscaled.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Print gradients using \texttt{print(param.grad)} after backward pass.
+        \end{itemize}
+    \item[Performance Considerations] Use entropy regularization to prevent early convergence to sub-optimal policies.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{AlicePolicyNet} implemented.
+            \item[\cmark] Policy sampling logic active.
+            \item[\cmark] Policy loss calculations written.
+        \end{itemize}
+    \item[Next Immediate Task] Task 6.1.1: Implement Bob Agent.
+\end{description}
+
+---
+
+\section{Phase 6: Bob Agent Evolution}
+\_\_LATEX\_PLACEHOLDER\_13\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement the inverse graph builder and decryption validation harness. \\
+\textbf{Prerequisites} & TCOG primitives library completed. \\
+\textbf{Dependencies} & Phase 3. \\
+\textbf{Primary Deliverables} & Decryption graph inverter class, node-by-node inversion mappings. \\
+\textbf{Estimated Effort} & 5 Days (8 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 6 Parameters}
+\_\_LATEX\_PLACEHOLDER\_14\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- agents/
+|   |   |-- bob.py           # Bob agent inversion engine
+|-- tests/
+|   |-- test_bob.py          # Inversion accuracy tests
+\end{verbatim}
+
+\subsection{Milestone 6.1: Inverse Graph Builder}
+\subsubsection{Task 6.1.1: Implement Bob Agent Inverse Graph Builder and Inversion Router}
+
+\begin{description}
+    \item[Objective] Implement the compiler that reverses a forward TCOG graph structure node-by-node to generate the decryption algorithm.
+    \item[Prerequisites] TCOG graph and registry.
+    \item[Dependencies] Phase 3.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{encf/agents/bob.py}
+            \item Create file: \texttt{tests/test\_bob.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{BobGraphInverter} (handles topological reversal and node inversion)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{BobGraphInverter.invert\_node(node: TCOGNode) -> TCOGNode}
+            \item \texttt{BobGraphInverter.build\_inverse\_graph(forward\_tcog: TCOG) -> TCOG}
+        \end{itemize}
+    \item[Input] Forward TCOG (encryption algorithm).
+    \item[Output] Inverse TCOG (decryption algorithm).
+    \item[Internal Workflow] Parse forward TCOG nodes in reverse topological order $\to$ map forward primitives to their inverse equivalents $\to$ reconnect edges accordingly $\to$ output inverse graph.
+    \item[Execution Flow] Forward TCOG $\to$ topological reversal $\to$ primitive mappings lookup $\to$ Inverse TCOG.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/agents/bob.py}. Define standard inversion registry mapping XOR $\to$ XOR, and Add $\to$ Subtract.
+            \item Implement \texttt{invert\_node}:
+                \begin{itemize}
+                    \item Route specific primitives (e.g. modular subtraction for modular addition).
+                \end{itemize}
+            \item Implement \texttt{build\_inverse\_graph}:
+                \begin{itemize}
+                    \item Retrieve topologically sorted forward nodes.
+                    \item Loop in reverse: \texttt{for node in reversed(nodes)}.
+                    \item Create corresponding inverse nodes, linking outputs of forward nodes as inputs.
+                \end{itemize}
+        \end{enumerate}
+    \item[Validation] Verify decryption output matches inputs for various forward graph structures.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_bob.py}
+            \item Test: \texttt{test\_inversion\_identity()} asserts \texttt{inversed\_tcog.forward(tcog.forward(x)) == x}.
+            \item Test: \texttt{test\_reversal\_order()} checks that node list ordering is strictly reversed.
+        \end{itemize}
+    \item[Integration Tests] Run full encryption/decryption validation loops on 100 generated TCOGs.
+    \item[Expected Output] Bit-wise identical plaintext input and decrypted output.
+    \item[Acceptance Criteria] Decryption matches plaintext with 100\% correctness for all invertible operations.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Parameter ordering swapped inside asymmetric inverse operations (e.g. subtracting in the wrong direction).
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Print step-by-step intermediate node outputs of forward and inverse runs.
+        \end{itemize}
+    \item[Performance Considerations] Inversion operates on symbolic metadata; keep execution speeds under 50ms per graph.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] Inversion registry initialized.
+            \item[\cmark] Topological reverse-builder implemented.
+            \item[\cmark] Decryption accuracy verified by test suite.
+        \end{itemize}
+    \item[Next Immediate Task] Task 7.1.1: Implement Eve Agent.
+\end{description}
+
+---
+
+\section{Phase 7: Eve Agent Evolution}
+\_\_LATEX\_PLACEHOLDER\_15\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement the adaptive attacker agent, transfer learning schedules, and meta-learning attack harnesses. \\
+\textbf{Prerequisites} & Phase 0 baseline networks operational. \\
+\textbf{Dependencies} & Phase 0, Phase 1. \\
+\textbf{Primary Deliverables} & Attacker agent module, weight initialization mapping interface. \\
+\textbf{Estimated Effort} & 5 Days (8 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 7 Parameters}
+\_\_LATEX\_PLACEHOLDER\_16\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- agents/
+|   |   |-- eve.py           # Eve attacker model and training
+|-- tests/
+|   |-- test_eve.py          # Weight loading and attack tests
+\end{verbatim}
+
+\subsection{Milestone 7.1: Adaptive Attacker}
+\subsubsection{Task 7.1.1: Implement Eve Attacker Agent Weight Initialization \& Transfer Learning Loop}
+
+\begin{description}
+    \item[Objective] Implement the attack harness that initializes models using weights from pre-trained attackers and performs transfer learning.
+    \item[Prerequisites] Neural network design principles.
+    \item[Dependencies] Phase 0, Phase 1.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{encf/agents/eve.py}
+            \item Create file: \texttt{tests/test\_eve.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{EveRLAgent} (holds the deep learning attack model and weight dictionaries)
+        \end{itemize}
+    \item[Interfaces] Inherits from \texttt{BaseAgent}.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{EveRLAgent.initialize\_weights\_from\_base(base\_path: str) -> None}
+            \item \texttt{EveRLAgent.train\_on\_ciphertexts(ciphertexts, plaintexts, steps: int) -> float}
+        \end{itemize}
+    \item[Input] Base model weight checkpoint file path, ciphertexts tensor, plaintexts target tensor.
+    \item[Output] Loss value achieved after transfer learning steps.
+    \item[Internal Workflow] Load base weights $\to$ filter matching layers $\to$ apply local model updates $\to$ freeze baseline layer representation if specified $\to$ optimize output layers.
+    \item[Execution Flow] Pre-trained weights file $\to$ state dictionary filtering $\to$ Model initialization $\to$ target optimization.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/agents/eve.py}. Add imports: \texttt{torch}, \texttt{copy}.
+            \item Define class \texttt{EveRLAgent}. Add target models (e.g. Conv1D layers mapping ciphertext to predicted plaintexts).
+            \item Implement \texttt{initialize\_weights\_from\_base}:
+                \begin{itemize}
+                    \item Load checkpoint state dictionary: \texttt{state\_dict = torch.load(base\_path)}.
+                    \item Extract layer match parameters and update model weights using \texttt{load\_state\_dict(..., strict=False)}.
+                \end{itemize}
+            \item Implement training loop \texttt{train\_on\_ciphertexts}: optimize parameters using Adam to minimize binary cross-entropy or mean squared error.
+        \end{enumerate}
+    \item[Validation] Initialize Eve and confirm that matching weights are mathematically identical to source parameters.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_eve.py}
+            \item Test: \texttt{test\_partial\_weight\_loading()} checks parameters load correctly.
+            \item Test: \texttt{test\_freeze\_layers()} verifies frozen layers do not accumulate gradients during backward passes.
+        \end{itemize}
+    \item[Integration Tests] Run a transfer learning scenario on ciphertexts from basic XOR operations.
+    \item[Expected Output] Fast convergence of prediction loss within few training steps.
+    \item[Acceptance Criteria] Transfer learning reduces reconstruction error below 0.35 on known test structures.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Shape mismatch errors when loading weights from different convolutional models.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Output parameter sizes using \texttt{print(name, param.shape)}.
+        \end{itemize}
+    \item[Performance Considerations] Keep transfer learning step count minimal to prevent model overfitting.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{EveRLAgent} weight loaders implemented.
+            \item[\cmark] Layer freezing features functional.
+            \item[\cmark] Transfer learning train loop tested.
+        \end{itemize}
+    \item[Next Immediate Task] Task 8.1.1: Implement Co-evolutionary System.
+\end{description}
+
+---
+
+\section{Phase 8: Co-evolutionary System Integration}
+\_\_LATEX\_PLACEHOLDER\_17\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Integrate Alice, Bob, and Eve into a unified co-evolutionary system with population management. \\
+\textbf{Prerequisites} & Alice, Bob, and Eve agents fully functional. \\
+\textbf{Dependencies} & Phase 5, Phase 6, Phase 7. \\
+\textbf{Primary Deliverables} & Population controller class, co-evolutionary system simulator. \\
+\textbf{Estimated Effort} & 6 Days (10 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 8 Parameters}
+\_\_LATEX\_PLACEHOLDER\_18\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- simulation/
+|   |   |-- coevolution.py   # Co-evolution coordinator
+|-- tests/
+|   |-- test_coevolution.py  # Simulation tests
+\end{verbatim}
+
+\subsection{Milestone 8.1: Population Management}
+\subsubsection{Task 8.1.1: Implement Co-evolutionary System Population Evaluator and Step Loop}
+
+\begin{description}
+    \item[Objective] Implement the coordinator that manages populations, evaluates competitive fitness, and performs evolutionary updates.
+    \item[Prerequisites] Agents and TCOGs complete.
+    \item[Dependencies] Phase 5, Phase 6, Phase 7.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/simulation/}
+            \item Create file: \texttt{encf/simulation/coevolution.py}
+            \item Create file: \texttt{tests/test\_coevolution.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{CoevolutionManager} (coordinates populations and steps)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{CoevolutionManager.evaluate\_populations() -> dict}
+            \item \texttt{CoevolutionManager.execute\_step() -> dict}
+        \end{itemize}
+    \item[Input] Master configurations and population sizes.
+    \item[Output] Generation metrics including average fitness scores and mutation rates.
+    \item[Internal Workflow] Evaluate Alice ciphers against Eve attackers $\to$ compute fitness values $\to$ apply selection logic $\to$ mutate survivors $\to$ repeat.
+    \item[Execution Flow] Generation $T \to$ Fitness Evaluation $\to$ Selection $\to$ Mutation $\to$ Generation $T+1$.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/simulation/coevolution.py}. Define \texttt{CoevolutionManager} holding populations dictionaries.
+            \item Implement \texttt{evaluate\_populations}:
+                \begin{itemize}
+                    \item For each Alice in the population, run encryptions/decryptions.
+                    \item For each Eve, run attack optimizations.
+                    \item Compute raw fitness value: $F\_A = d(M, M\_E) - d(M, M')$.
+                \end{itemize}
+            \item Implement selection step using tournament selection or fitness-proportionate selection.
+            \item Apply mutations to the next generation using \texttt{TCOGMutator}.
+            \item Log generation summary data (JSONLines file): \texttt{{"generation": T, "avg\_alice\_fitness": f}}.
+        \end{enumerate}
+    \item[Validation] Run 5 generations of co-evolution and check that population sizes remain constant.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_coevolution.py}
+            \item Test: \texttt{test\_population\_evaluation\_output()} checks format of fitness dictionary.
+            \item Test: \texttt{test\_selection\_reduces\_low\_fitness()} verifies lower-performing agents are discarded.
+        \end{itemize}
+    \item[Integration Tests] Run a 20-generation training script.
+    \item[Expected Output] Average fitness levels increase over generations.
+    \item[Acceptance Criteria] Execution runs without memory leaks (constant RAM usage over generations).
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item PyTorch gradients accumulated across generations, causing Out of Memory (OOM) failures.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Wrap evaluations with \texttt{with torch.no\_grad():} block.
+        \end{itemize}
+    \item[Performance Considerations] Run evaluations in parallel batches to speed up execution.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{CoevolutionManager} class written.
+            \item[\cmark] Population step loops validated.
+            \item[\cmark] Memory limits stable across steps.
+        \end{itemize}
+    \item[Next Immediate Task] Task 9.1.1: Implement Tournament Framework.
+\end{description}
+
+---
+
+\section{Phase 9: Tournament Framework}
+\_\_LATEX\_PLACEHOLDER\_19\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Implement the Glicko-2 rating database, matchmaking system, and competition environment. \\
+\textbf{Prerequisites} & Phase 8 co-evolutionary integration active. \\
+\textbf{Dependencies} & Phase 8. \\
+\textbf{Primary Deliverables} & Matchmaker module, SQLite Glicko rating database manager. \\
+\textbf{Estimated Effort} & 5 Days (8 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 9 Parameters}
+\_\_LATEX\_PLACEHOLDER\_20\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- tournament/
+|   |   |-- db.py            # SQLite database wrapper
+|   |   |-- matchmaking.py   # Matchmaker logic
+|-- tests/
+|   |-- test_tournament.py   # Tournament tests
+\end{verbatim}
+
+\subsection{Milestone 9.1: Matchmaker Engine}
+\subsubsection{Task 9.1.1: Implement Tournament Matchmaking Selection \& SQLite Glicko-2 Database}
+
+\begin{description}
+    \item[Objective] Implement matchmaking that pairs agents with similar Glicko-2 ratings and updates ratings based on match results.
+    \item[Prerequisites] SQLite database driver.
+    \item[Dependencies] Phase 8.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/tournament/}
+            \item Create file: \texttt{encf/tournament/db.py}
+            \item Create file: \texttt{encf/tournament/matchmaking.py}
+            \item Create file: \texttt{tests/test\_tournament.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{RatingDatabase} (handles SQLite operations)
+            \item \texttt{GlickoMatchmaker} (manages match scheduling and updates)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{RatingDatabase.insert\_agent(agent\_id, rating=1500.0) -> None}
+            \item \texttt{RatingDatabase.update\_ratings(matches\_results) -> None}
+            \item \texttt{GlickoMatchmaker.find\_pairs(active\_ids) -> List[Tuple]}
+        \end{itemize}
+    \item[Input] Agent list, Glicko parameters, match outcomes (win/loss/draw).
+    \item[Output] Match configurations list, updated database rows.
+    \item[Internal Workflow] Fetch active agents from SQLite $\to$ sort by Glicko-2 ratings $\to$ pair closest rating instances $\to$ run matches $\to$ compute Glicko-2 updates $\to$ write updates back using transactions.
+    \item[Execution Flow] Agent DB $\to$ rating sorting $\to$ match scheduling $\to$ match running $\to$ Glicko updates $\to$ DB Write.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/tournament/db.py}. Implement \texttt{RatingDatabase} using standard Python sqlite3 module.
+            \item Define SQL table schema for tracking rating, rating deviation, and volatility.
+            \item Create \texttt{encf/tournament/matchmaking.py}. Implement Glicko-2 calculations:
+                \begin{itemize}
+                    \item Update equations for rating parameter adjustments.
+                \end{itemize}
+            \item Write \texttt{find\_pairs} logic selecting matches within a rating interval boundary (e.g. deviation range).
+        \end{enumerate}
+    \item[Validation] Insert mock results and check that Glicko ratings are updated correctly.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_tournament.py}
+            \item Test: \texttt{test\_glicko\_calculation()} checks updates against Glicko-2 reference values.
+            \item Test: \texttt{test\_db\_transaction\_isolation()} checks that multi-thread writes do not lock the database.
+        \end{itemize}
+    \item[Integration Tests] Run a mock 10-match tournament and check DB rows.
+    \item[Expected Output] Accurate Glicko-2 values stored in the SQLite file.
+    \item[Acceptance Criteria] Matchmaking selection scales to support scheduling 100+ matches per second.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Database lock exception due to concurrent writes on a single SQLite file.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Ensure SQLite WAL mode is enabled: \texttt{PRAGMA journal\_mode=WAL;}.
+        \end{itemize}
+    \item[Performance Considerations] Use database indexes on the rating column to keep queries fast.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] SQLite table created and indexed.
+            \item[\cmark] Glicko-2 updates math implemented.
+            \item[\cmark] WAL mode active.
+        \end{itemize}
+    \item[Next Immediate Task] Task 10.1.1: Implement Security Suite.
+\end{description}
+
+---
+
+\section{Phase 10: Security Evaluation Suite}
+\_\_LATEX\_PLACEHOLDER\_21\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Build the NIST SP 800-22 statistical test suite, avalanche testing engine, and mutual information analyzers. \\
+\textbf{Prerequisites} & TCOG outputs accessible. \\
+\textbf{Dependencies} & Phase 3. \\
+\textbf{Primary Deliverables} & NIST SP 800-22 monobit validator, SAC (Strict Avalanche Criterion) analyzer. \\
+\textbf{Estimated Effort} & 6 Days (9 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 10 Parameters}
+\_\_LATEX\_PLACEHOLDER\_22\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- security/
+|   |   |-- nist.py          # Monobit and block tests
+|   |   |-- avalanche.py     # SAC evaluation
+|-- tests/
+|   |-- test_security.py     # Cryptanalysis tests
+\end{verbatim}
+
+\subsection{Milestone 10.1: Randomness Testing}
+\subsubsection{Task 10.1.1: Implement Security Evaluation Suite (NIST Monobit \& Strict Avalanche Criterion)}
+
+\begin{description}
+    \item[Objective] Implement Frequency (Monobit) test and Strict Avalanche Criterion (SAC) validation to measure cipher diffusion.
+    \item[Prerequisites] SciPy installed (for error functions).
+    \item[Dependencies] Phase 3.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create directory: \texttt{encf/security/}
+            \item Create file: \texttt{encf/security/nist.py}
+            \item Create file: \texttt{encf/security/avalanche.py}
+            \item Create file: \texttt{tests/test\_security.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{NISTSuite} (contains statistical tests)
+            \item \texttt{AvalancheAnalyzer} (measures bit change distributions)
+        \end{itemize}
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{NISTSuite.frequency\_test(bitstream: tensor) -> p\_value, passed}
+            \item \texttt{AvalancheAnalyzer.strict\_avalanche\_criterion(tcog: TCOG) -> max\_deviation}
+        \end{itemize}
+    \item[Input] TCOG output tensors (bitstreams).
+    \item[Output] Statistical P-values and avalanche deviation scores.
+    \item[Internal Workflow] Convert bits to values in $\{-1, 1\}$ $\to$ sum and calculate test statistic $S\_{obs}$ $\to$ compute P-value using \texttt{scipy.special.erfc}. For SAC: flip 1 input bit $\to$ measure probability of output bits changing.
+    \item[Execution Flow] Bitstream tensor $\to$ Monobit statistical test $\to$ P-value output $\to$ Pass/Fail decision.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/security/nist.py}. Import \texttt{scipy.special.erfc}.
+            \item Implement \texttt{frequency\_test}:
+                \begin{itemize}
+                    \item Convert 0s and 1s to -1 and 1: \texttt{sum\_val = torch.sum(2 * bits - 1)}.
+                    \item Compute: \texttt{s\_obs = abs(sum\_val) / math.sqrt(len(bits))}.
+                    \item Calculate P-value: \texttt{p\_val = erfc(s\_obs / math.sqrt(2))}.
+                    \item Return: \texttt{p\_val, p\_val >= 0.01}.
+                \end{itemize}
+            \item Create \texttt{encf/security/avalanche.py}. Implement SAC method:
+                \begin{itemize}
+                    \item Generate outputs for base inputs and mutated inputs (1 bit flipped).
+                    \item Compute bitwise XOR difference. Average difference should equal 0.5.
+                \end{itemize}
+        \end{enumerate}
+    \item[Validation] Validate monobit implementation against known biased and unbiased test datasets.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_security.py}
+            \item Test: \texttt{test\_monobit\_on\_unbiased()} asserts random bits pass.
+            \item Test: \texttt{test\_monobit\_on\_biased()} asserts highly biased bits fail.
+        \end{itemize}
+    \item[Integration Tests] Run SAC evaluation on evolved TCOGs and record metrics.
+    \item[Expected Output] Clear P-value metrics showing if cipher outputs are statistically indistinguishable from random.
+    \item[Acceptance Criteria] The Frequency test rejects biased streams with $100\%$ accuracy.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Calculating test statistics using floats instead of raw integer bit sums.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Compare intermediate statistics values with NIST SP 800-22 reference documents.
+        \end{itemize}
+    \item[Performance Considerations] Vectorize the monobit calculations to support analysis of large bitstreams.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] Monobit test implemented.
+            \item[\cmark] SAC evaluation algorithm complete.
+            \item[\cmark] P-value math verified.
+        \end{itemize}
+    \item[Next Immediate Task] Task 11.1.1: Implement Dashboard Server.
+\end{description}
+
+---
+
+\section{Phase 11: Visualization Dashboards and Analytics}
+\_\_LATEX\_PLACEHOLDER\_23\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Create the real-time execution dashboards, tree visualizers, and rating progress charts. \\
+\textbf{Prerequisites} & Phase 8/9 metric logging format established. \\
+\textbf{Dependencies} & Phase 8, Phase 9. \\
+\textbf{Primary Deliverables} & Streamlit server configuration, visualization components. \\
+\textbf{Estimated Effort} & 4 Days (6 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 11 Parameters}
+\_\_LATEX\_PLACEHOLDER\_24\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- scripts/
+|   |-- app.py               # Streamlit application entrypoint
+|-- tests/
+|   |-- test_dashboard.py    # Metric loader tests
+\end{verbatim}
+
+\subsection{Milestone 11.1: Dashboard Interface}
+\subsubsection{Task 11.1.1: Implement Dashboard Server \& Live Plotting Visualizer}
+
+\begin{description}
+    \item[Objective] Launch a local web server displaying Glicko ratings, fitness charts, and TCOG graph structural representations.
+    \item[Prerequisites] Streamlit package installed.
+    \item[Dependencies] Phase 8, Phase 9.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{scripts/app.py}
+            \item Create file: \texttt{tests/test\_dashboard.py}
+        \end{itemize}
+    \item[Classes to Implement] None.
+    \item[Interfaces] None.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{load\_metrics\_file(path: str) -> pandas.DataFrame}
+            \item \texttt{render\_glicko\_history(df) -> None}
+            \item \texttt{render\_tcog\_structure(tcog) -> None}
+        \end{itemize}
+    \item[Input] JSONLines run logs, TCOG structure models.
+    \item[Output] Interactive charts and graph visualizers.
+    \item[Internal Workflow] Read log lines from disk $\to$ parse to Pandas DataFrame $\to$ draw charts via Streamlit and Plotly $\to$ refresh interface at periodic intervals.
+    \item[Execution Flow] JSONLines logs $\to$ Pandas parser $\to$ Streamlit UI server $\to$ Browser rendering.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{scripts/app.py}. Import \texttt{streamlit}, \texttt{pandas}, \texttt{plotly.express}.
+            \item Implement \texttt{load\_metrics\_file} with cache: \texttt{@st.cache\_data}.
+            \item Add Streamlit sidebar selecting target log folder directories.
+            \item Implement ratings line charts: \texttt{st.line\_chart(df[["alice\_rating", "eve\_rating"]])}.
+            \item Run app locally: \texttt{streamlit run scripts/app.py}.
+        \end{enumerate}
+    \item[Validation] Launch app and check rendering of mock data in the browser.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_dashboard.py}
+            \item Test: \texttt{test\_metrics\_loader\_parses\_json()} asserts loader correctly handles missing keys.
+        \end{itemize}
+    \item[Integration Tests] None.
+    \item[Expected Output] Interactive metrics page in browser.
+    \item[Acceptance Criteria] Dashboard launches and loads large evolution histories in $< 2$ seconds.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item File read locks if dashboard reads logs at the same moment they are being written by the training script.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Read file using a copy or with read-only locks.
+        \end{itemize}
+    \item[Performance Considerations] Keep caching active to prevent reading files on every user interaction.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] Streamlit script written.
+            \item[\cmark] Plotly chart rendering active.
+            \item[\cmark] Metric caching configured.
+        \end{itemize}
+    \item[Next Immediate Task] Task 12.1.1: Define Quality Diversity Base Classes.
+\end{description}
+
+---
+
+\section{Phase 12: Future Work Extensions}
+\_\_LATEX\_PLACEHOLDER\_25\_\_
+
+\subsection{Phase Parameters}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3.5cm} p{11.5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+\textbf{Goal} & Create abstract extension classes, Quality Diversity hooks, and extended reinforcement learning boundaries. \\
+\textbf{Prerequisites} & Abstractions structure complete (Phase 1). \\
+\textbf{Dependencies} & Phase 1, Phase 8. \\
+\textbf{Primary Deliverables} & BehaviorDescriptor base class, MAP-Elites grid boundaries hooks. \\
+\textbf{Estimated Effort} & 4 Days (6 Story Points) \\
+\bottomrule
+\end{tabular}
+\caption{Phase 12 Parameters}
+\_\_LATEX\_PLACEHOLDER\_26\_\_
+\end{table}
+
+\subsection{Target Directory Layout}
+\begin{verbatim}
+encf/
+|-- encf/
+|   |-- evolution/
+|   |   |-- qd.py            # Quality Diversity hooks
+|-- tests/
+|   |-- test_qd.py           # QD hooks tests
+\end{verbatim}
+
+\subsection{Milestone 12.1: Extension Abstract Classes}
+\subsubsection{Task 12.1.1: Implement BehaviorDescriptor \& Quality-Diversity Base Hooks}
+
+\begin{description}
+    \item[Objective] Implement base interfaces defining Quality Diversity behavioral dimensions (e.g. cipher diffusion, node size).
+    \item[Prerequisites] Phase 1 abstractions.
+    \item[Dependencies] Phase 1, Phase 8.
+    \item[Files/Folders to Create] 
+        \begin{itemize}
+            \item Create file: \texttt{encf/evolution/qd.py}
+            \item Create file: \texttt{tests/test\_qd.py}
+        \end{itemize}
+    \item[Classes to Implement] 
+        \begin{itemize}
+            \item \texttt{BaseBehaviorDescriptor} (abstract base class)
+            \item \texttt{MAPElitesGrid} (stores elite TCOGs in parameter bins)
+        \end{itemize}
+    \item[Interfaces] Inherits from Python's standard ABC.
+    \item[Methods/Functions] 
+        \begin{itemize}
+            \item \texttt{BaseBehaviorDescriptor.get\_description(tcog: TCOG) -> List[float]}
+            \item \texttt{MAPElitesGrid.add\_to\_grid(tcog: TCOG, fitness: float) -> bool}
+        \end{itemize}
+    \item[Input] TCOG instance, fitness values (float).
+    \item[Output] Binned coordinate positions, insertion outcomes (boolean).
+    \item[Internal Workflow] Evaluate TCOG descriptors $\to$ map features to grid coordinates $\to$ compare fitness against occupant at that grid slot $\to$ replace if fitness is higher.
+    \item[Execution Flow] TCOG $\to$ Behavior descriptors $\to$ Grid coordinates mapping $\to$ Elite comparison $\to$ Grid update.
+    \item[Implementation Steps (numbered)] 
+        \begin{enumerate}
+            \item Create \texttt{encf/evolution/qd.py}. Add imports: \texttt{abc}, \texttt{numpy}.
+            \item Define class \texttt{BaseBehaviorDescriptor} as abstract class using helper \texttt{abc.ABC}.
+            \item Implement \texttt{MAPElitesGrid} using a NumPy matrix storing performance metrics.
+            \item Write grid insertion check comparing input fitness values.
+        \end{enumerate}
+    \item[Validation] Write mock descriptors and check that grid cells are populated correctly.
+    \item[Unit Tests] 
+        \begin{itemize}
+            \item File: \texttt{tests/test\_qd.py}
+            \item Test: \texttt{test\_grid\_insertion\_replaces\_worse()} verifies replacement of lower-fitness elites.
+            \item Test: \texttt{test\_grid\_out\_of\_bounds()} verifies coordinate truncation.
+        \end{itemize}
+    \item[Integration Tests] None.
+    \item[Expected Output] Valid behavior descriptor coordinates mapping onto the grid.
+    \item[Acceptance Criteria] MAP-Elites grid accurately tracks cells without coordinate computation errors.
+    \item[Common Bugs] 
+        \begin{itemize}
+            \item Coordinate rounding mismatch causing index mapping problems.
+        \end{itemize}
+    \item[Debugging Checklist] 
+        \begin{itemize}
+            \item Assert coordinates fit inside grid shape: \texttt{0 <= coord < grid\_size}.
+        \end{itemize}
+    \item[Performance Considerations] Grid queries run fast; keep descriptors calculations light.
+    \item[Completion Checklist]
+        \begin{itemize}
+            \item[\cmark] \texttt{BaseBehaviorDescriptor} declared.
+            \item[\cmark] MAP-Elites grid indexing implemented.
+            \item[\cmark] Insertion tests complete.
+        \end{itemize}
+    \item[Next Immediate Task] None (Project Roadmap Complete).
+\end{description}

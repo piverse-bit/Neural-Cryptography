@@ -3,7 +3,7 @@ import torch
 import torch.nn as nn
 import numpy as np
 import matplotlib.pyplot as plt
-from models import AliceBobNet, EveNet
+from baseline.models import AliceBobNet, EveNet
 
 def generate_data(batch_size, N, device):
     """Generates random bit vectors encoded as -1.0 and 1.0"""

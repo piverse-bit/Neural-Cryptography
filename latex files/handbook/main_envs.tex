@@ -1,0 +1,134 @@
+%% main_envs.tex
+%% Master driver file for the ENCF Implementation Handbook
+%% ============================================================
+
+\documentclass[11pt,a4paper,oneside]{book}
+
+% Core packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[round,comma,authoryear]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% Geometry configuration
+\geometry{
+  a4paper,
+  left=2.5cm,
+  right=2.5cm,
+  top=3cm,
+  bottom=3cm,
+  headheight=15pt
+}
+
+\pgfplotsset{compat=1.18}
+\onehalfspacing
+
+% Custom colors for listings and highlights
+\definecolor{codebg}{RGB}{245,245,248}
+\definecolor{commentgreen}{RGB}{34,139,34}
+\definecolor{keywordblue}{RGB}{0,0,255}
+\definecolor{stringred}{RGB}{163,21,21}
+
+% Listings styling
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  commentstyle=\color{commentgreen},
+  extendedchars=true,
+  frame=single,
+  keepspaces=true,
+  keywordstyle=\color{keywordblue}\bfseries,
+  language=Python,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  rulecolor=\color{gray!30},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  stepnumber=1,
+  stringstyle=\color{stringred},
+  tabsize=4
+}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Custom simulated boxes (avoiding problematic mdframed)
+\newenvironment{designprinciple}
+  {\begin{center}\small\begin{minipage}{0.92\textwidth}\hrule\vspace{1ex}\textbf{Design Principle:}}
+  {\vspace{1ex}\hrule\end{minipage}\end{center}}
+
+\newenvironment{keyinsight}
+  {\begin{center}\small\begin{minipage}{0.92\textwidth}\hrule\vspace{1ex}\textbf{Key Insight:}}
+  {\vspace{1ex}\hrule\end{minipage}\end{center}}
+
+% Epigraph setup
+\newcommand{\epigraph}[2]{
+  \begin{flushright}
+    \begin{minipage}{0.6\textwidth}
+      \itshape #1 \\
+      \hfill \normalfont --- #2
+    \end{minipage}
+  \end{flushright}
+  \vspace{2ex}
+}
+
+% Custom macros
+\newcommand{\cmark}{\ensuremath{\checkmark}}
+
+% Header and Footer configuration
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\nouppercase{\rightmark}}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{Evolutionary Neural Cryptography Framework (ENCF) Handbook}
+
+% Document Title & Metadata
+\title{
+  \Huge \textbf{Evolutionary Neural Cryptography Framework} \\
+  \vspace{1.5cm}
+  \Large \textbf{Engineering Blueprint} \\
+  \vspace{0.5cm}
+  \large A Concise, Executable Implementation Plan for Building \\
+  Co-Evolutionary Adversarial Neural Cryptographic Systems
+}
+\author{Research and Implementation Group}
+\date{July 2026}
+
+% ============================================================
+\begin{document}
+
+\maketitle
+
+\frontmatter
+\tableofcontents
+\listoftables
+
+\mainmatter
+\include{sections/blueprint}
+
+\backmatter
+\bibliographystyle{plainnat}
+\bibliography{bibliography}
+
+\end{document}

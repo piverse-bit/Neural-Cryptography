@@ -1,0 +1,302 @@
+%% sections/05_phase4_mutation_engine.tex
+%% Chapter 5: Mutation Engine
+
+\chapter{Phase 4: The Mutation Engine}
+\label{chap:mutation}
+
+\epigraph{%
+  \textit{``Mutation is the engine of diversity;
+  selection is the filter of quality.''}
+}{John Maynard Smith}
+
+\section{Introduction}
+\label{sec:mut-intro}
+
+The mutation engine is the core generative mechanism of the encf.
+It is responsible for transforming one valid TCOG into another while
+preserving the structural invariants---primarily invertibility---that
+make the resulting graph a legal encryption algorithm. This chapter
+defines every mutation operator formally, characterises the fitness
+landscape over the TCOG space, and specifies the mutation scheduling
+and acceptance policies used by the evolutionary agents.
+
+\section{Mutation Operator Taxonomy}
+\label{sec:mut-taxonomy}
+
+Mutation operators are partitioned into four categories based on their
+structural effect on the graph:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Taxonomy of TCOG mutation operators.}
+  \label{tab:mut-taxonomy}
+  \small
+  \begin{tabularx}{\textwidth}{l l X c}
+    \toprule
+    \textbf{Category} & \textbf{Operator} & \textbf{Effect}
+      & \textbf{Complexity $\Delta$} \\
+    \midrule
+    Structural & \textsc{Insert} & Add a new operation node on an
+      existing edge & $+1$ \\
+    Structural & \textsc{Delete} & Remove an operation node and
+      reconnect its neighbours & $-1$ \\
+    Structural & \textsc{Rewire} & Change the source of an existing
+      edge to a different node & $0$ \\
+    Structural & \textsc{Swap} & Exchange the types of two compatible
+      operation nodes & $0$ \\
+    Parametric & \textsc{MutateParam} & Change the parameter of an
+      existing operation node & $0$ \\
+    Parametric & \textsc{FlipBit} & Flip a single bit in a constant
+      parameter & $0$ \\
+    Macro & \textsc{Crossover} & Exchange a sub-graph between two
+      parent graphs & variable \\
+    Macro & \textsc{Duplicate} & Duplicate a sub-path and insert in
+      parallel & $+k$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Formal Mutation Definitions}
+\label{sec:mut-formal}
+
+\subsection{Insert}
+
+\begin{definition}[\textsc{Insert} Mutation]
+  \label{def:insert}
+  Given graph $G = (V, E, \tau, \sigma, \iota)$ and an edge
+  $e = (u, v) \in E$, the \textsc{Insert}$(e, t, \sigma')$ mutation
+  produces $G'$ by:
+  \begin{enumerate}
+    \item Adding a new node $w$ with type $t \in \mathcal{T}$ and
+      parameter $\sigma'$;
+    \item Removing edge $e$;
+    \item Adding edges $(u, w)$ and $(w, v)$.
+  \end{enumerate}
+  $G'$ is valid if $t \in \mathcal{T}_I \cup \mathcal{T}_C$
+  (i.e., $w$ is not a class-$N$ primitive).
+\end{definition}
+
+\subsection{Delete}
+
+\begin{definition}[\textsc{Delete} Mutation]
+  \label{def:delete}
+  Given graph $G$ and an operation node $w$ with exactly one predecessor
+  $u$ and one successor $v$, the \textsc{Delete}$(w)$ mutation produces
+  $G'$ by:
+  \begin{enumerate}
+    \item Removing $w$ and its incident edges;
+    \item Adding edge $(u, v)$.
+  \end{enumerate}
+  Deletion of nodes with multiple predecessors or successors requires
+  a merge strategy and is handled by the \textsc{Collapse} macro operator.
+\end{definition}
+
+\subsection{Swap}
+
+\begin{definition}[\textsc{Swap} Mutation]
+  \label{def:swap}
+  Given two operation nodes $w_1, w_2 \in V_{\text{op}}$ with the same
+  arity (number of inputs) and compatible output types, the
+  \textsc{Swap}$(w_1, w_2)$ mutation exchanges their types and parameters:
+  $\tau(w_1) \leftrightarrow \tau(w_2)$, $\sigma(w_1) \leftrightarrow
+  \sigma(w_2)$, $\iota(w_1) \leftrightarrow \iota(w_2)$.
+  The graph structure (edges) is unchanged.
+\end{definition}
+
+\subsection{MutateParam}
+
+\begin{definition}[\textsc{MutateParam} Mutation]
+  \label{def:mutateparam}
+  Given operation node $w$ with parameter $\sigma(w)$, the
+  \textsc{MutateParam}$(w, \delta)$ mutation replaces $\sigma(w)$ with
+  $\sigma(w) \oplus \delta$ (for binary parameters) or
+  $(\sigma(w) + \delta) \bmod M$ (for integer parameters) where
+  $\delta$ is a mutation perturbation sampled from the mutation
+  distribution (Section~\ref{sec:mut-schedule}).
+\end{definition}
+
+\section{Invertibility Preservation}
+\label{sec:mut-invertibility}
+
+Every mutation operator must preserve the invertibility of the graph.
+The invertibility-preservation proof for each operator is straightforward
+given the type system:
+
+\begin{theorem}[Mutation Closure]
+  \label{thm:closure}
+  If $G$ is a valid encryption graph (Definition~\ref{def:valid-enc})
+  and $\mu$ is any mutation operator from Table~\ref{tab:mut-taxonomy}
+  applied with the legality constraints stated in
+  Definitions~\ref{def:insert}--\ref{def:mutateparam}, then $\mu(G)$
+  is also a valid encryption graph.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+  \textbf{\textsc{Insert}:} The new node $w$ has class $I$ or $C$, so
+  it does not introduce a non-invertible node on the encryption path.
+  The dag property is preserved because $w$ is inserted on an
+  existing edge, not creating a new path from output to input.
+  Key-dependency is maintained because the original path's key-dependent
+  nodes are still present.
+
+  \textbf{\textsc{Delete}:} Removing node $w$ removes one operation
+  from the path. Validity requires that at least one key-dependent node
+  remains on every input-to-output path, which is checked by the
+  validator before the mutation is accepted.
+
+  \textbf{\textsc{Swap}:} Since both nodes have the same arity and
+  compatible types, the edge structure is unchanged and invertibility
+  class consistency is maintained by construction.
+
+  \textbf{\textsc{MutateParam}:} Parameter changes do not affect the
+  invertibility class, only the specific inverse parameter (which is
+  updated correspondingly in $G^{-1}$). $\square$
+\end{proof}
+
+\section{Fitness Landscape}
+\label{sec:mut-fitness}
+
+\subsection{Fitness Function Design}
+
+The fitness of an encryption graph $G$ is a composite function that
+combines multiple cryptographic objectives:
+
+\begin{equation}
+  \Fitness(G) = w_1 \cdot \Phi_{\text{av}}(G)
+    + w_2 \cdot \Phi_{\text{diff}}(G)
+    + w_3 \cdot \Phi_{\text{ent}}(G)
+    - w_4 \cdot \Phi_{\text{cpx}}(G)
+    - w_5 \cdot \varepsilon_B(G),
+  \label{eq:fitness}
+\end{equation}
+
+where:
+\begin{itemize}
+  \item $\Phi_{\text{av}}(G) \in [0,1]$ is the avalanche coefficient
+    (fraction of ciphertext bits changed by a single-bit plaintext flip,
+    normalised to $[0,1]$ around the target of 0.5);
+  \item $\Phi_{\text{diff}}(G) \in [0,1]$ is the diffusion coefficient;
+  \item $\Phi_{\text{ent}}(G) \in [0,1]$ is the normalised ciphertext
+    entropy ($H(C)/n$);
+  \item $\Phi_{\text{cpx}}(G) \in [0,1]$ is a complexity penalty
+    (normalised node count, penalising unnecessarily complex graphs);
+  \item $\varepsilon_B(G) \in [0,1]$ is \Bob's reconstruction error.
+\end{itemize}
+
+The weights $(w_1, \ldots, w_5)$ are configurable hyperparameters. The
+default values are $(0.3, 0.25, 0.2, 0.1, 0.15)$, reflecting the
+primacy of the avalanche effect and diffusion as security-relevant metrics.
+
+\subsection{Complexity Penalty}
+
+The complexity penalty is designed to prevent evolutionary bloat
+(the tendency of gp systems to accumulate redundant operations
+\citep{Koza1992}):
+
+\begin{equation}
+  \Phi_{\text{cpx}}(G) =
+    \max\!\left(0,\;
+    \frac{\abs{V_{\text{op}}} - C_{\text{min}}}{C_{\text{max}} - C_{\text{min}}}
+    \right),
+  \label{eq:cpx-penalty}
+\end{equation}
+
+where $C_{\text{min}}$ and $C_{\text{max}}$ are the minimum and maximum
+allowable operation counts (configurable; default $C_{\text{min}} = 2$,
+$C_{\text{max}} = 64$).
+
+\section{Mutation Scheduling}
+\label{sec:mut-schedule}
+
+\subsection{Adaptive Mutation Rate}
+
+The mutation rate $p_m$ is adapted across generations using a $1/5$
+success rule adapted from Evolution Strategies \citep{Rechenberg1973}:
+after every $\tau_{\text{adapt}} = 10$ generations, if the fraction of
+accepted mutations exceeds $1/5$, $p_m$ is increased by factor $F = 1.2$;
+if it is below $1/5$, $p_m$ is decreased by factor $1/F$:
+
+\begin{equation}
+  p_m^{(g+\tau)} =
+  \begin{cases}
+    \min(p_m^{(g)} \cdot F,\; p_{\max}) &
+      \text{if acceptance rate} > 1/5 \\
+    \max(p_m^{(g)} / F,\; p_{\min}) &
+      \text{if acceptance rate} < 1/5 \\
+    p_m^{(g)} & \text{otherwise.}
+  \end{cases}
+  \label{eq:adaptive-pm}
+\end{equation}
+
+\subsection{Operator Probability Distribution}
+
+The probability of selecting each operator type is itself an evolvable
+parameter, updated using a multi-armed bandit policy (UCB1):
+
+\begin{equation}
+  \mu_j^* = \arg\max_{j} \left[
+    \bar{r}_j + \beta \sqrt{\frac{\ln T}{n_j}}
+  \right],
+  \label{eq:ucb1}
+\end{equation}
+
+where $\bar{r}_j$ is the empirical mean reward of operator $j$, $n_j$
+is the number of times it has been selected, $T$ is the total number
+of operator selections, and $\beta > 0$ controls exploration.
+
+\section{Legal Mutation Verification}
+\label{sec:mut-legal}
+
+Before a mutated graph is accepted into the population, it is passed
+through the validation pipeline (Algorithm~\ref{alg:tcog-validate}).
+Mutations that produce invalid graphs are rejected and not counted
+toward the generation's offspring. The acceptance rate of mutations
+is tracked as a diagnostic metric.
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} Mutation Engine: Single-Step Offspring Generation
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Parent graph $G$; mutation rate $p_m$; max attempts $A$
+Output: Offspring $G'$ (or $G$ if all attempts invalid)
+for attempt $= 1$ to $A$ do {
+Sample operator type $j  $ policy
+Sample target node or edge in $G$ uniformly
+Construct candidate $G'  _j(G)$
+$}{
+Update UCB1 with reward $(G') - (G)$
+return $G'$
+}
+}
+return $G$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{Mutation Engine: Single-Step Offspring Generation}\label{alg:mut-engine}
+\end{figure}
+
+
+\section{Summary}
+\label{sec:mut-summary}
+
+The mutation engine provides:
+\begin{itemize}
+  \item A formally defined set of closed mutation operators that preserve
+    graph validity;
+  \item A multi-component fitness function combining cryptographic security
+    metrics with a complexity penalty;
+  \item Adaptive mutation rate scheduling via the $1/5$ success rule;
+  \item Operator selection via UCB1 bandit policy;
+  \item Deterministic validity checking before offspring acceptance.
+\end{itemize}
+
+\index{mutation engine}
+\index{fitness function}
+\index{avalanche coefficient}
+\index{complexity penalty}
+\index{UCB1}
+\index{operator selection}

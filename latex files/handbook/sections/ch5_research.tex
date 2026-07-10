@@ -1,0 +1,97 @@
+%% sections/ch5_research.tex
+%% Chapter 5: Research Roadmap
+%% ============================================================
+
+\chapter{Research Roadmap}
+\label{chap:research}
+
+\epigraph{%
+  ``If we knew what it was we were doing, it would not be called research, would it?''
+}{Albert Einstein}
+
+\section{Introduction}
+The \textbf{Evolutionary Neural Cryptography Framework (ENCF)} is a research vehicle designed to study co-evolutionary system dynamics. Implementation of code is meaningless without a structured research methodology to verify the scientific hypotheses under investigation. This chapter defines the research roadmap, grouping the development phases into four core experimental cycles. For each group, we define the experiments to run, the hypotheses being tested, the expected empirical observations, rules for interpreting results, and quantitative termination criteria.
+
+\section{Phase 0: Baseline Validation}
+This phase replicates the original neural cryptography model to validate the environment and training harness.
+
+\subsection{1. Experiments to Run}
+\begin{itemize}
+    \item \textbf{Experiment 0.1 (Adversarial Training Schedule):} Train Alice, Bob, and Eve with varying training epoch ratios ($K_{\text{Eve}} \in \{1, 2, 5, 10, 20\}$ per single training step of Alice/Bob).
+    \item \textbf{Experiment 0.2 (Model Capacity Scaling):} Vary the number of filters in Eve's convolutional layers and the depth of Alice's feedforward layers.
+\end{itemize}
+
+\subsection{2. Hypotheses \& Expected Observations}
+\begin{itemize}
+    \item \textbf{Hypothesis H0.1:} Increasing the training ratio $K_{\text{Eve}}$ improves Eve's convergence speed but leads to Alice finding more robust encryption policies, resulting in a lower final recovery rate for Eve.
+    \item \textbf{Expected Observation:} For $K_{\text{Eve}} = 1$, Eve fails to learn. For $K_{\text{Eve}} = 5$, Bob reaches decryption error $< 0.05$ bits while Eve remains at $0.5$ bits (random guess). For $K_{\text{Eve}} = 20$, Alice/Bob training fluctuates and fails to converge due to unstable gradients.
+\end{itemize}
+
+\subsection{3. Interpretation \& Termination Rules}
+\begin{itemize}
+    \item \textbf{Interpretation:} If Bob achieves near-zero error and Eve remains close to 50% reconstruction error, the training schedule is successful. If Eve's error drops to zero, Alice has failed to learn a secure encryption strategy, indicating a need to tune the loss regularization weights.
+    \item \textbf{Termination Criteria:} Complete Phase 0 when Bob's bit reconstruction error is stably below $0.05$ bits and Eve's reconstruction error is above $0.45$ bits over 5,000 consecutive training steps.
+\end{itemize}
+
+\section{Phases 1--4: Framework \& Representation}
+This cycle validates the expressiveness of the TCOG representation and the mutation dynamics of the genetic search engine.
+
+\subsection{1. Experiments to Run}
+\begin{itemize}
+    \item \textbf{Experiment 3.1 (TCOG Invertibility Check):} Generate 10,000 random TCOGs using the Primitives Library, execute them on a message space, and verify that the analytical inversion rules successfully reconstruct the input.
+    \item \textbf{Experiment 4.1 (Mutation Diversity Mapping):} Evolve a population of TCOGs under random mutation operators (no adversary) and measure the structural entropy and uniqueness of the graphs over 500 generations.
+\end{itemize}
+
+\subsection{2. Hypotheses \& Expected Observations}
+\begin{itemize}
+    \item \textbf{Hypothesis H3.1:} Any TCOG constructed using only the bijective operations registry is analytically invertible with zero reconstruction error, regardless of graph depth or connection density.
+    \item \textbf{Expected Observation:} The analytical inversion engine achieves exactly $0$ bits error for 100% of tested valid TCOGs. Mutation diversity maps show linear expansion of the structural search space.
+\end{itemize}
+
+\subsection{3. Interpretation \& Termination Rules}
+\begin{itemize}
+    \item \textbf{Interpretation:} If any validly type-checked TCOG fails to invert, there is an algebraic bug in the primitive mapping database. If genetic diversity drops to zero in Phase 4, the mutation rates are too low or selection pressure is too high, requiring tuning of the scheduling parameters.
+    \item \textbf{Termination Criteria:} Complete this cycle when the mutation engine executes 100,000 consecutive structural mutations without generating a type-checking violation or graph cycle, and the analytical inversion success rate is exactly 100.0%.
+\end{itemize}
+
+\section{Phases 5--7: Agent Optimization}
+This cycle evaluates the RL-based policy networks for Alice and the adaptive cryptanalysis capabilities of Eve.
+
+\subsection{1. Experiments to Run}
+\begin{itemize}
+    \item \textbf{Experiment 5.1 (RL vs Random Search):} Compare Alice's evolution speed (generation count to reach security threshold) using the policy gradient network versus a baseline random mutation search.
+    \item \textbf{Experiment 7.1 (Eve Adversarial Scaling):} Train Eve against static, pre-evolved TCOGs of varying complexity to measure the relationship between graph depth and attack success rate.
+\end{itemize}
+
+\subsection{2. Hypotheses \& Expected Observations}
+\begin{itemize}
+    \item \textbf{Hypothesis H5.1:} Policy gradient-driven evolution converges to a secure cipher structure in fewer generations than random mutation search by learning to avoid insecure primitive combinations.
+    \item \textbf{Expected Observation:} Alice's policy network shows a steep learning curve, decreasing the frequency of simple ciphers (e.g., identity operations) in the population. Eve's attack success decreases logarithmically with TCOG depth.
+\end{itemize}
+
+\subsection{3. Interpretation \& Termination Rules}
+\begin{itemize}
+    \item \textbf{Interpretation:} If the policy gradient network performs worse than random search, the reward signal is sparse or the policy entropy coefficient is too low, causing premature convergence.
+    \item \textbf{Termination Criteria:} Complete this cycle when Alice evolves ciphers that resist Eve's attacks (Eve error $> 0.40$ bits) and Bob's decryption success remains at 100% for 100 consecutive independent training runs.
+\end{itemize}
+
+\section{Phases 8--12: Co-evolution \& Tournaments}
+This final cycle evaluates the long-term population stability, Glicko-2 ratings, and cryptographic security of the evolved algorithms.
+
+\subsection{1. Experiments to Run}
+\begin{itemize}
+    \item \textbf{Experiment 8.1 (Co-evolutionary Cycles):} Run co-evolutionary training for 10,000 generations and track ratings, identifying instances of cyclic behavior or stagnation.
+    \item \textbf{Experiment 10.1 (NIST SP 800-22 Evaluation):} Collect $10^7$ bits of ciphertext generated by the top-rated evolved ciphers and execute the complete NIST randomness test suite.
+\end{itemize}
+
+\subsection{2. Hypotheses \& Expected Observations}
+\begin{itemize}
+    \item \textbf{Hypothesis H8.1:} Population-based competitive co-evolution with Glicko-2 matchmaking prevents the cyclical optimization loops observed in single-agent models, leading to steady improvements in cipher complexity.
+    \item \textbf{Expected Observation:} Glicko-2 rating volatility decreases as populations stabilize. Evolved TCOGs pass an increasing percentage of the NIST SP 800-22 tests as generations progress.
+\end{itemize}
+
+\subsection{3. Interpretation \& Termination Rules}
+\begin{itemize}
+    \item \textbf{Interpretation:} If Glicko-2 ratings of Alice and Eve stay flat, the selection pressure is insufficient or the population size is too small, causing genetic drift. If evolved ciphers fail the Monobit test, they lack basic diffusion, requiring the introduction of mandatory diffusion layers in the configuration schema.
+    \item \textbf{Termination Criteria:} Complete the co-evolution experiments when the top-rated evolved ciphers successfully pass at least 12 of the 15 NIST SP 800-22 statistical randomness tests and achieve a Glicko-2 rating stable within a rating deviation (RD) of $< 50$.
+\end{itemize}

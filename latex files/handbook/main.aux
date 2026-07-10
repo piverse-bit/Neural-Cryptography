@@ -1,0 +1,323 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\babel@aux[2]{}
+\@nameuse{bbl@beforestart}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\babel@aux{english}{}
+\@writefile{toc}{\contentsline {chapter}{Preface}{i}{chapter*.1}\protected@file@percent }
+\citation{Abadi2016}
+\@writefile{toc}{\contentsline {chapter}{\numberline {1}Project Overview \& Implementation Philosophy}{1}{chapter.1}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:overview}{{1}{1}{Project Overview \& Implementation Philosophy}{chapter.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.1}Introduction}{1}{section.1.1}\protected@file@percent }
+\newlabel{sec:overview-intro}{{1.1}{1}{Introduction}{section.1.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.2}Implementation Philosophy}{1}{section.1.2}\protected@file@percent }
+\newlabel{sec:overview-philosophy}{{1.2}{1}{Implementation Philosophy}{section.1.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.1}1. Start from Zero}{2}{subsection.1.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.2}2. Every Step Must Yield a Working System}{2}{subsection.1.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.3}3. Explicit Rationale for Every Decision}{2}{subsection.1.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.4}4. Never Skip Intermediate Implementations}{2}{subsection.1.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Development Strategy}{2}{section.1.3}\protected@file@percent }
+\newlabel{sec:overview-strategy}{{1.3}{2}{Development Strategy}{section.1.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces High-level development sequence showing the transition from baseline validation to single-agent evolution, and finally to co-evolutionary tournament dynamics.}}{3}{figure.1.1}\protected@file@percent }
+\newlabel{fig:strategy-sequence}{{1.1}{3}{High-level development sequence showing the transition from baseline validation to single-agent evolution, and finally to co-evolutionary tournament dynamics}{figure.1.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.4}Engineering Principles}{3}{section.1.4}\protected@file@percent }
+\newlabel{sec:overview-principles}{{1.4}{3}{Engineering Principles}{section.1.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.1}1. Determinism and Reproducibility}{3}{subsection.1.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.2}2. Configuration-Driven Behavior}{3}{subsection.1.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.3}3. Rigorous Test-Driven Validation}{3}{subsection.1.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.4}4. Comprehensive Structured Logging}{4}{subsection.1.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4.5}5. Performance and Profiling}{4}{subsection.1.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.5}Implementation Lifecycle}{4}{section.1.5}\protected@file@percent }
+\newlabel{sec:overview-lifecycle}{{1.5}{4}{Implementation Lifecycle}{section.1.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.2}{\ignorespaces The five-step implementation lifecycle applied to every task in the ENCF roadmap.}}{4}{figure.1.2}\protected@file@percent }
+\newlabel{fig:lifecycle}{{1.2}{4}{The five-step implementation lifecycle applied to every task in the ENCF roadmap}{figure.1.2}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {2}Implementation Domains}{7}{chapter.2}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:domains}{{2}{7}{Implementation Domains}{chapter.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.1}Introduction}{7}{section.2.1}\protected@file@percent }
+\newlabel{sec:domains-intro}{{2.1}{7}{Introduction}{section.2.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.2}Domain A: Mathematics \& Cryptography}{7}{section.2.2}\protected@file@percent }
+\newlabel{sec:domains-a}{{2.2}{7}{Domain A: Mathematics \& Cryptography}{section.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.1}1. Cryptographic Primitives}{7}{subsection.2.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}2. Algorithm Representation (TCOG)}{8}{subsection.2.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.3}3. Security Metrics}{8}{subsection.2.2.3}\protected@file@percent }
+\newlabel{eq:shannon-entropy}{{2.1}{8}{3. Security Metrics}{equation.2.2.1}{}}
+\newlabel{eq:avalanche}{{2.2}{8}{3. Security Metrics}{equation.2.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.4}4. Statistical \& Tournament Validation}{9}{subsection.2.2.4}\protected@file@percent }
+\newlabel{eq:glicko-update}{{2.3}{9}{4. Statistical \& Tournament Validation}{equation.2.2.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.3}Domain B: Machine Learning \& Evolution}{9}{section.2.3}\protected@file@percent }
+\newlabel{sec:domains-b}{{2.3}{9}{Domain B: Machine Learning \& Evolution}{section.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.1}1. Agent Architectures}{9}{subsection.2.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.2}2. Optimization \& Loss Functions}{9}{subsection.2.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.3}3. Evolutionary Machinery}{10}{subsection.2.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2.4}Domain C: Software Engineering}{10}{section.2.4}\protected@file@percent }
+\newlabel{sec:domains-c}{{2.4}{10}{Domain C: Software Engineering}{section.2.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4.1}1. Framework Infrastructure}{10}{subsection.2.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4.2}2. Testing and Reproducibility}{10}{subsection.2.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4.3}3. Visualization \& Reporting}{11}{subsection.2.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.1}{\ignorespaces Deliverable matrix and responsibility mapping across domains.}}{11}{table.2.1}\protected@file@percent }
+\newlabel{tab:domain-matrix}{{2.1}{11}{Deliverable matrix and responsibility mapping across domains}{table.2.1}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Master Implementation Roadmap}{13}{chapter.3}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:roadmap}{{3}{13}{Master Implementation Roadmap}{chapter.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Introduction}{13}{section.3.1}\protected@file@percent }
+\newlabel{sec:roadmap-intro}{{3.1}{13}{Introduction}{section.3.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Phase 0: Baseline Validation (Abadi--Andersen Model)}{13}{section.3.2}\protected@file@percent }
+\newlabel{sec:roadmap-p0}{{3.2}{13}{Phase 0: Baseline Validation (Abadi--Andersen Model)}{section.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Phase Parameters}{13}{subsection.3.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Milestones \& Tasks}{14}{subsection.3.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 0.1: Architecture Implementation}{14}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 0.2: Training Loop \& Adversarial Schedule}{15}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Phase 1: Framework Design and Abstractions}{15}{section.3.3}\protected@file@percent }
+\newlabel{sec:roadmap-p1}{{3.3}{15}{Phase 1: Framework Design and Abstractions}{section.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Phase Parameters}{15}{subsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Milestones \& Tasks}{16}{subsection.3.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 1.1: Configuration Schema}{16}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 1.2: Agent Interface Contracts}{17}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Phase 2: Research Methodology and Statistical Setup}{17}{section.3.4}\protected@file@percent }
+\newlabel{sec:roadmap-p2}{{3.4}{17}{Phase 2: Research Methodology and Statistical Setup}{section.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Phase Parameters}{17}{subsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Milestones \& Tasks}{18}{subsection.3.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 2.1: Seed Management Engine}{18}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 2.2: Statistical Significance Pipeline}{18}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Phase 3: Algorithm Representation (TCOG)}{19}{section.3.5}\protected@file@percent }
+\newlabel{sec:roadmap-p3}{{3.5}{19}{Phase 3: Algorithm Representation (TCOG)}{section.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Phase Parameters}{19}{subsection.3.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Milestones \& Tasks}{19}{subsection.3.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 3.1: Primitives Library}{19}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 3.2: Graph Type Checking \& Traversal}{20}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Phase 4: Mutation Engine}{20}{section.3.6}\protected@file@percent }
+\newlabel{sec:roadmap-p4}{{3.6}{20}{Phase 4: Mutation Engine}{section.3.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Phase Parameters}{20}{subsection.3.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Milestones \& Tasks}{21}{subsection.3.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 4.1: Mutation Operators}{21}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 4.2: Genetic Diversity Analytics}{21}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}Phase 5: Alice Agent Evolution}{22}{section.3.7}\protected@file@percent }
+\newlabel{sec:roadmap-p5}{{3.7}{22}{Phase 5: Alice Agent Evolution}{section.3.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Phase Parameters}{22}{subsection.3.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}Milestones \& Tasks}{23}{subsection.3.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 5.1: Policy Network}{23}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 5.2: Advantage Estimation}{23}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.8}Phase 6: Bob Agent Evolution}{23}{section.3.8}\protected@file@percent }
+\newlabel{sec:roadmap-p6}{{3.8}{23}{Phase 6: Bob Agent Evolution}{section.3.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.1}Phase Parameters}{23}{subsection.3.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.2}Milestones \& Tasks}{24}{subsection.3.8.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 6.1: Inverse Graph Builder}{24}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 6.2: Decryption Validation Harness}{25}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.9}Phase 7: Eve Agent Evolution}{25}{section.3.9}\protected@file@percent }
+\newlabel{sec:roadmap-p7}{{3.9}{25}{Phase 7: Eve Agent Evolution}{section.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.1}Phase Parameters}{25}{subsection.3.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.2}Milestones \& Tasks}{26}{subsection.3.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 7.1: Adaptive Attacker}{26}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 7.2: Meta-Learning Attack Framework}{26}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.10}Phase 8: Co-evolutionary System Integration}{27}{section.3.10}\protected@file@percent }
+\newlabel{sec:roadmap-p8}{{3.10}{27}{Phase 8: Co-evolutionary System Integration}{section.3.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.10.1}Phase Parameters}{27}{subsection.3.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.10.2}Milestones \& Tasks}{27}{subsection.3.10.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 8.1: Population Management}{27}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 8.2: Co-evolution Stability Metrics}{28}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.11}Phase 9: Tournament Framework}{28}{section.3.11}\protected@file@percent }
+\newlabel{sec:roadmap-p9}{{3.11}{28}{Phase 9: Tournament Framework}{section.3.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.11.1}Phase Parameters}{28}{subsection.3.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.11.2}Milestones \& Tasks}{29}{subsection.3.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 9.1: Matchmaker Engine}{29}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 9.2: Glicko-2 Database}{29}{section*.28}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.12}Phase 10: Security Evaluation Suite}{30}{section.3.12}\protected@file@percent }
+\newlabel{sec:roadmap-p10}{{3.12}{30}{Phase 10: Security Evaluation Suite}{section.3.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.12.1}Phase Parameters}{30}{subsection.3.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.12.2}Milestones \& Tasks}{30}{subsection.3.12.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 10.1: Randomness Testing}{30}{section*.29}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 10.2: Statistical Avalanche Testing}{31}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.13}Phase 11: Visualization Dashboards and Analytics}{31}{section.3.13}\protected@file@percent }
+\newlabel{sec:roadmap-p11}{{3.13}{31}{Phase 11: Visualization Dashboards and Analytics}{section.3.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.13.1}Phase Parameters}{31}{subsection.3.13.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.13.2}Milestones \& Tasks}{32}{subsection.3.13.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 11.1: Dashboard Interface}{32}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 11.2: Real-time Plotting Engines}{32}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.14}Phase 12: Future Work Extensions}{32}{section.3.14}\protected@file@percent }
+\newlabel{sec:roadmap-p12}{{3.14}{32}{Phase 12: Future Work Extensions}{section.3.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.14.1}Phase Parameters}{32}{subsection.3.14.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.14.2}Milestones \& Tasks}{33}{subsection.3.14.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 12.1: Extension Abstract Classes}{33}{section*.33}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Milestone 12.2: Quality Diversity Extensions}{34}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Learning Roadmap}{35}{chapter.4}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:learning}{{4}{35}{Learning Roadmap}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Introduction}{35}{section.4.1}\protected@file@percent }
+\newlabel{sec:learning-intro}{{4.1}{35}{Introduction}{section.4.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Module I: Baseline \& Abstractions (Phases 0--2)}{35}{section.4.2}\protected@file@percent }
+\newlabel{sec:learning-mod1}{{4.2}{35}{Module I: Baseline \& Abstractions (Phases 0--2)}{section.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}1. Mathematics \& Cryptography Requirements}{35}{subsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}2. Machine Learning Requirements}{35}{subsection.4.2.2}\protected@file@percent }
+\citation{Abadi2016}
+\citation{Koza1992}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.3}3. Required Reading \& References}{36}{subsection.4.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Module II: Evolutionary Representation (Phases 3--4)}{36}{section.4.3}\protected@file@percent }
+\newlabel{sec:learning-mod2}{{4.3}{36}{Module II: Evolutionary Representation (Phases 3--4)}{section.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}1. Mathematics \& Cryptography Requirements}{36}{subsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}2. Machine Learning Requirements}{36}{subsection.4.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}3. Required Reading \& References}{36}{subsection.4.3.3}\protected@file@percent }
+\citation{Williams1992}
+\citation{NIST_STS}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Module III: Agent Evolution \& Co-evolution (Phases 5--9)}{37}{section.4.4}\protected@file@percent }
+\newlabel{sec:learning-mod3}{{4.4}{37}{Module III: Agent Evolution \& Co-evolution (Phases 5--9)}{section.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}1. Mathematics \& Cryptography Requirements}{37}{subsection.4.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}2. Machine Learning Requirements}{37}{subsection.4.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}3. Required Reading \& References}{37}{subsection.4.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Module IV: Security \& Analytics (Phases 10--12)}{37}{section.4.5}\protected@file@percent }
+\newlabel{sec:learning-mod4}{{4.5}{37}{Module IV: Security \& Analytics (Phases 10--12)}{section.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}1. Mathematics \& Cryptography Requirements}{37}{subsection.4.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}2. Machine Learning Requirements}{37}{subsection.4.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}3. Required Reading \& References}{38}{subsection.4.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Research Roadmap}{39}{chapter.5}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:research}{{5}{39}{Research Roadmap}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Introduction}{39}{section.5.1}\protected@file@percent }
+\newlabel{sec:research-intro}{{5.1}{39}{Introduction}{section.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Phase 0: Baseline Validation}{39}{section.5.2}\protected@file@percent }
+\newlabel{sec:research-p0}{{5.2}{39}{Phase 0: Baseline Validation}{section.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}1. Experiments to Run}{39}{subsection.5.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}2. Hypotheses \& Expected Observations}{39}{subsection.5.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}3. Interpretation \& Termination Rules}{40}{subsection.5.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Phases 1--4: Framework \& Representation}{40}{section.5.3}\protected@file@percent }
+\newlabel{sec:research-p1-4}{{5.3}{40}{Phases 1--4: Framework \& Representation}{section.5.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}1. Experiments to Run}{40}{subsection.5.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.2}2. Hypotheses \& Expected Observations}{40}{subsection.5.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.3}3. Interpretation \& Termination Rules}{40}{subsection.5.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Phases 5--7: Agent Optimization}{41}{section.5.4}\protected@file@percent }
+\newlabel{sec:research-p5-7}{{5.4}{41}{Phases 5--7: Agent Optimization}{section.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.1}1. Experiments to Run}{41}{subsection.5.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.2}2. Hypotheses \& Expected Observations}{41}{subsection.5.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.3}3. Interpretation \& Termination Rules}{41}{subsection.5.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Phases 8--12: Co-evolution \& Tournaments}{41}{section.5.5}\protected@file@percent }
+\newlabel{sec:research-p8-12}{{5.5}{41}{Phases 8--12: Co-evolution \& Tournaments}{section.5.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.1}1. Experiments to Run}{41}{subsection.5.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.2}2. Hypotheses \& Expected Observations}{41}{subsection.5.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.3}3. Interpretation \& Termination Rules}{42}{subsection.5.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Validation Roadmap}{43}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:validation}{{6}{43}{Validation Roadmap}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Introduction}{43}{section.6.1}\protected@file@percent }
+\newlabel{sec:validation-intro}{{6.1}{43}{Introduction}{section.6.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Subsystem A: Configuration \& Seed Management}{43}{section.6.2}\protected@file@percent }
+\newlabel{sec:validation-config}{{6.2}{43}{Subsystem A: Configuration \& Seed Management}{section.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}1. Unit Tests}{43}{subsection.6.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}2. Integration Tests}{43}{subsection.6.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}3. Benchmarks \& Metrics}{44}{subsection.6.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Subsystem B: TCOG Execution \& Invertibility Engine}{44}{section.6.3}\protected@file@percent }
+\newlabel{sec:validation-tcog}{{6.3}{44}{Subsystem B: TCOG Execution \& Invertibility Engine}{section.6.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.1}1. Unit Tests}{44}{subsection.6.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.2}2. Integration Tests}{44}{subsection.6.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3.3}3. Benchmarks \& Metrics}{44}{subsection.6.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}Subsystem C: Mutation Engine \& Scheduler}{44}{section.6.4}\protected@file@percent }
+\newlabel{sec:validation-mutation}{{6.4}{44}{Subsystem C: Mutation Engine \& Scheduler}{section.6.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.1}1. Unit Tests}{44}{subsection.6.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.2}2. Integration Tests}{44}{subsection.6.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.3}3. Benchmarks \& Metrics}{45}{subsection.6.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}Subsystem D: Adversarial Training \& Co-evolution Loop}{45}{section.6.5}\protected@file@percent }
+\newlabel{sec:validation-coevolution}{{6.5}{45}{Subsystem D: Adversarial Training \& Co-evolution Loop}{section.6.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.1}1. Unit Tests}{45}{subsection.6.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.2}2. Integration Tests}{45}{subsection.6.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.3}3. Benchmarks \& Metrics}{45}{subsection.6.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.6}Quality Criteria Matrix}{45}{section.6.6}\protected@file@percent }
+\newlabel{sec:validation-matrix}{{6.6}{45}{Quality Criteria Matrix}{section.6.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces ENCF implementation quality criteria checklist.}}{45}{table.6.1}\protected@file@percent }
+\newlabel{tab:quality-matrix}{{6.1}{45}{ENCF implementation quality criteria checklist}{table.6.1}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Project Timeline}{47}{chapter.7}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:timeline}{{7}{47}{Project Timeline}{chapter.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.1}Introduction}{47}{section.7.1}\protected@file@percent }
+\newlabel{sec:timeline-intro}{{7.1}{47}{Introduction}{section.7.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.2}Critical Path Analysis}{47}{section.7.2}\protected@file@percent }
+\newlabel{sec:timeline-critical-path}{{7.2}{47}{Critical Path Analysis}{section.7.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7.1}{\ignorespaces ENCF implementation graph showing the critical path highlighted in red.}}{47}{figure.7.1}\protected@file@percent }
+\newlabel{fig:timeline-critical-path}{{7.1}{47}{ENCF implementation graph showing the critical path highlighted in red}{figure.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2.1}Task Dependencies}{48}{subsection.7.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7.3}Parallelization Opportunities}{48}{section.7.3}\protected@file@percent }
+\newlabel{sec:timeline-parallel}{{7.3}{48}{Parallelization Opportunities}{section.7.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.4}Risk Mitigation Matrix}{48}{section.7.4}\protected@file@percent }
+\newlabel{sec:timeline-risks}{{7.4}{48}{Risk Mitigation Matrix}{section.7.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7.5}Milestone Checkpoints}{48}{section.7.5}\protected@file@percent }
+\newlabel{sec:timeline-checkpoints}{{7.5}{48}{Milestone Checkpoints}{section.7.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7.1}{\ignorespaces Task risk categorization and mitigation strategy.}}{49}{table.7.1}\protected@file@percent }
+\newlabel{tab:risk-timeline-matrix}{{7.1}{49}{Task risk categorization and mitigation strategy}{table.7.1}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {8}Glossary of Terms \& Primitives}{51}{chapter.8}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:glossary}{{8}{51}{Glossary of Terms \& Primitives}{chapter.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.1}Glossary of Theoretical Terms}{51}{section.8.1}\protected@file@percent }
+\newlabel{sec:glossary-terms}{{8.1}{51}{Glossary of Theoretical Terms}{section.8.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8.2}Algebraic Library of Primitives}{52}{section.8.2}\protected@file@percent }
+\newlabel{sec:glossary-primitives}{{8.2}{52}{Algebraic Library of Primitives}{section.8.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.1}1. Bitwise XOR ($\oplus $)}{52}{subsection.8.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.2}2. Modular Addition ($+$)}{52}{subsection.8.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.3}3. Bitwise Left Rotation ($\lll $)}{53}{subsection.8.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2.4}4. S-box Substitution ($S$)}{53}{subsection.8.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {9}Reference Code Structures}{55}{chapter.9}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:code-structures}{{9}{55}{Reference Code Structures}{chapter.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.1}Introduction}{55}{section.9.1}\protected@file@percent }
+\newlabel{sec:code-intro}{{9.1}{55}{Introduction}{section.9.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9.2}TCOG Representation \& Execution Engine}{55}{section.9.2}\protected@file@percent }
+\newlabel{sec:code-tcog}{{9.2}{55}{TCOG Representation \& Execution Engine}{section.9.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.1}TCOG class signature and methods.}{55}{lstlisting.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.3}Agent Interfaces \& Adversarial Trainer}{56}{section.9.3}\protected@file@percent }
+\newlabel{sec:code-agents}{{9.3}{56}{Agent Interfaces \& Adversarial Trainer}{section.9.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.2}Base Agent class interface.}{57}{lstlisting.9.2}\protected@file@percent }
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.3}Adversarial Trainer interface.}{57}{lstlisting.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.4}Tournament Matching \& Glicko-2 Updates}{58}{section.9.4}\protected@file@percent }
+\newlabel{sec:code-tournament}{{9.4}{58}{Tournament Matching \& Glicko-2 Updates}{section.9.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.4}Tournament Matchmaker interface.}{58}{lstlisting.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9.5}Security Validation Suite}{58}{section.9.5}\protected@file@percent }
+\newlabel{sec:code-security}{{9.5}{58}{Security Validation Suite}{section.9.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9.5}Security Suite interface.}{58}{lstlisting.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {10}Summary of Design Principles \& Code Invariants}{61}{chapter.10}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:design-principles}{{10}{61}{Summary of Design Principles \& Code Invariants}{chapter.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.1}Introduction}{61}{section.10.1}\protected@file@percent }
+\newlabel{sec:design-intro}{{10.1}{61}{Introduction}{section.10.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {10.2}Software Architecture Design Patterns}{61}{section.10.2}\protected@file@percent }
+\newlabel{sec:design-patterns}{{10.2}{61}{Software Architecture Design Patterns}{section.10.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.1}1. Factory Pattern for Cryptographic Primitives}{61}{subsection.10.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.2}2. Registry Pattern for Sub-Agent Policies}{61}{subsection.10.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.2.3}3. Observer Pattern for Tournament Updates}{62}{subsection.10.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.3}Multi-Threaded Tournament Invariants}{62}{section.10.3}\protected@file@percent }
+\newlabel{sec:design-threading}{{10.3}{62}{Multi-Threaded Tournament Invariants}{section.10.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3.1}1. Database Write Isolation}{62}{subsection.10.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.3.2}2. GPU Parameter Consistency}{62}{subsection.10.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10.4}Memory Management \& Graph Invariants}{63}{section.10.4}\protected@file@percent }
+\newlabel{sec:design-memory}{{10.4}{63}{Memory Management \& Graph Invariants}{section.10.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.4.1}1. Copy-on-Write for Mutations}{63}{subsection.10.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {10.4.2}2. PyTorch Computational Graph Detachment}{63}{subsection.10.4.2}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{bibliography}
+\bibcite{Abadi2016}{{1}{2016}{{Abadi and Andersen}}{{}}}
+\bibcite{Koza1992}{{2}{1992}{{Koza}}{{}}}
+\bibcite{NIST_STS}{{3}{2010}{{Rukhin et~al.}}{{Rukhin, Soto, Nechvatal, et~al.}}}
+\bibcite{Williams1992}{{4}{1992}{{Williams}}{{}}}
+\gdef \@abspage@last{79}

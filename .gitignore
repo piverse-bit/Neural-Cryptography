@@ -1,0 +1,57 @@
+# ==========================
+# Python
+# ==========================
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# PyTorch
+*.pt
+*.pth
+*.ckpt
+
+# Logs
+logs/
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary
+*.tmp
+*.swp
+*.swo
+
+# ==================================
+# Ignore ALL LaTeX source/build files
+# ==================================
+latex_files/
+
+# ==================================
+# Future generated outputs
+# ==================================
+checkpoints/
+experiments/

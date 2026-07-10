@@ -1,0 +1,264 @@
+%% sections/10_phase9_tournament_framework.tex
+%% Chapter 10: Tournament Framework
+
+\chapter{Phase 9: The Tournament Framework}
+\label{chap:tournament}
+
+\epigraph{%
+  \textit{``Competition is the engine of improvement.''}
+}{attributed to Adam Smith}
+
+\section{Introduction}
+\label{sec:tourn-intro}
+
+The tournament framework enables competition between multiple
+independently evolved cryptographic lineages. Where the co-evolution
+of Chapter~\ref{chap:coevolution} operates within a single
+\Alice/\Bob/\Eve\ ecosystem, the tournament framework introduces
+\emph{inter-lineage competition}: separately evolved algorithm
+families compete to determine which lineages are most robust, most
+secure, and most adaptable.
+
+This chapter describes the tournament architecture, competition
+formats (round-robin, Swiss-system, Elo-rated), statistical ranking
+methods, and the complete implementation specification.
+
+\section{Tournament Architecture}
+\label{sec:tourn-arch}
+
+\subsection{Lineage Definition}
+
+A \emph{cryptographic lineage} $\Lambda$ is a complete co-evolutionary
+ecosystem consisting of:
+\begin{itemize}
+  \item A champion encryption graph $G_\Enc^*(\Lambda)$: the best
+    individual from \Alice's population at the end of evolution;
+  \item A champion decryption graph $G_\Dec^*(\Lambda)$: the
+    corresponding \Bob\ graph;
+  \item A challenger attack graph $G_E^*(\Lambda)$: the best
+    \Eve\ graph from this lineage's evolution.
+\end{itemize}
+
+\begin{definition}[Lineage Family]
+  \label{def:lineage-family}
+  A set of $L$ lineages $\{\Lambda_1, \ldots, \Lambda_L\}$ constitutes
+  a lineage family. The tournament evaluates all $\binom{L}{2}$
+  pairwise match-ups between lineages.
+\end{definition}
+
+\subsection{Match Definition}
+
+A \emph{match} between lineages $\Lambda_i$ and $\Lambda_j$ consists
+of:
+\begin{enumerate}
+  \item \textbf{Defence round:} $\Lambda_i$'s champion encryption
+    $G_\Enc^*(\Lambda_i)$ is attacked by $\Lambda_j$'s challenger
+    $G_E^*(\Lambda_j)$. The attacker's advantage $\text{Adv}_{ij}$ is
+    measured;
+  \item \textbf{Counter-attack round:} roles are reversed;
+    $G_\Enc^*(\Lambda_j)$ is attacked by $G_E^*(\Lambda_i)$;
+  \item \textbf{Outcome:} $\Lambda_i$ wins the match if
+    $\text{Adv}_{ji} - \text{Adv}_{ij} > \delta_{\text{win}}$,
+    $\Lambda_j$ wins if $\text{Adv}_{ij} - \text{Adv}_{ji} >
+    \delta_{\text{win}}$, and the match is a draw otherwise.
+\end{enumerate}
+
+\section{Competition Formats}
+\label{sec:tourn-formats}
+
+\subsection{Round-Robin Tournament}
+
+In a round-robin tournament, every lineage plays every other lineage
+exactly once. With $L$ lineages, this requires $\binom{L}{2} =
+L(L-1)/2$ matches. The final standings are determined by win/draw/loss
+records with the standard points system (3/1/0).
+
+Round-robin is preferred when $L$ is small ($\leq 16$) because it
+provides a complete comparison of all lineages. The main drawback is
+that computation grows as $\BigO{L^2}$.
+
+\subsection{Swiss-System Tournament}
+
+For larger $L$, the Swiss-system provides a more efficient tournament
+format. After each round, lineages with similar records are paired,
+concentrating high-quality matches:
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} Swiss-System Pairing Algorithm
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Lineage set $\{_i\_{i=1}^L$; round $r$; points
+$\{p_i\}$; previous pairings $$}
+Output: Pairings for round $r$
+Sort lineages by $p_i$ (descending), breaking ties by Elo rating
+$_r  $
+$  \{_1, , _L\}$
+(unmatched lineages)
+|  2$}{
+$_{} $ highest-ranked in $$
+\{_{}\}$
+in rank order}{
+}, _j)  $}{
+$_r  _r
+\{(_{}, _j)\}$
+$
+\{_{}, _j\}$
+}
+}
+}
+return $_r$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{Swiss-System Pairing Algorithm}\label{alg:swiss}
+\end{figure}
+
+
+Swiss-system tournaments typically require $\lceil \log_2 L \rceil$
+rounds to produce a reliable ranking, compared to $L-1$ rounds for
+round-robin.
+
+\section{Elo Rating System}
+\label{sec:tourn-elo}
+
+The Elo rating system \citep{Elo1978} is adapted for ranking
+cryptographic lineages based on their tournament performance.
+
+\subsection{Elo Update Rule}
+
+After a match between $\Lambda_i$ (current rating $R_i$) and $\Lambda_j$
+(rating $R_j$), the expected scores are:
+
+\begin{align}
+  E_i &= \frac{1}{1 + 10^{(R_j - R_i)/400}}, \\
+  E_j &= 1 - E_i.
+  \label{eq:elo-expected}
+\end{align}
+
+The actual scores $S_i, S_j \in \{0, 0.5, 1\}$ (loss, draw, win)
+determine the rating update:
+
+\begin{align}
+  R_i' &= R_i + K (S_i - E_i), \\
+  R_j' &= R_j + K (S_j - E_j),
+  \label{eq:elo-update}
+\end{align}
+
+where $K$ is the $K$-factor (default $K=32$). All lineages start with
+$R_0 = 1500$.
+
+\subsection{Glicko Extension}
+
+For small tournament samples, the Glicko extension \citep{Glickman1999}
+provides more accurate rating estimates by incorporating rating deviation
+(RD) as a measure of uncertainty:
+
+\begin{equation}
+  R_i' = R_i + \frac{q}{\frac{1}{\text{RD}_i^2} + \frac{1}{d_i^2}}
+    \sum_{j} g(\text{RD}_j) (S_{ij} - E_{ij}),
+  \label{eq:glicko}
+\end{equation}
+
+where $q = \ln(10)/400$, $g(\text{RD}) = 1/\sqrt{1 + 3q^2
+\text{RD}^2/\pi^2}$, and $d_i^2$ is a function of the opponents'
+ratings and RDs. Glicko is the default rating system in the encf.
+
+\section{Statistical Analysis of Rankings}
+\label{sec:tourn-stats}
+
+\subsection{Ranking Reliability}
+
+The reliability of tournament rankings is assessed using the
+\emph{Kendall tau distance} between the ranking obtained after $r$
+rounds and the ``true'' ranking (approximated by the full round-robin):
+
+\begin{equation}
+  \tau_K = 1 - \frac{4 D}{L(L-1)},
+  \label{eq:kendall-tau}
+\end{equation}
+
+where $D$ is the number of discordant pairs (pairs ranked in opposite
+order in the two rankings). $\tau_K = 1$ indicates perfect agreement;
+$\tau_K = -1$ indicates complete reversal.
+
+\subsection{Benchmark Comparison}
+
+Lineages are also evaluated against the fixed benchmarks of
+Table~\ref{tab:benchmarks} to assess absolute security levels:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Benchmark security metrics for context.}
+  \label{tab:tourn-benchmarks}
+  \small
+  \begin{tabular}{l c c c}
+    \toprule
+    \textbf{Algorithm} & \textbf{Avalanche} & \textbf{Entropy}
+      & \textbf{Eve Adv.} \\
+    \midrule
+    Random permutation   & 0.500 & 1.000 & 0.000 \\
+    AES-128 (one round)  & 0.492 & 0.998 & $<0.001$ \\
+    Phase~0 baseline     & 0.481 & 0.973 & 0.001 \\
+    Caesar cipher        & 0.031 & 0.875 & 0.462 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Implementation}
+\label{sec:tourn-impl}
+
+\begin{lstlisting}[language=Python,
+  caption={Tournament runner core loop}]
+class TournamentRunner:
+    def __init__(self, lineages, config, rng):
+        self.lineages = lineages
+        self.elo = {L.id: GlickoRating() for L in lineages}
+        self.history = []
+
+    def run_round_robin(self):
+        pairs = combinations(self.lineages, 2)
+        for L_i, L_j in pairs:
+            result = self._run_match(L_i, L_j)
+            self._update_elo(L_i, L_j, result)
+            self.history.append(result)
+        return self.rankings()
+
+    def _run_match(self, L_i, L_j):
+        adv_ij = self.evaluator.advantage(
+            L_j.eve_graph, L_i.enc_graph)
+        adv_ji = self.evaluator.advantage(
+            L_i.eve_graph, L_j.enc_graph)
+        delta = adv_ji - adv_ij
+        if   delta >  self.config.win_threshold:  outcome = WIN
+        elif delta < -self.config.win_threshold:  outcome = LOSS
+        else:                                     outcome = DRAW
+        return MatchResult(L_i, L_j, adv_ij, adv_ji, outcome)
+
+    def rankings(self):
+        return sorted(self.lineages,
+                      key=lambda L: self.elo[L.id].rating,
+                      reverse=True)
+\end{lstlisting}
+
+\section{Summary}
+\label{sec:tourn-summary}
+
+The tournament framework provides:
+\begin{itemize}
+  \item Formal lineage definition and pairwise match protocol;
+  \item Round-robin and Swiss-system competition formats;
+  \item Glicko-extended Elo rating for reliable rankings;
+  \item Statistical reliability assessment via Kendall tau;
+  \item Absolute benchmark comparison against classical ciphers.
+\end{itemize}
+
+\index{tournament framework}
+\index{Elo rating}
+\index{Glicko rating}
+\index{Swiss-system}
+\index{round-robin}
+\index{lineage}

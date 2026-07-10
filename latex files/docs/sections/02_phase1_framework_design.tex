@@ -1,0 +1,437 @@
+%% sections/02_phase1_framework_design.tex
+%% Chapter 2: Framework Architecture
+
+\chapter{Phase 1: Framework Architecture}
+\label{chap:framework}
+
+\epigraph{%
+  \textit{``Good architecture makes the system easy to understand,
+  easy to develop, easy to maintain, and easy to deploy.''}
+}{Robert C. Martin, \textit{Clean Architecture}}
+
+\section{Introduction}
+\label{sec:fw-intro}
+
+The encf is not a single algorithm but a research platform: a
+collection of interacting subsystems that must work together reliably,
+reproducibly, and extensibly over the lifetime of a multi-phase research
+project. This chapter describes the complete software architecture of
+the framework, from the highest-level package decomposition down to
+individual interface contracts and design patterns.
+
+A well-designed framework architecture serves several functions that are
+especially important in a research context:
+
+\begin{enumerate}
+  \item \textbf{Reproducibility:} every experiment must be fully
+    determined by its configuration, with no hidden state;
+  \item \textbf{Extensibility:} new agents, mutation operators,
+    evaluation metrics, and tournament formats must be addable without
+    modifying core modules;
+  \item \textbf{Observability:} the internal state of every subsystem
+    must be loggable, serialisable, and reconstructable;
+  \item \textbf{Correctness:} the framework must enforce domain-specific
+    invariants (e.g., algorithm invertibility) at the type level rather
+    than at runtime where possible.
+\end{enumerate}
+
+\section{Design Philosophy}
+\label{sec:fw-philosophy}
+
+The encf architecture is governed by the following design
+principles, which are applied consistently throughout all subsystems.
+
+\begin{designprinciple}{Separation of Concerns}
+  Each module has a single, well-defined responsibility. The algorithm
+  representation system does not know about evolution; the mutation
+  engine does not know about tournaments; the evaluation system does not
+  know about network weights.
+\end{designprinciple}
+
+\begin{designprinciple}{Dependency Inversion}
+  High-level modules depend on abstractions, not on concrete
+  implementations. Every major subsystem exposes an abstract interface
+  that can be satisfied by multiple concrete implementations.
+\end{designprinciple}
+
+\begin{designprinciple}{Immutability by Default}
+  Algorithm objects, fitness records, and tournament results are
+  immutable once created. Mutation operators produce new objects rather
+  than modifying existing ones, enabling safe concurrent evaluation
+  and reproducible experiment replay.
+\end{designprinciple}
+
+\begin{designprinciple}{Configuration as First-Class Data}
+  All experiment parameters are captured in a validated configuration
+  object at startup. No ``magic numbers'' or environment variables
+  affect behaviour outside the configuration system.
+\end{designprinciple}
+
+\section{Top-Level Package Hierarchy}
+\label{sec:fw-packages}
+
+The encf is organised as a Python package hierarchy with the
+following top-level structure:
+
+\begin{lstlisting}[language=bash, caption={Top-level package structure}]
+encf/
+|-- __init__.py
+|-- config/           # Configuration system
+|   |-- schema.py     # Pydantic config models
+|   |-- loader.py     # YAML/JSON loader + validator
+|   `-- defaults.py   # Default hyperparameter sets
+|
+|-- representation/   # Algorithm representation (Ch. 4)
+|   |-- graph.py      # OperationGraph class
+|   |-- nodes.py      # Node types and primitives
+|   |-- primitives/   # Primitive operation library
+|   |-- validator.py  # Invertibility and type checking
+|   `-- serializer.py # Graph <-> JSON/protobuf
+|
+|-- mutation/         # Mutation engine (Ch. 5)
+|   |-- engine.py     # MutationEngine class
+|   |-- operators.py  # All mutation operator classes
+|   |-- fitness.py    # Fitness landscape evaluation
+|   `-- scheduler.py  # Mutation rate scheduler
+|
+|-- agents/           # Evolutionary agents (Ch. 6-8)
+|   |-- base.py       # AbstractAgent interface
+|   |-- alice.py      # AliceAgent
+|   |-- bob.py        # BobAgent
+|   `-- eve.py        # EveAgent
+|
+|-- evolution/        # Co-evolutionary engine (Ch. 9)
+|   |-- population.py # Population class
+|   |-- selection.py  # Selection strategies
+|   |-- generation.py # Generation runner
+|   `-- coevolve.py   # Co-evolution coordinator
+|
+|-- tournament/       # Tournament framework (Ch. 10)
+|   |-- bracket.py    # Bracket and scheduling
+|   |-- elo.py        # Elo rating system
+|   |-- evaluator.py  # Match evaluator
+|   `-- rankings.py   # Ranking aggregation
+|
+|-- evaluation/       # Security evaluation (Ch. 11)
+|   |-- metrics.py    # Entropy, avalanche, etc.
+|   |-- nist.py       # NIST STS wrapper
+|   |-- scorer.py     # Composite security scorer
+|   `-- benchmark.py  # Comparative benchmarking
+|
+|-- phase0/           # Phase 0 baseline (Ch. 1)
+|   |-- networks.py   # Alice/Bob/Eve networks
+|   |-- trainer.py    # Alternating trainer
+|   `-- distiller.py  # Phase-0 -> graph distillation
+|
+|-- visualization/    # Visualisation (Ch. 12)
+|   |-- evolution_tree.py
+|   |-- dashboard.py
+|   `-- reporter.py
+|
+|-- experiment/       # Experiment management
+|   |-- manager.py    # ExperimentManager
+|   |-- checkpoint.py # Checkpointing
+|   `-- replay.py     # Experiment replay
+|
+`-- utils/            # Shared utilities
+    |-- logging.py    # Structured logging
+    |-- random.py     # Seeded RNG wrapper
+    `-- typing.py     # Common type aliases
+\end{lstlisting}
+
+\section{Core Abstractions and Interfaces}
+\label{sec:fw-interfaces}
+
+\subsection{The \texttt{OperationGraph} Interface}
+
+The central data structure of the framework is the \texttt{OperationGraph},
+which represents a candidate encryption or decryption algorithm. Its
+interface is defined as an abstract base class:
+
+\begin{lstlisting}[language=Python, caption={OperationGraph abstract interface}]
+from abc import ABC, abstractmethod
+from typing import Optional, Dict, Any
+import numpy as np
+
+class OperationGraph(ABC):
+    """
+    Abstract base class for all algorithm representations.
+    An OperationGraph encodes an encryption or decryption
+    algorithm as a typed, directed acyclic graph of primitive
+    operations.
+    """
+
+    @abstractmethod
+    def execute(self,
+                inputs: np.ndarray,
+                key: np.ndarray) -> np.ndarray:
+        """
+        Execute the algorithm on a batch of inputs.
+        Args:
+            inputs: ndarray of shape (B, n), values in {0,1}
+            key:    ndarray of shape (B, l), values in {0,1}
+        Returns:
+            outputs: ndarray of shape (B, n), values in {0,1}
+        """
+
+    @abstractmethod
+    def inverse(self) -> 'OperationGraph':
+        """
+        Return a new OperationGraph implementing the inverse
+        of this algorithm (i.e., the decryption for this
+        encryption, or vice versa).
+        Raises:
+            NotInvertibleError: if no valid inverse exists.
+        """
+
+    @abstractmethod
+    def complexity(self) -> int:
+        """Return the number of primitive operations."""
+
+    @abstractmethod
+    def to_dict(self) -> Dict[str, Any]:
+        """Serialise to a JSON-compatible dictionary."""
+
+    @classmethod
+    @abstractmethod
+    def from_dict(cls, d: Dict[str, Any]) -> 'OperationGraph':
+        """Deserialise from a dictionary."""
+
+    @abstractmethod
+    def validate(self) -> bool:
+        """
+        Validate structural consistency: type safety,
+        invertibility preservation, absence of cycles.
+        """
+
+    def clone(self) -> 'OperationGraph':
+        """Return a deep copy (default: serialise + deserialise)."""
+        return self.__class__.from_dict(self.to_dict())
+\end{lstlisting}
+
+\subsection{The \texttt{AbstractAgent} Interface}
+
+\begin{lstlisting}[language=Python, caption={AbstractAgent interface}]
+from abc import ABC, abstractmethod
+from encf.representation.graph import OperationGraph
+from encf.evaluation.metrics import SecurityReport
+
+class AbstractAgent(ABC):
+    """
+    Base class for all evolutionary agents (Alice, Bob, Eve).
+    An agent maintains a current algorithm, a policy for
+    proposing mutations, and a history of fitness evaluations.
+    """
+
+    @abstractmethod
+    def propose_mutation(self,
+                         graph: OperationGraph) -> OperationGraph:
+        """
+        Propose a mutated version of the given graph using
+        the agent's current policy.
+        """
+
+    @abstractmethod
+    def update_policy(self,
+                      reward: float,
+                      graph: OperationGraph) -> None:
+        """
+        Update the agent's internal policy based on the
+        observed reward signal.
+        """
+
+    @abstractmethod
+    def fitness(self,
+                graph: OperationGraph,
+                opponent_graph: Optional[OperationGraph]) -> float:
+        """
+        Evaluate the fitness of a graph, optionally against
+        an opponent (co-evolutionary context).
+        """
+
+    @abstractmethod
+    def reset(self) -> None:
+        """Reset the agent to its initial state."""
+\end{lstlisting}
+
+\section{Design Patterns}
+\label{sec:fw-patterns}
+
+The encf employs several well-established software design patterns
+\citep{Gamma1995}:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Design patterns used in the encf and their application
+           contexts.}
+  \label{tab:patterns}
+  \small
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Pattern} & \textbf{Category} & \textbf{Application in ENCF} \\
+    \midrule
+    Strategy & Behavioural & Mutation operators, selection strategies,
+                             fitness functions \\
+    Observer & Behavioural & Event-driven logging, dashboard updates \\
+    Factory  & Creational  & Agent construction, graph construction
+                             from config \\
+    Visitor  & Behavioural & Security metric computation over graph nodes \\
+    Composite & Structural & Composite fitness functions \\
+    Template Method & Behavioural & Generation runner with pluggable
+                                    selection/mutation \\
+    Singleton & Creational & Experiment manager, global RNG \\
+    Command  & Behavioural & Undoable mutation operations for replay \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Configuration System}
+\label{sec:fw-config}
+
+All encf experiments are governed by a hierarchical configuration
+object defined using Pydantic data models. The configuration is loaded
+from a yaml file at experiment startup, validated against the
+schema, and frozen to prevent accidental mutation:
+
+\begin{lstlisting}[language=Python, caption={Configuration schema excerpt}]
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+class Phase0Config(BaseModel):
+    message_length: int = Field(16, ge=8, le=256)
+    key_length:     int = Field(16, ge=8, le=256)
+    batch_size:     int = Field(256, ge=16)
+    learning_rate_ab: float = Field(8e-4, gt=0)
+    learning_rate_e:  float = Field(8e-4, gt=0)
+    eve_steps_per_round: int = Field(2, ge=1)
+    adversarial_weight: float = Field(1.0, ge=0)
+    total_steps: int = Field(50_000, ge=1000)
+
+class EvolutionConfig(BaseModel):
+    population_size:   int   = Field(50, ge=2)
+    elite_fraction:    float = Field(0.1, gt=0, lt=1)
+    mutation_rate:     float = Field(0.3, gt=0, lt=1)
+    crossover_rate:    float = Field(0.2, ge=0, lt=1)
+    max_complexity:    int   = Field(64)
+    generations:       int   = Field(1000)
+    seed:              int   = Field(42)
+
+class ENCFConfig(BaseModel):
+    phase0:     Phase0Config     = Phase0Config()
+    evolution:  EvolutionConfig  = EvolutionConfig()
+    experiment_name: str = "encf_experiment"
+    output_dir:      str = "./results"
+    log_level:       str = "INFO"
+
+    class Config:
+        frozen = True   # immutable after construction
+\end{lstlisting}
+
+\section{Logging and Observability}
+\label{sec:fw-logging}
+
+The framework uses a structured logging system based on Python's
+\texttt{logging} module extended with JSON serialisation for downstream
+analysis. Every significant event---generation completion, mutation
+acceptance, evaluation result, tournament match---emits a structured log
+record:
+
+\begin{lstlisting}[language=Python, caption={Structured log record example}]
+{
+  "timestamp": "2024-03-01T14:22:01.123456Z",
+  "event": "generation_complete",
+  "generation": 42,
+  "population_size": 50,
+  "best_fitness": 0.847,
+  "mean_fitness": 0.631,
+  "diversity_index": 0.412,
+  "alice_mutations_accepted": 18,
+  "bob_sync_error": 0.003,
+  "eve_best_attack": 0.501
+}
+\end{lstlisting}
+
+\section{Checkpointing and Experiment Replay}
+\label{sec:fw-checkpoint}
+
+The \texttt{ExperimentManager} class coordinates checkpointing: the
+periodic serialisation of the complete experiment state to disk. A
+checkpoint contains:
+
+\begin{itemize}
+  \item The full configuration object (as JSON);
+  \item The serialised population (all operation graphs);
+  \item Agent policy weights ($\theta_A$, $\theta_B$, $\theta_E$);
+  \item The complete fitness history;
+  \item The current tournament state (if applicable);
+  \item The RNG state (for exact reproducibility).
+\end{itemize}
+
+Checkpoints are written atomically using a write-then-rename strategy
+to prevent corruption on unexpected termination. Experiments can be
+resumed from any checkpoint with full reproducibility.
+
+\section{Module Dependency Graph}
+\label{sec:fw-deps}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    mod/.style={rectangle, draw, rounded corners=3pt,
+                minimum width=2.8cm, minimum height=0.8cm,
+                font=\small, fill=lightbg},
+    dep/.style={-Stealth, gray!70, thin},
+    node distance=1.2cm and 2.0cm
+  ]
+    \node[mod] (config)   {config};
+    \node[mod, below=of config] (repr) {representation};
+    \node[mod, below=of repr]   (mut)  {mutation};
+    \node[mod, below=of mut]    (agents) {agents};
+    \node[mod, right=2.5cm of repr]  (eval) {evaluation};
+    \node[mod, right=2.5cm of mut]   (evol) {evolution};
+    \node[mod, right=2.5cm of agents](tourn){tournament};
+    \node[mod, below=of agents]      (viz)  {visualization};
+    \node[mod, below=of evol]        (exp)  {experiment};
+    \node[mod, right=2.5cm of exp]   (utils){utils};
+
+    \draw[dep] (config) -- (repr);
+    \draw[dep] (config) -- (eval);
+    \draw[dep] (repr)   -- (mut);
+    \draw[dep] (repr)   -- (eval);
+    \draw[dep] (mut)    -- (agents);
+    \draw[dep] (eval)   -- (agents);
+    \draw[dep] (agents) -- (evol);
+    \draw[dep] (evol)   -- (tourn);
+    \draw[dep] (evol)   -- (exp);
+    \draw[dep] (tourn)  -- (exp);
+    \draw[dep] (exp)    -- (viz);
+    \draw[dep] (utils)  |- (config);
+    \draw[dep] (utils)  |- (repr);
+  \end{tikzpicture}
+  \caption{Module dependency graph of the encf. Arrows indicate
+    ``depends on'' relationships. Lower-level modules (utils, config,
+    representation) have no upward dependencies.}
+  \label{fig:dep-graph}
+\end{figure}
+
+\section{Summary}
+\label{sec:fw-summary}
+
+This chapter has established the complete software architecture of the
+encf. The key architectural decisions are:
+
+\begin{itemize}
+  \item A layered package hierarchy with strict dependency ordering;
+  \item Abstract interfaces for all major extension points;
+  \item Immutable algorithm objects supporting safe concurrent evaluation;
+  \item A validated, frozen configuration system ensuring reproducibility;
+  \item Structured logging and atomic checkpointing for experiment management.
+\end{itemize}
+
+The subsequent chapters detail each subsystem in full, with each module
+building on the interfaces and conventions established here.
+
+\index{framework architecture}
+\index{design patterns}
+\index{configuration system}
+\index{checkpointing}

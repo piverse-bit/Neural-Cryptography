@@ -1,0 +1,257 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Abstract}{3}{chapter*.1}%
+\contentsline {chapter}{\numberline {1}Introduction}{17}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Opening Motivation}{17}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Historical Context of Cryptography}{18}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Classical Cryptography}{18}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Modern Symmetric Cryptography}{18}{subsection.1.2.2}%
+\contentsline {subsection}{\numberline {1.2.3}The Cryptographic Arms Race}{19}{subsection.1.2.3}%
+\contentsline {section}{\numberline {1.3}Neural Cryptography: Foundations and State of the Art}{19}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Early Neural Network Cryptography}{19}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}The Google Brain Paradigm}{21}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}Limitations of Static Neural Cryptography}{21}{subsection.1.3.3}%
+\contentsline {section}{\numberline {1.4}Evolutionary Computation: A Primer}{21}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Biological Inspiration}{21}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Key EC Paradigms}{22}{subsection.1.4.2}%
+\contentsline {paragraph}{Genetic Algorithms.}{22}{section*.5}%
+\contentsline {paragraph}{Genetic Programming.}{22}{section*.6}%
+\contentsline {paragraph}{Evolution Strategies.}{22}{section*.7}%
+\contentsline {paragraph}{Neuro-evolution.}{22}{section*.8}%
+\contentsline {subsection}{\numberline {1.4.3}Co-evolutionary Dynamics}{23}{subsection.1.4.3}%
+\contentsline {section}{\numberline {1.5}Research Questions}{23}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Scope and Delimitation}{24}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}What This Project Is}{24}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}What This Project Is Not}{24}{subsection.1.6.2}%
+\contentsline {subsection}{\numberline {1.6.3}Relationship to Prior Work}{25}{subsection.1.6.3}%
+\contentsline {section}{\numberline {1.7}Expected Contributions}{25}{section.1.7}%
+\contentsline {subsubsection}{Theoretical Contributions}{25}{section*.9}%
+\contentsline {subsubsection}{Algorithmic Contributions}{25}{section*.10}%
+\contentsline {subsubsection}{Empirical Contributions}{25}{section*.11}%
+\contentsline {section}{\numberline {1.8}Document Structure and Reading Guide}{26}{section.1.8}%
+\contentsline {paragraph}{Reading Path for Theoretically Oriented Readers.}{26}{section*.12}%
+\contentsline {paragraph}{Reading Path for Implementation-Oriented Readers.}{26}{section*.13}%
+\contentsline {paragraph}{Reading Path for Experimentalists.}{26}{section*.14}%
+\contentsline {section}{\numberline {1.9}Mathematical Notation and Conventions}{27}{section.1.9}%
+\contentsline {section}{\numberline {1.10}Chapter Summary}{27}{section.1.10}%
+\contentsline {chapter}{\numberline {2}Phase 0: The Baseline Neural Cryptography System}{29}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{29}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Motivation for a Neural Cryptography Baseline}{29}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Problem Statement}{30}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Network Architecture}{30}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Alice: The Encryption Network}{30}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Bob: The Decryption Network}{31}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Eve: The Eavesdropper Network}{31}{subsection.2.4.3}%
+\contentsline {section}{\numberline {2.5}Loss Functions and Training Objective}{32}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Bob's Reconstruction Loss}{32}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Eve's Reconstruction Loss}{32}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}The Combined Alice--Bob Objective}{32}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Training Protocol}{33}{subsection.2.5.4}%
+\contentsline {section}{\numberline {2.6}Training Dynamics and Empirical Results}{34}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Phase Transition Behaviour}{34}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Stability Analysis}{34}{subsection.2.6.2}%
+\contentsline {section}{\numberline {2.7}Implementation Specification (Phase 0)}{35}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Hyperparameter Configuration}{35}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}Data Flow Specification}{35}{subsection.2.7.2}%
+\contentsline {section}{\numberline {2.8}Critical Evaluation and Identified Limitations}{36}{section.2.8}%
+\contentsline {subsection}{\numberline {2.8.1}Limitation 1: Static, Opaque Encryption}{36}{subsection.2.8.1}%
+\contentsline {subsection}{\numberline {2.8.2}Limitation 2: No Formal Security Guarantee}{36}{subsection.2.8.2}%
+\contentsline {subsection}{\numberline {2.8.3}Limitation 3: Single Algorithm, Single Lineage}{36}{subsection.2.8.3}%
+\contentsline {subsection}{\numberline {2.8.4}Limitation 4: No Explicit Algorithmic Structure}{37}{subsection.2.8.4}%
+\contentsline {subsection}{\numberline {2.8.5}Limitation 5: Convergence to Local Optima}{37}{subsection.2.8.5}%
+\contentsline {section}{\numberline {2.9}Phase 0 as an Evolutionary Seed}{37}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Chapter Summary}{37}{section.2.10}%
+\contentsline {chapter}{\numberline {3}Phase 1: Framework Architecture}{39}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{39}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Design Philosophy}{39}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Top-Level Package Hierarchy}{40}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Core Abstractions and Interfaces}{41}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}The \texttt {OperationGraph} Interface}{41}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}The \texttt {AbstractAgent} Interface}{43}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Design Patterns}{44}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Configuration System}{44}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Logging and Observability}{45}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Checkpointing and Experiment Replay}{45}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Module Dependency Graph}{46}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Summary}{46}{section.3.10}%
+\contentsline {chapter}{\numberline {4}Phase 2: Research Methodology}{47}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{47}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Scientific Methodology Framework}{47}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Hypothesis-Driven Research}{47}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Experimental Variables}{48}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Experiment Design Protocol}{48}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Factorial Design}{48}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Replication and Seeds}{48}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Ablation Studies}{48}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Statistical Analysis Methods}{49}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Comparison of Multiple Conditions}{49}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Effect Size}{49}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Convergence Analysis}{49}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Evaluation Protocol}{50}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Security Evaluation Pipeline}{50}{subsection.4.5.1}%
+\contentsline {section}{\numberline {4.6}Reproducibility Standards}{50}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Seed Management}{50}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Environment Specification}{50}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Code Versioning}{51}{subsection.4.6.3}%
+\contentsline {section}{\numberline {4.7}Benchmarking Strategy}{51}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Summary}{51}{section.4.8}%
+\contentsline {chapter}{\numberline {5}Phase 3: Algorithm Representation}{53}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{53}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Motivation}{53}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Why Not Use Neural Networks Directly?}{53}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Why a Graph Representation?}{54}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}Mathematical Foundations}{54}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Formal Definition of a TCOG}{54}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Execution Semantics}{55}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}The Primitive Operation Library}{55}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Graph Construction and Validation}{56}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Validation Algorithm}{56}{subsection.5.5.1}%
+\contentsline {section}{\numberline {5.6}Serialisation Format}{56}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Graph Distance and Similarity}{57}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Summary}{58}{section.5.8}%
+\contentsline {chapter}{\numberline {6}Phase 4: The Mutation Engine}{59}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Introduction}{59}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Mutation Operator Taxonomy}{59}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Formal Mutation Definitions}{60}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Insert}{60}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Delete}{60}{subsection.6.3.2}%
+\contentsline {subsection}{\numberline {6.3.3}Swap}{60}{subsection.6.3.3}%
+\contentsline {subsection}{\numberline {6.3.4}MutateParam}{60}{subsection.6.3.4}%
+\contentsline {section}{\numberline {6.4}Invertibility Preservation}{60}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Fitness Landscape}{61}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Fitness Function Design}{61}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}Complexity Penalty}{61}{subsection.6.5.2}%
+\contentsline {section}{\numberline {6.6}Mutation Scheduling}{62}{section.6.6}%
+\contentsline {subsection}{\numberline {6.6.1}Adaptive Mutation Rate}{62}{subsection.6.6.1}%
+\contentsline {subsection}{\numberline {6.6.2}Operator Probability Distribution}{62}{subsection.6.6.2}%
+\contentsline {section}{\numberline {6.7}Legal Mutation Verification}{62}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Summary}{62}{section.6.8}%
+\contentsline {chapter}{\numberline {7}Phase 5: \leavevmode {\color {aliceblue}\textsf {Alice}}\ Evolution}{65}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Introduction}{65}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Alice as an Optimisation Agent}{65}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}State Representation}{65}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Action Space}{66}{subsection.7.2.2}%
+\contentsline {section}{\numberline {7.3}Policy Gradient Formulation}{66}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Policy Network Architecture}{66}{subsection.7.3.1}%
+\contentsline {section}{\numberline {7.4}Reward Signal Design}{66}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Exploration and Exploitation}{67}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Multi-Objective Optimisation}{67}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Implementation Guidelines}{68}{section.7.7}%
+\contentsline {section}{\numberline {7.8}Summary}{68}{section.7.8}%
+\contentsline {chapter}{\numberline {8}Phase 6: \leavevmode {\color {bobgreen}\textsf {Bob}}\ Evolution}{69}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Introduction}{69}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Formal Problem Statement}{69}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Synchronisation Challenge}{69}{subsection.8.2.1}%
+\contentsline {section}{\numberline {8.3}Inverse Graph Tracking}{70}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Structural Inversion}{70}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Approximate Tracking via Evolutionary Search}{70}{subsection.8.3.2}%
+\contentsline {section}{\numberline {8.4}Bob's Fitness Function}{70}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Robustness to Partial Information}{70}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Synchronisation Protocol}{71}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Summary}{72}{section.8.7}%
+\contentsline {chapter}{\numberline {9}Phase 7: \leavevmode {\color {evered}\textsf {Eve}}\ Evolution}{73}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Introduction}{73}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Formal Model of Adaptive Cryptanalysis}{73}{section.9.2}%
+\contentsline {subsection}{\numberline {9.2.1}Eve's Attack Space}{73}{subsection.9.2.1}%
+\contentsline {subsection}{\numberline {9.2.2}Attack Success Metric}{74}{subsection.9.2.2}%
+\contentsline {section}{\numberline {9.3}Attack Memory and History}{74}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Attack Archive}{74}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}Similarity-Guided Initialisation}{74}{subsection.9.3.2}%
+\contentsline {section}{\numberline {9.4}Transfer Learning for Cryptanalysis}{74}{section.9.4}%
+\contentsline {subsection}{\numberline {9.4.1}Meta-Learning Framework}{74}{subsection.9.4.1}%
+\contentsline {subsection}{\numberline {9.4.2}Structural Pattern Library}{75}{subsection.9.4.2}%
+\contentsline {section}{\numberline {9.5}Failure Analysis}{75}{section.9.5}%
+\contentsline {section}{\numberline {9.6}Adaptive Attack Generation}{76}{section.9.6}%
+\contentsline {section}{\numberline {9.7}Eve's Evolutionary Dynamics}{76}{section.9.7}%
+\contentsline {section}{\numberline {9.8}Summary}{76}{section.9.8}%
+\contentsline {chapter}{\numberline {10}Phase 8: Co-evolutionary Dynamics}{77}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Introduction}{77}{section.10.1}%
+\contentsline {section}{\numberline {10.2}The Three-Population Co-evolutionary Model}{77}{section.10.2}%
+\contentsline {subsection}{\numberline {10.2.1}Population Definitions}{77}{subsection.10.2.1}%
+\contentsline {subsection}{\numberline {10.2.2}Co-evolutionary Fitness Coupling}{78}{subsection.10.2.2}%
+\contentsline {section}{\numberline {10.3}Game-Theoretic Analysis}{78}{section.10.3}%
+\contentsline {subsection}{\numberline {10.3.1}The Co-evolutionary Game}{78}{subsection.10.3.1}%
+\contentsline {subsection}{\numberline {10.3.2}Evolutionary Stability}{78}{subsection.10.3.2}%
+\contentsline {section}{\numberline {10.4}Selection Strategies}{79}{section.10.4}%
+\contentsline {subsection}{\numberline {10.4.1}Tournament Selection}{79}{subsection.10.4.1}%
+\contentsline {subsection}{\numberline {10.4.2}Elitism}{79}{subsection.10.4.2}%
+\contentsline {subsection}{\numberline {10.4.3}Host-Parasite Co-selection}{79}{subsection.10.4.3}%
+\contentsline {section}{\numberline {10.5}Population Dynamics Model}{79}{section.10.5}%
+\contentsline {subsection}{\numberline {10.5.1}Replicator Equation Approximation}{79}{subsection.10.5.1}%
+\contentsline {section}{\numberline {10.6}Generation Scheduling}{80}{section.10.6}%
+\contentsline {section}{\numberline {10.7}Convergence Criteria}{80}{section.10.7}%
+\contentsline {section}{\numberline {10.8}Summary}{81}{section.10.8}%
+\contentsline {chapter}{\numberline {11}Phase 9: The Tournament Framework}{83}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Introduction}{83}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Tournament Architecture}{83}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}Lineage Definition}{83}{subsection.11.2.1}%
+\contentsline {subsection}{\numberline {11.2.2}Match Definition}{84}{subsection.11.2.2}%
+\contentsline {section}{\numberline {11.3}Competition Formats}{84}{section.11.3}%
+\contentsline {subsection}{\numberline {11.3.1}Round-Robin Tournament}{84}{subsection.11.3.1}%
+\contentsline {subsection}{\numberline {11.3.2}Swiss-System Tournament}{84}{subsection.11.3.2}%
+\contentsline {section}{\numberline {11.4}Elo Rating System}{85}{section.11.4}%
+\contentsline {subsection}{\numberline {11.4.1}Elo Update Rule}{85}{subsection.11.4.1}%
+\contentsline {subsection}{\numberline {11.4.2}Glicko Extension}{85}{subsection.11.4.2}%
+\contentsline {section}{\numberline {11.5}Statistical Analysis of Rankings}{85}{section.11.5}%
+\contentsline {subsection}{\numberline {11.5.1}Ranking Reliability}{85}{subsection.11.5.1}%
+\contentsline {subsection}{\numberline {11.5.2}Benchmark Comparison}{86}{subsection.11.5.2}%
+\contentsline {section}{\numberline {11.6}Implementation}{86}{section.11.6}%
+\contentsline {section}{\numberline {11.7}Summary}{86}{section.11.7}%
+\contentsline {chapter}{\numberline {12}Phase 10: Security Evaluation}{89}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Introduction}{89}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Shannon Entropy Analysis}{89}{section.12.2}%
+\contentsline {subsection}{\numberline {12.2.1}Definition and Motivation}{89}{subsection.12.2.1}%
+\contentsline {subsection}{\numberline {12.2.2}Estimation Bias Correction}{90}{subsection.12.2.2}%
+\contentsline {section}{\numberline {12.3}Avalanche Effect}{90}{section.12.3}%
+\contentsline {subsection}{\numberline {12.3.1}Mathematical Definition}{90}{subsection.12.3.1}%
+\contentsline {subsection}{\numberline {12.3.2}Strict Avalanche Criterion}{90}{subsection.12.3.2}%
+\contentsline {section}{\numberline {12.4}Diffusion Coefficient}{90}{section.12.4}%
+\contentsline {section}{\numberline {12.5}Confusion Metrics}{91}{section.12.5}%
+\contentsline {section}{\numberline {12.6}Mutual Information Analysis}{91}{section.12.6}%
+\contentsline {section}{\numberline {12.7}NIST Statistical Test Suite}{91}{section.12.7}%
+\contentsline {section}{\numberline {12.8}Composite Security Score}{91}{section.12.8}%
+\contentsline {section}{\numberline {12.9}Evaluation Infrastructure}{92}{section.12.9}%
+\contentsline {section}{\numberline {12.10}Summary}{92}{section.12.10}%
+\contentsline {chapter}{\numberline {13}Phase 11: Visualisation}{93}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Introduction}{93}{section.13.1}%
+\contentsline {section}{\numberline {13.2}Evolution Tree Visualisation}{93}{section.13.2}%
+\contentsline {subsection}{\numberline {13.2.1}Definition of the Evolution Tree}{93}{subsection.13.2.1}%
+\contentsline {subsection}{\numberline {13.2.2}Rendering}{94}{subsection.13.2.2}%
+\contentsline {section}{\numberline {13.3}Mutation Graph Rendering}{94}{section.13.3}%
+\contentsline {section}{\numberline {13.4}Interactive Dashboard}{94}{section.13.4}%
+\contentsline {subsection}{\numberline {13.4.1}Dashboard Components}{95}{subsection.13.4.1}%
+\contentsline {section}{\numberline {13.5}Tournament Visualisation}{95}{section.13.5}%
+\contentsline {subsection}{\numberline {13.5.1}Elo Rating History}{95}{subsection.13.5.1}%
+\contentsline {subsection}{\numberline {13.5.2}Win Matrix}{95}{subsection.13.5.2}%
+\contentsline {section}{\numberline {13.6}Report Generation}{95}{section.13.6}%
+\contentsline {section}{\numberline {13.7}Summary}{96}{section.13.7}%
+\contentsline {chapter}{\numberline {14}Phase 12: Future Work and Open Problems}{97}{chapter.14}%
+\contentsline {section}{\numberline {14.1}Introduction}{97}{section.14.1}%
+\contentsline {section}{\numberline {14.2}Reinforcement Learning Extensions}{97}{section.14.2}%
+\contentsline {subsection}{\numberline {14.2.1}Deep RL Agents with Graph Neural Networks}{97}{subsection.14.2.1}%
+\contentsline {subsection}{\numberline {14.2.2}Hierarchical Reinforcement Learning}{97}{subsection.14.2.2}%
+\contentsline {section}{\numberline {14.3}Symbolic AI Integration}{98}{section.14.3}%
+\contentsline {subsection}{\numberline {14.3.1}Program Synthesis for Cipher Components}{98}{subsection.14.3.1}%
+\contentsline {subsection}{\numberline {14.3.2}Constraint Satisfaction for Inverse Generation}{98}{subsection.14.3.2}%
+\contentsline {section}{\numberline {14.4}Genetic Programming Extensions}{98}{section.14.4}%
+\contentsline {subsection}{\numberline {14.4.1}Grammar-Guided Genetic Programming}{98}{subsection.14.4.1}%
+\contentsline {subsection}{\numberline {14.4.2}Semantics-Aware Crossover}{98}{subsection.14.4.2}%
+\contentsline {section}{\numberline {14.5}Transformer Agents}{99}{section.14.5}%
+\contentsline {subsection}{\numberline {14.5.1}Sequence-to-Sequence Algorithm Evolution}{99}{subsection.14.5.1}%
+\contentsline {subsection}{\numberline {14.5.2}In-Context Algorithm Improvement}{99}{subsection.14.5.2}%
+\contentsline {section}{\numberline {14.6}Automatic Cipher Discovery}{99}{section.14.6}%
+\contentsline {subsection}{\numberline {14.6.1}Quality-Diversity Search}{99}{subsection.14.6.1}%
+\contentsline {subsection}{\numberline {14.6.2}Cross-Domain Transfer}{99}{subsection.14.6.2}%
+\contentsline {section}{\numberline {14.7}Formal Security Analysis}{100}{section.14.7}%
+\contentsline {section}{\numberline {14.8}Open Problems}{100}{section.14.8}%
+\contentsline {section}{\numberline {14.9}Summary}{100}{section.14.9}%
+\contentsline {chapter}{\numberline {A}Notation Reference}{103}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Mathematical Notation Summary}{103}{section.A.1}%
+\contentsline {chapter}{\numberline {B}Primitive Operation Reference}{105}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Complete Primitive Library}{105}{section.B.1}%
+\contentsline {chapter}{\numberline {C}Configuration Schema Reference}{107}{appendix.C}%
+\contentsline {section}{\numberline {C.1}Full YAML Configuration Example}{107}{section.C.1}%
+\contentsline {chapter}{\numberline {D}Experimental Parameter Tables}{109}{appendix.D}%
+\contentsline {chapter}{\numberline {E}Compilation Instructions}{111}{appendix.E}%
+\contentsline {section}{\numberline {E.1}Prerequisites}{111}{section.E.1}%
+\contentsline {section}{\numberline {E.2}Compilation Sequence}{111}{section.E.2}%
+\contentsline {section}{\numberline {E.3}Troubleshooting}{112}{section.E.3}%

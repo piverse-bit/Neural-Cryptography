@@ -1,0 +1,146 @@
+%% sections/ch2_domains.tex
+%% Chapter 2: Implementation Domains
+%% ============================================================
+
+\chapter{Implementation Domains}
+\label{chap:domains}
+
+\epigraph{%
+  ``Complexity in software engineering is best managed not by dividing teams, but by separating concerns.''
+}{Edsger W. Dijkstra (adapted)}
+
+\section{Introduction}
+To structure the development of the \textbf{Evolutionary Neural Cryptography Framework (ENCF)}, the codebase and responsibilities are partitioned into three distinct engineering domains:
+\begin{itemize}
+    \item \textbf{Domain A: Mathematics \& Cryptography} governs the formal representations, algebraic correctness, and security metrics.
+    \item \textbf{Domain B: Machine Learning \& Evolution} manages the neural agent architectures, evolutionary search algorithms, and reinforcement learning policy gradients.
+    \item \textbf{Domain C: Software Engineering} builds the execution framework, logging systems, database persistence, tournament matchmaking, and reproducibility infrastructure.
+\end{itemize}
+
+This division ensures that mathematical logic is separated from training mechanics, and both are isolated from the software infrastructure. This chapter details the responsibilities, execution boundaries, and explicit deliverables for each domain.
+
+\section{Domain A: Mathematics \& Cryptography}
+Domain A is the formal foundation of the ENCF. It guarantees that the algorithms evolved by the framework are mathematically valid, logically invertible, and statistically secure. 
+
+\subsection{1. Cryptographic Primitives}
+Domain A is responsible for implementing the Primitive Operations Library (POL). These primitives are the building blocks of the Typed Cryptographic Operation Graph (TCOG). Every primitive must be defined algebraically and implemented in a vectorized format using PyTorch tensor operations.
+
+The primitives are divided into four algebraic categories:
+\begin{enumerate}
+    \item \textbf{Bitwise Operations:} Modular XOR ($\oplus$), bitwise AND, OR, and NOT.
+    \item \textbf{Arithmetic Operations:} Addition modulo $2^w$ ($+$) and subtraction modulo $2^w$ ($-$), where $w \in \{8, 16, 32, 64\}$ is the word size.
+    \item \textbf{Permutations:} Bitwise left and right rotations ($\lll$, $\ggg$) by fixed or dynamic offsets.
+    \item \textbf{Substitutions:} Static S-box transformations (e.g., AES S-box mapping) and dynamic, parameterized lookup tables.
+\end{enumerate}
+
+\subsection{2. Algorithm Representation (TCOG)}
+Domain A formalizes the program representation as a Directed Acyclic Graph (TCOG). A TCOG is a tuple:
+\begin{equation}
+    G = (V, E, \Phi, \Lambda, S)
+\end{equation}
+where $V$ is the set of vertices (input variables, operations, constants), $E \subseteq V \times V$ is the set of directed edges representing data flow, $\Phi: V \to \text{POL}$ maps vertices to primitive operations, $\Lambda: E \to \mathbb{Z}^+$ defines the input port mapping, and $S$ defines the word size configuration.
+
+Domain A must implement:
+\begin{itemize}
+    \item \textbf{Type-Checking Rules:} Ensuring that data flow between vertices matches port signatures (e.g., preventing a 32-bit output from connecting to an 8-bit input without an explicit truncation node).
+    \item \textbf{Invertibility Proofs:} Defining the inverse mapping rules for every primitive operation to allow Domain B's Bob agent to construct decryption networks.
+\end{itemize}
+
+\subsection{3. Security \& Validation Metrics}
+Domain A establishes the mathematical metrics used to compute the fitness of evolved ciphers. It must implement:
+\begin{itemize}
+    \item \textbf{Shannon Entropy ($H$):} Measuring the distribution of ciphertext bits over a message space $M$:
+    \begin{equation}
+        H(C) = -\sum_{c \in C} P(c) \log_2 P(c)
+    \end{equation}
+    \item \textbf{Strict Avalanche Criterion (SAC):} Verifying that if a single bit of the plaintext or key is toggled, each bit of the ciphertext changes with a probability of exactly $0.5$.
+    \item \textbf{Linear and Differential Cryptanalysis Metrics:} Calculating the maximum input-output correlation and differential uniformity of the evolved TCOGs.
+    \item \textbf{NIST SP 800-22 Suite:} An interface wrapper that executes the standard battery of randomness tests (Frequency, Block Frequency, Runs, Spectral Test, etc.) on large ciphertext samples.
+\end{itemize}
+
+\section{Domain B: Machine Learning \& Evolution}
+Domain B implements the learning agents, evolutionary operators, optimization loops, and training schedules. It translates mathematical primitives into adaptive agent policies.
+
+\subsection{1. Agent Architectures}
+Domain B defines and optimizes three primary agent classes:
+\begin{itemize}
+    \item \textbf{Alice (Encryption Agent):} Evolves TCOG structures using a policy network that selects primitives and builds edge connections. It aims to maximize encryption strength (maximizing Eve's reconstruction error) while maintaining invertibility (minimizing Bob's decryption error).
+    \item \textbf{Bob (Decryption Agent):} Coordinates with Alice. It takes the TCOG generated by Alice, analyzes its structure, and attempts to synthesize or train a corresponding inverse graph to reconstruct the original plaintext.
+    \item \textbf{Eve (Adversarial Attacker):} A deep neural network (e.g., convolutional or transformer-based) that intercepts the ciphertext and key/plaintext pairs (under various attack models) and attempts to recover the plaintext or key.
+\end{itemize}
+
+\subsection{2. Evolutionary Machinery}
+Domain B manages the discrete search space. It implements:
+\begin{itemize}
+    \item \textbf{Mutation Engine:} Operators that perform structural mutations on TCOGs, including node insertion, node deletion, edge redirection, and primitive substitution.
+    \item \textbf{Selection Policies:} Multi-objective genetic selection algorithms (such as NSGA-II) to balance security, computational complexity, and execution speed.
+    \item \textbf{Reinforcement Learning Policies:} REINFORCE-style policy gradient methods to train Alice's graph generator network, utilizing advantage estimation and entropy regularization to prevent premature convergence.
+\end{itemize}
+
+\subsection{3. Co-evolution \& Game Theory}
+To prevent stagnation, Domain B implements competitive co-evolutionary dynamics. This includes:
+\begin{itemize}
+    \item \textbf{Asymmetric Training Schedules:} Controlling the relative learning rates of Alice/Bob versus Eve (e.g., training Eve for $K$ epochs for every 1 epoch of Alice/Bob optimization).
+    \item \textbf{Fitness Landscape Analysis:} Tracking the evolution of agent performance over time, identifying Evolutionary Stable Strategies (ESS), and detecting cyclic behavior (where Alice evolves a cipher $A$, Eve learns to break $A$, Alice evolves $B$, Eve breaks $B$, and Alice reverts to $A$).
+\end{itemize}
+
+\section{Domain C: Software Engineering}
+Domain C provides the production-grade infrastructure that supports Domains A and B. It is responsible for code quality, scalability, persistence, and verification.
+
+\subsection{1. Core Framework \& Datasets}
+Domain C implements the system-wide architecture:
+\begin{itemize}
+    \item \textbf{Interface Contracts:} Writing the abstract base classes and enforcing typing invariants across the project.
+    \item \textbf{Dataset Generators:} Vectorized, high-throughput generators for messages (random bits, text distributions, structured structures) and keys, optimized for GPU memory layout.
+\end{itemize}
+
+\subsection{2. Logging, Serialization, \& Checkpointing}
+To support large-scale runs, Domain C implements:
+\begin{itemize}
+    \item \textbf{Structured JSON Logging:} Real-time serialization of training metrics to file-based logs.
+    \item \textbf{State Checkpointing:} A serialization engine that packages the exact state of all neural models, evolutionary populations, Glicko-2 ratings, and seed generator states into a single `.tar` archive, ensuring that runs can be paused and resumed with bit-wise reproducibility.
+    \item \textbf{TCOG Exporter:} Exporting evolved ciphers to standard formats, including JSON representations, DOT files (for Graphviz rendering), and executable Python/PyTorch code blocks.
+\end{itemize}
+
+\subsection{3. Tournament \& Matchmaker Engine}
+Domain C implements the scalable execution engine for Phase 9:
+\begin{itemize}
+    \item \textbf{Matchmaker:} A multi-threaded engine that schedules matches between populations of Alice/Bob agents and Eve attackers.
+    \item \textbf{Glicko-2 Database:} A local SQLite database that records every match outcome (ciphertext transmission success/failure), updates agent ratings, and manages population pruning.
+    \item \textbf{Parallel Execution Manager:} Distributing agent evaluations across multiple CPU cores and GPU devices, optimizing batch sizes to maximize hardware utilization.
+
+\end{itemize}
+
+\section{Domain Boundaries and Interface Contracts}
+To prevent coupling, the three domains communicate across strict, predefined interface contracts. The boundaries are formalized in Figure~\ref{fig:domain_boundaries}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=3cm, 
+  auto,
+  domainbox/.style={rectangle, draw, fill=gray!10, text width=9em, text centered, minimum height=4em, font=\bfseries},
+  flowline/.style={draw, -latex, thick}
+]
+  \node [domainbox] (domA) {Domain A\\(Math \& Crypto)};
+  \node [domainbox] (domB) [right of=domA, node distance=5.5cm] {Domain B\\(ML \& Evolution)};
+  \node [domainbox] (domC) [below of=domB, node distance=4.5cm] {Domain C\\(Software Eng)};
+  
+  \path [flowline] (domA) -- node[above, text width=4cm, align=center, font=\small] {1. Vectorized Primitives\\2. Security Evaluations\\3. Invertibility Rules} (domB);
+  \path [flowline] (domB) -- node[right, text width=3.5cm, align=left, font=\small] {1. Model Weights\\2. Population Logs\\3. TCOG Graphs} (domC);
+  \path [flowline] (domC) -- ++(-5.5,0) -- node[left, text width=3.5cm, align=center, font=\small] {1. Config Parsing\\2. Dataset Batches\\3. Seed Controls} (domA);
+\end{tikzpicture}
+\caption{ENCF Domain Boundaries and Inter-Domain Data Flow}
+\label{fig:domain_boundaries}
+\end{figure}
+
+\begin{designprinciple}
+No domain code should depend on the internal implementation details of another. Communication must occur exclusively through abstract parameters and configuration objects.
+\end{designprinciple}
+
+\begin{itemize}
+    \item \textbf{Domain A to Domain B:} Domain A provides stateless mathematical functions (primitives, entropy, SAC). It does not know about agent weights, loss functions, or evolution strategies. It takes tensors as input and returns tensors or scalar metrics.
+    \item \textbf{Domain B to Domain C:} Domain B provides trainable model wrappers and evolutionary step functions. It does not manage file storage, database connections, or terminal output. It relies on Domain C to save checkpoints, parse config files, and generate training batches.
+    \item \textbf{Domain C to Domain A/B:} Domain C provides configuration structures, seed managers, and database abstractions. It does not contain any cryptographic logic or neural network definitions.
+\end{itemize}
+This strict separation of concerns allows each domain to be developed, refactored, and unit-tested in isolation, guaranteeing system-wide stability.

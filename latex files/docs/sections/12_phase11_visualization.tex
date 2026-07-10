@@ -1,0 +1,231 @@
+%% sections/12_phase11_visualization.tex
+%% Chapter 12: Visualization
+
+\chapter{Phase 11: Visualisation}
+\label{chap:viz}
+
+\epigraph{%
+  \textit{``The greatest value of a picture is when it forces us
+  to notice what we never expected to see.''}
+}{John W. Tukey}
+
+\section{Introduction}
+\label{sec:viz-intro}
+
+Visualisation is not merely decorative in a research framework. It is
+an epistemological tool: the way in which complex evolutionary
+trajectories, algorithm structures, and tournament results are
+rendered determines what patterns researchers can perceive and
+what questions they are able to ask. This chapter describes every
+visualisation component of the encf, from low-level graph
+rendering to high-level interactive dashboards.
+
+\section{Evolution Tree Visualisation}
+\label{sec:viz-evotree}
+
+\subsection{Definition of the Evolution Tree}
+
+The \emph{evolution tree} $\mathcal{T}_{\text{ev}}$ records the
+complete lineage of every algorithm that has ever existed in the
+population:
+
+\begin{definition}[Evolution Tree]
+  \label{def:evo-tree}
+  The evolution tree is a rooted, directed tree $\mathcal{T}_{\text{ev}}
+  = (V_{\text{ev}}, E_{\text{ev}}, r)$ where:
+  \begin{itemize}
+    \item $V_{\text{ev}}$ is the set of all graphs ever evaluated;
+    \item $E_{\text{ev}} = \{(G, G') : G' = \mu(G)\}$ records
+      parent-offspring relationships;
+    \item $r$ is the root: the initial progenitor graph.
+  \end{itemize}
+  Each node is annotated with: generation number, fitness, composite
+  security score, and operator that produced it.
+\end{definition}
+
+\subsection{Rendering}
+
+The evolution tree is rendered as an annotated phylogenetic tree using
+a force-directed layout with the following visual encodings:
+
+\begin{itemize}
+  \item \textbf{Node colour:} composite security score (blue = high,
+    red = low);
+  \item \textbf{Node size:} complexity (number of primitive operations);
+  \item \textbf{Edge colour:} mutation operator type;
+  \item \textbf{Vertical position:} generation number;
+  \item \textbf{Highlighted paths:} the lineage of the current champion.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    evnode/.style={circle, draw, minimum size=0.7cm,
+                   font=\tiny, inner sep=1pt},
+    evo/.style={-Stealth, gray!60, thin},
+    champion/.style={-Stealth, aliceblue, thick}
+  ]
+    %% Generation 0 (root)
+    \node[evnode, fill=gray!30] (r) at (0,0) {$r$};
+
+    %% Generation 1
+    \node[evnode, fill=blue!30] (g1a) at (-2,-1.5) {1a};
+    \node[evnode, fill=blue!20] (g1b) at (0,-1.5) {1b};
+    \node[evnode, fill=red!20]  (g1c) at (2,-1.5) {1c};
+    \draw[evo] (r) -- (g1a);
+    \draw[champion] (r) -- (g1b);
+    \draw[evo] (r) -- (g1c);
+
+    %% Generation 2
+    \node[evnode, fill=blue!50] (g2a) at (-3,-3) {2a};
+    \node[evnode, fill=blue!40] (g2b) at (-1,-3) {2b};
+    \node[evnode, fill=blue!60] (g2c) at (1,-3)  {2c$^*$};
+    \draw[evo] (g1a) -- (g2a);
+    \draw[evo] (g1a) -- (g2b);
+    \draw[champion] (g1b) -- (g2c);
+
+    %% Generation 3
+    \node[evnode, fill=aliceblue!80] (g3a) at (1,-4.5) {3$^*$};
+    \draw[champion] (g2c) -- (g3a);
+
+    %% Labels
+    \node[right=0.3cm of r, font=\tiny, gray] {gen 0};
+    \node[right=2.5cm of g1a, font=\tiny, gray] {gen 1};
+    \node[right=3.5cm of g2a, font=\tiny, gray] {gen 2};
+    \node[right=2.5cm of g3a, font=\tiny, gray] {gen 3};
+  \end{tikzpicture}
+  \caption{Schematic evolution tree. Blue nodes indicate high composite
+    security score. The champion lineage path is shown in blue.
+    Node 2c$^*$ and 3$^*$ are the top-performing algorithms.}
+  \label{fig:evo-tree}
+\end{figure}
+
+\section{Mutation Graph Rendering}
+\label{sec:viz-mutation}
+
+The \emph{mutation graph} renders the TCOG of a specific algorithm as
+a node-link diagram, allowing researchers to inspect the sequence of
+operations that constitute the evolved cipher:
+
+\begin{itemize}
+  \item Each operation node is rendered with a colour indicating its
+    primitive type (e.g., XOR in blue, rotation in green, S-box in red);
+  \item Edges show data flow, with key inputs highlighted in orange;
+  \item A side panel shows the operation parameters and invertibility
+    class of the selected node;
+  \item A diff view compares two algorithm graphs side by side,
+    highlighting structural differences.
+\end{itemize}
+
+\section{Interactive Dashboard}
+\label{sec:viz-dashboard}
+
+The encf dashboard is a web-based application (built with a
+lightweight Python web server and a JavaScript front-end) providing
+real-time monitoring of ongoing experiments.
+
+\subsection{Dashboard Components}
+
+\begin{enumerate}
+  \item \textbf{Fitness timeline:} line charts showing the evolution
+    of population mean fitness, best fitness, and diversity index for
+    each of the three populations ($\Pop_A, \Pop_B, \Pop_E$) over
+    generations;
+
+  \item \textbf{Security radar:} a radar chart displaying the six
+    security metric values (entropy, avalanche, diffusion, key
+    avalanche, MI, NIST) for the current champion algorithm, with
+    reference circles for the AES baseline;
+
+  \item \textbf{Population map:} a 2D embedding (t-SNE or UMAP) of
+    the current population in algorithm space, coloured by fitness;
+
+  \item \textbf{Algorithm inspector:} an interactive view of the
+    selected algorithm's TCOG, showing the graph structure and
+    allowing node-level interaction;
+
+  \item \textbf{Tournament bracket:} a live-updating bracket
+    visualisation showing the current tournament state, including
+    match results, Elo ratings, and ranking changes;
+
+  \item \textbf{Event log:} a scrollable log of significant events
+    (generation completions, champion updates, match results).
+\end{enumerate}
+
+\section{Tournament Visualisation}
+\label{sec:viz-tournament}
+
+\subsection{Elo Rating History}
+
+The tournament module produces an Elo rating timeline for each lineage:
+
+\begin{equation}
+  \text{plot: } R_i^{(t)} \text{ vs. } t \quad \forall i \in
+  \{1, \ldots, L\}.
+\end{equation}
+
+Crossings in the Elo timeline indicate moments when one lineage
+surpasses another---events of particular theoretical interest.
+
+\subsection{Win Matrix}
+
+The complete pairwise match results are visualised as a win matrix:
+
+\begin{equation}
+  W_{ij} = \text{advantage of } \Lambda_i\text{'s Eve against }
+  \Lambda_j\text{'s Alice},
+\end{equation}
+
+rendered as a colour-coded heat map where dark blue indicates a
+decisive win and dark red indicates a decisive loss.
+
+\section{Report Generation}
+\label{sec:viz-reports}
+
+After each completed experiment, the encf generates a
+structured HTML/PDF report containing:
+
+\begin{itemize}
+  \item Experiment configuration summary;
+  \item Fitness evolution plots for all three populations;
+  \item Security metric comparison table (evolved vs. benchmarks);
+  \item Champion algorithm graph diagram;
+  \item Tournament results and Elo ratings;
+  \item Statistical analysis summary (significance tests, effect sizes);
+  \item NIST STS detailed results.
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption={Report generator}]
+class ReportGenerator:
+    def generate(self, experiment_record, output_path):
+        ctx = {
+            'config':     experiment_record.config,
+            'fitness_df': experiment_record.fitness_dataframe(),
+            'security':   experiment_record.champion_security(),
+            'tournament': experiment_record.tournament_results(),
+            'stats':      self._run_stats(experiment_record)
+        }
+        html = jinja2.Environment().get_template(
+            'report_template.html').render(**ctx)
+        self._export_pdf(html, output_path)
+        return output_path
+\end{lstlisting}
+
+\section{Summary}
+\label{sec:viz-summary}
+
+The visualisation subsystem provides:
+\begin{itemize}
+  \item Annotated evolution tree with fitness and operator encoding;
+  \item Interactive TCOG graph viewer with diff support;
+  \item Real-time dashboard with six components covering fitness,
+    security, population geometry, tournament, and events;
+  \item Elo timeline and win-matrix for tournament analysis;
+  \item Automated PDF/HTML report generation.
+\end{itemize}
+
+\index{visualisation}
+\index{evolution tree}
+\index{dashboard}
+\index{tournament bracket}
+\index{report generation}

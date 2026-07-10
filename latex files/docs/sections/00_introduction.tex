@@ -1,0 +1,642 @@
+%% ============================================================
+%% sections/00_introduction.tex
+%% Chapter 0: Introduction
+%% Evolutionary Neural Cryptography Framework
+%% ============================================================
+
+\chapter{Introduction}
+\label{chap:introduction}
+
+\epigraph{%
+  \textit{``The art of war teaches us to rely not on the likelihood of
+  the enemy's not coming, but on our own readiness to receive him.''}
+}{Sun Tzu, \textit{The Art of War}}
+
+% minitoc removed  % (requires minitoc package — add to preamble if desired)
+
+%% ── 0.1 Opening Motivation ───────────────────────────────────
+\section{Opening Motivation}
+\label{sec:intro-motivation}
+
+The history of information security is, at its core, a history of
+co-evolution. Every cryptographic scheme that has ever been deployed has
+eventually been broken, circumvented, or rendered obsolete---not through a
+failure of mathematics alone, but through the relentless adaptability of
+adversaries who possess the time, the tools, and the incentive to
+understand and exploit whatever structure is present in a cipher. The
+canonical narrative of cryptographic history---Caesar ciphers yielding to
+frequency analysis, the Vigen\`{e}re cipher yielding to the Kasiski test,
+the Enigma machine yielding to Turing's Bombe, des yielding to
+differential cryptanalysis---is not merely a story of intellectual triumph.
+It is a story of evolutionary pressure: populations of cryptanalysts,
+armed with increasingly powerful tools, competing with populations of
+cryptographers, bound by the conventions and computational limitations of
+their era.
+
+The modern era of symmetric cryptography, anchored by the aes and
+its family of standardised block ciphers, has achieved a kind of temporary
+equilibrium. The ciphers that survive standardisation processes are not
+inherently immune to attack; they are simply more expensive to break than
+any currently known attack can afford. But this equilibrium is fragile.
+Quantum computing, advances in algebraic cryptanalysis, and the emergence
+of machine learning as a systematic tool for pattern recognition all
+constitute new evolutionary pressures that existing cipher designs were
+not engineered to resist.
+
+This monograph describes the \emph{Evolutionary Neural Cryptography
+Framework} (encf), a research platform designed to study and
+harness the evolutionary dynamics of cryptographic co-evolution in a
+controlled, reproducible, and mathematically rigorous environment. Rather
+than treating cipher design as a one-time engineering problem, the encf
+treats it as an ongoing adaptive process: a population of encryption
+algorithms evolves under selection pressure from a population of
+adversarial cryptanalytic agents, while a population of decryption
+algorithms evolves to track the encryption side. The result is a
+research system that can produce novel cryptographic structures, evaluate
+their resistance to known attack paradigms, and provide a testbed for
+studying the theoretical dynamics of cryptographic co-evolution.
+
+%% ── 0.2 Historical Context of Cryptography ───────────────────
+\section{Historical Context of Cryptography}
+\label{sec:intro-history}
+
+\subsection{Classical Cryptography}
+
+Cryptography---from the Greek \textit{kryptos} (hidden) and
+\textit{graphein} (to write)---has been practised in various forms for
+more than 4\,000 years. The earliest documented cryptographic systems were
+monoalphabetic substitution ciphers, exemplified by the Caesar cipher,
+in which each letter of the plaintext is shifted by a fixed number of
+positions in the alphabet. Formally, for a shift parameter $k \in
+\{0, 1, \ldots, 25\}$:
+
+\begin{equation}
+  \Enc_k(P) = (P + k) \bmod 26, \qquad
+  \Dec_k(C) = (C - k) \bmod 26,
+  \label{eq:caesar}
+\end{equation}
+
+where $P$ and $C$ denote plaintext and ciphertext character indices
+respectively. Despite its simplicity, the Caesar cipher illustrates two
+properties that remain central to cryptographic design: the existence of
+a \emph{key} $k$ that parameterises the encryption, and the requirement
+of an \emph{inverse} operation that recovers the original plaintext.
+
+The limitation of monoalphabetic substitution---its vulnerability to
+frequency analysis---was first documented by the Arab polymath Al-Kindi
+in the ninth century CE \citep{Menezes1996}. His insight was
+profound: any substitution cipher that maps individual characters to
+individual characters preserves the statistical distribution of characters
+in the underlying language, making the cipher trivially solvable given a
+sufficient ciphertext sample.
+
+The Vigen\`{e}re cipher, developed in the sixteenth century, extended the
+monoalphabetic approach by using a \emph{polyalphabetic} key: a keyword
+of length $\ell$ specifies $\ell$ different shift values applied
+cyclically to successive characters. For key $\bm{k} = (k_1, \ldots,
+k_\ell)$:
+
+\begin{equation}
+  \Enc_{\bm{k}}(P_i) = (P_i + k_{(i \bmod \ell) + 1}) \bmod 26.
+  \label{eq:vigenere}
+\end{equation}
+
+The Vigen\`{e}re cipher resisted cryptanalysis for over three centuries
+until Charles Babbage and Friedrich Kasiski independently developed
+techniques in the nineteenth century to detect the key period $\ell$,
+reducing the problem to $\ell$ independent instances of frequency analysis.
+
+\subsection{Modern Symmetric Cryptography}
+
+The twentieth century witnessed a revolution in cryptographic theory,
+driven by two pivotal developments: the work of Claude Shannon on the
+information-theoretic foundations of secrecy
+\citep{Shannon1949}, and the adoption of electronic computation
+as both the medium for cryptographic implementation and the primary
+attack tool.
+
+Shannon's foundational paper established the key principles that guide
+cipher design to this day:
+
+\begin{definition}[Confusion and Diffusion]
+  \label{def:conf-diff}
+  A cryptographic transformation $\Enc_k$ exhibits \emph{confusion}
+  if the relationship between the key $k$ and the ciphertext $C$ is
+  maximally complex and non-linear. It exhibits \emph{diffusion} if
+  each bit of the plaintext influences many bits of the ciphertext, and
+  vice versa, so that the statistical structure of the plaintext is
+  dissipated throughout the ciphertext.
+\end{definition}
+
+Modern block ciphers---most notably the des and its successor,
+the aes---realise confusion through non-linear S-box substitutions
+and diffusion through linear mixing layers (such as the MixColumns
+operation in aes). The precise formal security guarantees of
+these constructions are stated in the framework of computational
+complexity theory: a cipher is \emph{secure} if no polynomial-time
+algorithm can distinguish its outputs from those of a truly random
+permutation with non-negligible probability \citep{Katz2007}.
+
+\subsection{The Cryptographic Arms Race}
+
+The history of cryptography is characterised by a continuous adversarial
+arms race. Each new cipher design is followed, sometimes rapidly and
+sometimes over decades, by new cryptanalytic techniques that expose
+previously unrecognised weaknesses. Table~\ref{tab:crypto-history}
+summarises key milestones in this arms race.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Selected milestones in the history of cryptographic
+           co-evolution between cipher design and cryptanalysis.}
+  \label{tab:crypto-history}
+  \small
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Era} & \textbf{Cipher/Attack} & \textbf{Significance} \\
+    \midrule
+    $\sim$900 CE & Al-Kindi frequency analysis &
+      First systematic attack on monoalphabetic ciphers \\
+    1553 & Vigen\`{e}re cipher &
+      Polyalphabetic defence against frequency analysis \\
+    1863 & Kasiski test &
+      Period detection breaks Vigen\`{e}re \\
+    1943 & Enigma cryptanalysis (Turing) &
+      Electromechanical computation defeats rotor cipher \\
+    1977 & des standardised (NIST) &
+      First standardised block cipher; 56-bit key \\
+    1990 & Differential cryptanalysis \citep{Biham1991} &
+      Structural attack on DES-like ciphers \\
+    1993 & Linear cryptanalysis \citep{Matsui1994} &
+      Probabilistic attack requiring $2^{43}$ known plaintexts \\
+    1998 & des brute-forced in 22 hours &
+      Key length insufficient for modern threat models \\
+    2001 & aes standardised \citep{FIPS197} &
+      128/192/256-bit keys; no known practical attacks \\
+    2016 & Neural cryptography (\Alice/\Bob/\Eve) \citep{Abadi2016} &
+      Machine-learned encryption from adversarial training \\
+    Present & encf (this work) &
+      Evolutionary, adaptive cryptographic co-evolution \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The observation implicit in Table~\ref{tab:crypto-history} is that no
+cipher design has ever been final. The question is not \emph{whether} a
+given cipher will eventually be broken, but \emph{when} and \emph{how}.
+This motivates a fundamentally different approach to cipher design:
+rather than attempting to produce ciphers that are statically optimal, we
+should produce ciphers that can \emph{adapt}---systems that respond to
+cryptanalytic pressure by evolving new structure, just as biological
+organisms respond to predation by evolving new defences.
+
+%% ── 0.3 Neural Cryptography ──────────────────────────────────
+\section{Neural Cryptography: Foundations and State of the Art}
+\label{sec:intro-neural-crypto}
+
+\subsection{Early Neural Network Cryptography}
+
+The idea that neural networks might be applied to cryptographic problems
+dates to the early 1990s, when the first attempts were made to use
+nns as prgs and block cipher components. However, the modern
+study of \emph{neural cryptography}---the use of neural networks as
+participants in a cryptographic protocol---was pioneered by Kinzel and
+Kanter in their studies of synchronising neural networks
+\citep{Kinzel1999}.
+
+The Kinzel--Kanter construction is based on \emph{Tree Parity Machines}
+(TPMs): feedforward networks with a single hidden layer in which each
+hidden unit computes the sign of a weighted sum, and the output is the
+product of all hidden unit outputs. Two parties, each possessing a TPM,
+can synchronise their weights by exchanging outputs and applying a
+Hebbian-like learning rule. The synchronised weights serve as a shared
+secret key, establishing a form of key agreement over a public channel.
+While this construction is theoretically elegant, it has been shown to
+be vulnerable to geometric attacks that allow an eavesdropper to
+synchronise with the legitimate parties in sub-polynomial time
+\citep{Klimov2002, Ruttor2007}.
+
+\subsection{The Google Brain Paradigm}
+
+The landmark contribution of \citet{Abadi2016} reconceived neural
+cryptography as an adversarial training problem. Their framework---which
+forms the baseline (\emph{Phase~0}) of the present work---trains three
+neural networks simultaneously:
+
+\begin{itemize}
+  \item \Alice: an encoder that maps (plaintext, key) to ciphertext;
+  \item \Bob: a decoder that maps (ciphertext, key) to recovered plaintext;
+  \item \Eve: an adversarial decoder that attempts to recover the plaintext
+    from ciphertext alone.
+\end{itemize}
+
+The training objective is a \emph{min-max} formulation: \Alice\ and \Bob\
+jointly minimise their reconstruction error while \Eve\ maximises hers.
+This is structurally analogous to the gan training paradigm
+\citep{Goodfellow2014}, with the key distinction that the adversary
+\Eve\ is explicitly in the loop during training.
+
+The result of this training is that \Alice\ and \Bob\ spontaneously learn
+a form of shared encryption without the researchers specifying the
+encryption algorithm; it emerges from the training dynamics. This is a
+remarkable demonstration of the power of adversarial learning, but---as
+Chapter~\ref{chap:phase0} will argue in detail---it is fundamentally
+limited as a foundation for long-term cryptographic evolution.
+
+\subsection{Limitations of Static Neural Cryptography}
+
+The neural cryptography paradigm of \citet{Abadi2016} treats the
+learned encryption as the \emph{end product} of training. Once training
+converges, the networks are static. There is no mechanism for:
+
+\begin{enumerate}
+  \item \textbf{Algorithmic diversity:} the trained \Alice/\Bob\ pair
+    implements a single, fixed (though opaque) transformation;
+  \item \textbf{Continued adaptation:} if a new cryptanalytic technique
+    is developed, the existing networks cannot adapt without full retraining;
+  \item \textbf{Interpretability:} the learned transformation is a
+    black-box neural function with no algebraic structure that can be
+    inspected, analysed, or compared;
+  \item \textbf{Lineage and diversity:} there is no concept of
+    evolutionary history, population diversity, or competitive selection
+    among multiple candidate ciphers.
+\end{enumerate}
+
+The encf is designed precisely to address these limitations by
+situating neural cryptography within an evolutionary computation framework.
+
+%% ── 0.4 Evolutionary Computation ────────────────────────────
+\section{Evolutionary Computation: A Primer}
+\label{sec:intro-ec}
+
+\subsection{Biological Inspiration}
+
+Evolutionary computation (EC) is a family of population-based
+meta-heuristic optimisation methods inspired by biological evolution
+\citep{DeJong2006}. The central metaphor is that of a population of
+candidate solutions (individuals) subject to variation (mutation and
+recombination) and selection (preferential survival and reproduction
+of fitter individuals). Over successive generations, the population
+adapts to better satisfy some fitness criterion.
+
+The fundamental cycle of any evolutionary algorithm is:
+
+\begin{enumerate}
+  \item \textbf{Initialisation:} generate an initial population
+    $\Pop_0 = \{x_1^{(0)}, x_2^{(0)}, \ldots, x_N^{(0)}\}$ of $N$
+    individuals drawn from the search space $\mathcal{X}$;
+  \item \textbf{Evaluation:} compute the fitness
+    $f(x_i^{(g)}) \in \RR$ of each individual in generation $\Gen$;
+  \item \textbf{Selection:} stochastically select individuals for
+    reproduction with probability proportional to (a monotone function
+    of) their fitness;
+  \item \textbf{Variation:} apply mutation and/or recombination operators
+    to selected individuals to produce offspring;
+  \item \textbf{Replacement:} form the next population $\Pop_{g+1}$ by
+    combining parents and offspring according to a replacement strategy;
+  \item \textbf{Termination:} stop if a convergence criterion is met;
+    otherwise increment $g$ and return to step~2.
+\end{enumerate}
+
+\subsection{Key EC Paradigms}
+
+\paragraph{Genetic Algorithms.}
+gas, introduced by \citet{Holland1975}, represent candidate
+solutions as fixed-length binary strings and apply bitwise mutation and
+single-point crossover as variation operators. GAs are most effective
+when the fitness landscape is smooth enough that small perturbations to
+the genotype produce small perturbations to the fitness.
+
+\paragraph{Genetic Programming.}
+gp, developed by \citet{Koza1992}, extends the GA metaphor to
+programs represented as expression trees. The variable-length, tree-structured
+genome of gp makes it well suited to the problem of evolving
+\emph{algorithms}---a central objective of the encf. Indeed, the
+algorithm representation described in Chapter~\ref{chap:alg-rep} is
+strongly inspired by gp theory, though it extends the basic gp
+framework with domain-specific constraints for invertibility preservation.
+
+\paragraph{Evolution Strategies.}
+ess, developed by \citet{Rechenberg1973}, operate on real-valued
+parameter vectors and adapt the mutation step-sizes as part of the
+evolutionary process. The self-adaptation of strategy parameters is a
+key feature that will be exploited in the parameter-tuning components of
+the mutation engine (Chapter~\ref{chap:mutation}).
+
+\paragraph{Neuro-evolution.}
+The application of evolutionary algorithms to the optimisation of neural
+network architectures and weights---\emph{neuro-evolution}---provides a
+direct bridge between the EC and neural cryptography domains. The NEAT
+algorithm of \citet{Stanley2002} demonstrates that evolutionary search
+can discover neural network topologies that outperform manually engineered
+architectures. In the encf, neuro-evolution is used to optimise the
+agent networks of \Alice, \Bob, and \Eve\ alongside the algorithm
+representations they generate.
+
+\subsection{Co-evolutionary Dynamics}
+
+Standard evolutionary algorithms evaluate fitness with respect to a fixed
+objective. In many real-world scenarios, however, the fitness of one
+population is determined by its interactions with another population that
+is itself evolving. This is the domain of \emph{coevolution}
+\citep{Rosin1997}.
+
+Co-evolutionary systems exhibit qualitatively different dynamics from
+single-population evolutionary systems:
+
+\begin{itemize}
+  \item \textbf{Red Queen dynamics:} populations must continuously evolve
+    simply to maintain their relative fitness, even in the absence of any
+    absolute improvement. Named after the Red Queen's dictum in Lewis
+    Carroll: \textit{``It takes all the running you can do, to keep in
+    the same place''};
+  \item \textbf{Evolutionary cycles:} fitness landscapes rotate under the
+    influence of co-evolving populations, potentially causing cycling
+    rather than convergence;
+  \item \textbf{Arms races:} sustained evolutionary pressure can drive
+    populations to develop increasingly sophisticated strategies;
+  \item \textbf{Disengagement:} in adversarial co-evolution, one
+    population may evolve to avoid rather than defeat the other, leading
+    to evolutionary disengagement.
+\end{itemize}
+
+These dynamics are central to the encf's theoretical model of
+cryptographic evolution and are analysed in detail in
+Chapter~\ref{chap:coevolution}.
+
+%% ── 0.5 Research Questions ───────────────────────────────────
+\section{Research Questions}
+\label{sec:intro-rq}
+
+The encf project is structured around five primary research
+questions, which collectively define the intellectual scope of this
+monograph.
+
+\begin{researchquestion}{1}
+\textbf{Algorithmic Learnability.}
+Can a neural agent, operating within a structured search space of
+cryptographic operation graphs, discover encryption algorithms that
+exhibit measurable security properties (avalanche effect,
+diffusion, confusion) through evolutionary search alone,
+without any domain-specific guidance about what constitutes a good
+cipher?
+\end{researchquestion}
+
+\begin{researchquestion}{2}
+\textbf{Inverse Co-evolution.}
+Given an encryption algorithm $\Enc$ that has been evolved by \Alice,
+can \Bob\ co-evolve a corresponding decryption algorithm $\Dec$ such that
+$\Dec(\Enc(P, k), k) \approx P$ with high fidelity, even as $\Enc$
+continues to evolve?
+\end{researchquestion}
+
+\begin{researchquestion}{3}
+\textbf{Adversarial Robustness.}
+How does the security of evolved encryption algorithms---as measured by
+the ability of a co-evolving \Eve\ to recover plaintext from ciphertext---
+compare to that of classically designed ciphers of equivalent computational
+complexity?
+\end{researchquestion}
+
+\begin{researchquestion}{4}
+\textbf{Evolutionary Stability.}
+Do the co-evolutionary dynamics of \Alice, \Bob, and \Eve\ converge to
+evolutionarily stable strategies (ESS), or do they exhibit cyclic,
+chaotic, or Red Queen dynamics? What structural properties of the algorithm
+representation and mutation operators determine the qualitative nature of
+the dynamics?
+\end{researchquestion}
+
+\begin{researchquestion}{5}
+\textbf{Tournament Diversity.}
+When multiple independently evolved cryptographic lineages compete in a
+tournament environment, does competitive diversity persist, or does the
+competition drive convergence to a single dominant strategy? Can
+quality-diversity principles \citep{Mouret2015} be applied to
+maintain a diverse, resilient portfolio of evolved ciphers?
+\end{researchquestion}
+
+%% ── 0.6 Scope and Delimitation ───────────────────────────────
+\section{Scope and Delimitation}
+\label{sec:intro-scope}
+
+\subsection{What This Project Is}
+
+The encf is a \emph{research framework}---a software platform,
+theoretical model, and experimental protocol designed to study the
+co-evolutionary dynamics of adaptive cryptographic systems. Its primary
+outputs are:
+
+\begin{enumerate}
+  \item A reproducible experimental platform for studying neural and
+    evolutionary cryptography;
+  \item A formal theoretical model of cryptographic co-evolution;
+  \item A library of evolved cryptographic artefacts (algorithm families,
+    lineages, and tournament records);
+  \item Empirical results bearing on the five research questions above;
+  \item This documentation, serving as both a research handbook and an
+    implementation guide.
+\end{enumerate}
+
+\subsection{What This Project Is Not}
+
+The encf is explicitly \emph{not} a proposal for a new cryptographic
+standard. The evolved algorithms produced by the framework are research
+artefacts intended to illuminate the dynamics of cryptographic evolution;
+they have not undergone the extensive formal security analysis required for
+deployment in real-world systems. In particular:
+
+\begin{itemize}
+  \item No evolved algorithm produced by the encf should be assumed
+    to be computationally secure in the formal sense \citep{Goldreich2001};
+  \item The framework does not address public-key cryptography, hash
+    functions, or authenticated encryption schemes;
+  \item Quantum-resistance is not a primary design criterion, though
+    future extensions (Chapter~\ref{chap:future}) will address it;
+  \item The framework operates over binary strings and modular arithmetic;
+    it does not address side-channel security or implementation-level
+    vulnerabilities.
+\end{itemize}
+
+\subsection{Relationship to Prior Work}
+
+The encf extends, rather than replaces, the neural cryptography
+paradigm of \citet{Abadi2016}. Phase~0 of the framework is a faithful
+reproduction of their system, implemented as a validated baseline. Every
+subsequent phase builds on this baseline by adding evolutionary machinery,
+algorithm representation, co-evolutionary dynamics, and tournament
+infrastructure that are entirely absent from the original work.
+
+%% ── 0.7 Expected Contributions ───────────────────────────────
+\section{Expected Contributions}
+\label{sec:intro-contributions}
+
+This research is expected to make contributions across three domains:
+
+\subsubsection{Theoretical Contributions}
+
+\begin{itemize}
+  \item A formal model of \emph{algorithm space} for symmetric encryption,
+    based on typed operation graphs with invertibility constraints,
+    providing a rigorous foundation for the study of cryptographic
+    evolution;
+
+  \item A game-theoretic analysis of the three-agent co-evolutionary
+    system (\Alice, \Bob, \Eve) characterising the conditions for
+    convergence, cycling, and evolutionary stability;
+
+  \item An information-theoretic lower bound on the security achievable
+    by evolved algorithms as a function of population size, mutation
+    rate, and number of evolutionary generations;
+
+  \item A formal connection between the quality-diversity literature in
+    evolutionary computation \citep{Mouret2015} and the diversity
+    maintenance problem in cryptographic algorithm populations.
+\end{itemize}
+
+\subsubsection{Algorithmic Contributions}
+
+\begin{itemize}
+  \item The design and implementation of the \emph{Invertibility-Preserving
+    Mutation Engine} (\textsc{IPME}), a mutation operator framework that
+    guarantees the legal invertibility of all mutated encryption
+    algorithms;
+
+  \item A novel algorithm representation---the \emph{Typed Cryptographic
+    Operation Graph} (TCOG)---that supports efficient mutation, crossover,
+    serialisation, and validation;
+
+  \item An adaptive agent architecture for \Alice, \Bob, and \Eve\ that
+    uses policy gradient reinforcement learning to guide evolutionary
+    search;
+
+  \item The \emph{Cryptographic Tournament System} (CTS), a multi-family
+    competition framework based on Elo rating adapted for asymmetric
+    adversarial games.
+\end{itemize}
+
+\subsubsection{Empirical Contributions}
+
+\begin{itemize}
+  \item Systematic experimental results on the security of evolved
+    encryption algorithms, measured against the nist Statistical
+    Test Suite \citep{NIST_STS} and classical security metrics;
+
+  \item A characterisation of the evolutionary dynamics of the
+    \Alice/\Bob/\Eve\ co-evolutionary system across a range of population
+    sizes, mutation rates, and algorithm complexity budgets;
+
+  \item Benchmark comparisons between evolved algorithm families and
+    classical cipher components (DES S-boxes, AES MixColumns) on
+    diffusion and confusion metrics;
+
+  \item Tournament records demonstrating the emergence and maintenance of
+    cryptographic diversity across independently evolved algorithm lineages.
+\end{itemize}
+
+%% ── 0.8 Document Structure ───────────────────────────────────
+\section{Document Structure and Reading Guide}
+\label{sec:intro-structure}
+
+This monograph is organised into fourteen chapters plus appendices. Each
+chapter is self-contained and includes its own mathematical background,
+system design, and implementation guidelines, though all chapters are
+interconnected through a common notation system and cross-referencing
+scheme.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Chapter overview and recommended reading paths.}
+  \label{tab:chapter-overview}
+  \small
+  \begin{tabularx}{\textwidth}{c l X}
+    \toprule
+    \textbf{Ch.} & \textbf{Title} & \textbf{Primary Focus} \\
+    \midrule
+    0 & Introduction & Context, RQs, scope, contributions \\
+    1 & Phase~0 Baseline & Google Brain reproduction; limitations \\
+    2 & Framework Architecture & Software design; system overview \\
+    3 & Research Methodology & Scientific protocol; evaluation design \\
+    4 & Algorithm Representation & Operation graphs; primitive library \\
+    5 & Mutation Engine & Operators; fitness; legality \\
+    6 & \Alice\ Evolution & Encryption agent; policy learning \\
+    7 & \Bob\ Evolution & Decryption agent; synchronisation \\
+    8 & \Eve\ Evolution & Adaptive cryptanalysis \\
+    9 & Co-evolution & Population dynamics; stability \\
+    10 & Tournament Framework & Competition; Elo; rankings \\
+    11 & Security Evaluation & Metrics; testing; scoring \\
+    12 & Visualisation & Tools; dashboards; reporting \\
+    13 & Future Work & Extensions; open problems \\
+    A & Appendix & Reference tables; notation; schema \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Reading Path for Theoretically Oriented Readers.}
+Chapters 0, 3, 4, 9, and 11 form a self-consistent theoretical arc
+covering the mathematical foundations of the framework.
+
+\paragraph{Reading Path for Implementation-Oriented Readers.}
+Chapters 0, 1, 2, 4, 5, 6, 7, and 8 provide the complete implementation
+specification for the core evolutionary agents.
+
+\paragraph{Reading Path for Experimentalists.}
+Chapters 0, 3, 10, 11, 12, and 13 describe the evaluation, tournament,
+visualisation, and reporting infrastructure.
+
+%% ── 0.9 Mathematical Notation ────────────────────────────────
+\section{Mathematical Notation and Conventions}
+\label{sec:intro-notation}
+
+Throughout this monograph, the following conventions are used consistently.
+Readers are encouraged to consult the complete notation table in
+Appendix~\ref{app:notation} for a full reference.
+
+\begin{itemize}
+  \item Calligraphic letters ($\Enc, \Dec, \Key, \Msg, \Ciphertext$)
+    denote function spaces or message/key spaces;
+  \item Uppercase bold letters ($\mathbf{W}, \mathbf{X}$) denote matrices;
+  \item Lowercase bold letters ($\mathbf{w}, \mathbf{x}$) denote vectors;
+  \item $\Hent{X}$ denotes the Shannon entropy of random variable $X$;
+  \item $\MI{X}{Y}$ denotes the mutual information between $X$ and $Y$;
+  \item $\KL{P}{Q}$ denotes the Kullback--Leibler divergence from $Q$
+    to $P$;
+  \item $\Pop_g$ denotes the population at evolutionary generation $\Gen$;
+  \item $\Fitness(x)$ denotes the fitness of individual $x$;
+  \item $\xor$ denotes bitwise exclusive-or;
+  \item $\concat$ denotes concatenation of bit strings;
+  \item $\BigO{\cdot}$ denotes asymptotic complexity in the standard sense;
+  \item $\lfloor x \rceil$ denotes rounding $x$ to the nearest integer.
+\end{itemize}
+
+All logarithms are base~2 unless otherwise stated. All random variables
+are defined over an appropriate probability space that is specified in
+context. When discussing security, $n$ invariably denotes the security
+parameter (key length in bits).
+
+%% ── 0.10 Summary ─────────────────────────────────────────────
+\section{Chapter Summary}
+\label{sec:intro-summary}
+
+This chapter has established the motivating context for the encf
+project. We have surveyed the historical dynamics of cryptographic
+co-evolution, characterised the limitations of existing neural
+cryptography approaches, and positioned evolutionary computation as
+the methodological framework best suited to producing adaptive,
+diverse, and robust cryptographic systems. Five primary research
+questions have been stated precisely, the scope of the project has
+been delimited, and the expected contributions have been enumerated.
+
+The remainder of this monograph is devoted to the detailed design,
+theoretical analysis, and implementation specification of a framework
+capable of addressing these research questions. We begin, in
+Chapter~\ref{chap:phase0}, by establishing the validated baseline from
+which evolution begins.
+
+\index{neural cryptography|textbf}
+\index{evolutionary computation|textbf}
+\index{co-evolution|textbf}
+\index{Shannon, Claude}
+\index{confusion}
+\index{diffusion}
+\index{research questions}

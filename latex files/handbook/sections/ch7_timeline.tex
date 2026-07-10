@@ -1,0 +1,79 @@
+%% sections/ch7_timeline.tex
+%% Chapter 7: Project Timeline \& Risk Management
+%% ============================================================
+
+\chapter{Project Timeline \& Risk Management}
+\label{chap:timeline}
+
+\epigraph{%
+  ``The first 90\% of the code accounts for the first 90\% of the development time. The remaining 10\% of the code accounts for the other 90\% of the development time.''
+}{Tom Cargill}
+
+\section{Introduction}
+A complex engineering project requires a defined schedule, an understanding of blocking dependencies, and a risk mitigation strategy. This chapter details the project timeline for the \textbf{Evolutionary Neural Cryptography Framework (ENCF)}, mapping out the critical path, parallelization opportunities across the three development domains (Domain A, B, and C), and concrete mitigation procedures for common engineering risks.
+
+\section{Critical Path Analysis}
+The critical path represents the sequence of dependent milestones that directly determines the minimum duration of the project. If any task on this path slips, the final delivery of the framework will be delayed.
+
+The critical path for the ENCF is defined as follows:
+\begin{enumerate}
+    \item \textbf{Phase 0: Baseline Validation} $\to$ Establishes PyTorch loop correctness.
+    \item \textbf{Phase 1: Framework Design} $\to$ Establishes class contracts.
+    \item \textbf{Phase 3: Algorithm Representation (TCOG)} $\to$ Defines the core program representations.
+    \item \textbf{Phase 4: Mutation Engine} $\to$ Builds the structural search operators.
+    \item \textbf{Phase 5 \& 6: Agent Evolution} $\to$ Implements policy gradients and inversion methods.
+    \item \textbf{Phase 8: Co-evolutionary Integration} $\to$ Merges population training loops.
+    \item \textbf{Phase 9: Tournament Framework} $\to$ Schedules rating match dynamics.
+    \item \textbf{Phase 10: Security Evaluation} $\to$ Proves cryptographic soundness.
+\end{enumerate}
+
+Any delay in Phase 3 or Phase 4 is particularly hazardous because it blocks both the agent policies (Domain B) and the matchmaking engines (Domain C).
+
+\section{Parallelization Strategy}
+To accelerate development, tasks can be assigned to different domains for parallel execution, provided that the interfaces defined in Chapter 2 are strictly respected.
+
+\subsection{1. Core Parallelization Branches}
+\begin{itemize}
+    \item \textbf{Branch A (Math \& Cryptography):} While Domain C is setting up the framework configurations, Domain A can implement and unit-test the algebraic operations in the Primitive Operations Library (POL) and compile the mathematical definitions of the NIST SP 800-22 tests.
+    \item \textbf{Branch B (ML \& Evolution):} During the implementation of the TCOG representation by Domain A, Domain B can design and refine the neural models for Alice's policy network and Eve's CNN attacker network, utilizing mock graphs for early-stage integration.
+    \item \textbf{Branch C (Software Engineering):} While Domain B is training the policy networks, Domain C can build the SQLite Glicko-2 database schemas, parallel matchmaker queues, and telemetry logging configurations.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tabular}{p{2.5cm} p{3.8cm} p{3.8cm} p{3.8cm}}
+\toprule
+\textbf{Project Week} & \textbf{Domain A Tasks} & \textbf{Domain B Tasks} & \textbf{Domain C Tasks} \\
+\midrule
+Week 1--2 & Define primitives algebra & Setup Phase 0 models & Setup project config \& logs \\
+Week 3--4 & Build TCOG class rules & Design policy network & Implement SeedManager \\
+Week 5--6 & Verify TCOG inversion & Code mutation operators & Setup checkpoint engines \\
+Week 7--8 & Draft NIST wrappers & Setup co-evolution steps & Build matchmaker database \\
+Week 9--10 & Code SAC / entropy tests & Run population metrics & Construct streamlit dashboard \\
+\bottomrule
+\end{tabular}
+\caption{ENCF Parallelized Development Schedule}
+\label{fig:timeline_schedule}
+\end{figure}
+
+\section{Risk Management \& Slip Mitigation}
+Adversarial co-evolutionary systems are prone to specific failure modes. Table~\ref{tab:risks_mitigation} lists the primary risks and the concrete procedures to mitigate them.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3cm} p{5.5cm} p{5.5cm}}
+\toprule
+\textbf{Risk Category} & \textbf{Root Cause} & \textbf{Mitigation Procedure} \\
+\midrule
+Non-determinism & GPU floating-point ordering & Enforce \texttt{use\_deterministic\_algorithms} in PyTorch config. Pin all thread workers to specific seed values. \\
+Adversarial Stagnation & Eve overpowers Alice/Bob early & Adjust the training ratio $K_{\text{Eve}}$. Apply learning rate penalties to Eve's network when Alice's loss is too high. \\
+Memory Leakage & PyTorch graph retention & Detach all evaluation tensors. Explicitly invoke \texttt{gc.collect()} and empty CUDA cache at epoch checkpoints. \\
+Topological Cycles & Poor mutation controls & Run cycle-detection algorithms before committing a mutation. Discard any mutation that generates a loop. \\
+Database Lockups & Concurrent SQLite writes & Implement write-ahead logging (WAL) mode in SQLite. Add retry queues with exponential backoff in the matchmaker. \\
+\bottomrule
+\end{tabular}
+\caption{ENCF Implementation Risks and Mitigation Matrix}
+\label{tab:risks_mitigation}
+\end{table}
+
+By establishing these parallel branches and following the risk mitigation procedures, the project team can maintain development velocity and prevent common pitfalls from delaying final system integration.

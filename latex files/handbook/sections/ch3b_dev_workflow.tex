@@ -1,0 +1,1071 @@
+%% sections/ch3b_dev_workflow.tex
+%% Chapter 4: Development Execution Workflow
+%% ============================================================
+
+\chapter{Development Execution Workflow}
+\label{chap:dev_workflow}
+
+\epigraph{%
+  ``Ideas without execution are hallucinations. In cryptographic research, execution is the mathematical proof of feasibility.''
+}{Engineering Proverb}
+
+\section{Introduction}
+The implementation of the \textbf{Evolutionary Neural Cryptography Framework (ENCF)} represents a highly non-trivial integration of deep learning, reinforcement learning, genetic programming, and statistical cryptanalysis. While the Master Implementation Roadmap (Chapter 3) defines the timeline and objective parameters of each development phase, it does not specify the day-to-day engineering processes, branching protocols, review checklists, or testing workflows.
+
+This chapter bridges the gap between theoretical planning and execution. It establishes a rigorous, prescriptive engineering workflow that ensures the codebase remains deterministic, correct, and performant at every commit. Every contributor must follow these procedures without deviation.
+
+---
+
+\section{Project Execution Philosophy}
+Unlike conventional commercial software development where requirements are stable and interfaces are well-understood, a research engineering project is characterized by statistical uncertainty and dynamic search landscapes. The execution philosophy of the ENCF is built upon four fundamental principles designed to mitigate these research-specific risks.
+
+\subsection{1. Research Software Engineering vs. Standard Engineering}
+Commercial engineering typically prioritizes speed-to-market, feature completeness, and user experience. In contrast, Research Software Engineering (RSE) for co-evolutionary cryptographic frameworks must prioritize:
+\begin{itemize}
+    \item \textbf{Statistical Reproducibility:} Scientific conclusions are invalid if experiments cannot be repeated with bit-wise identity.
+    \item \textbf{Mathematical Rigor:} Cryptographic operations cannot tolerate approximate results. A single bit mutation must either preserve invertibility or fail predictably.
+    \item \textbf{Amnesia Mitigation:} Adversarial systems are prone to cyclical learning (rediscovering previously discarded ciphers). The codebase must actively counter this via rating-based matchmaking and historical checkpoint databases.
+\end{itemize}
+
+\subsection{2. Incremental Implementation Protocol}
+We reject the ``big bang'' integration model where components are written in isolation and assembled at the end of the project. Every implementation step must proceed incrementally:
+\begin{enumerate}
+    \item Begin with a minimal, mathematically correct baseline (e.g., Phase 0).
+    \item Create abstract class definitions (interfaces) and write failing test suites for the next phase.
+    \item Implement dummy or mock components that satisfy the interface contracts (e.g., a mock mutation engine that returns the input graph unmodified).
+    \item Incrementally replace mock modules with concrete logic, running the entire validation pipeline after each change.
+\end{enumerate}
+
+\subsection{3. Runnable Repository Invariant}
+Every commit pushed to the remote repository—specifically to the \texttt{main} branch—must leave the repository in a fully runnable and verified state.
+\begin{keyinsight}
+Never commit code that breaks the existing test suite. If a feature is incomplete, it must remain on an isolated feature branch or be integrated using functional mocks that prevent regressions in downstream components.
+\end{keyinsight}
+
+\subsection{4. Vertical vs. Horizontal Development}
+Horizontal development involves writing all features of a specific layer (e.g., all 15 cryptographic primitives) before moving to the execution layer. This introduces high integration risks.
+
+The ENCF mandates \textbf{Vertical Development}: implementing a narrow, end-to-end slice of functionality. For example, when building the TCOG representation in Phase 3, we first implement exactly one primitive (XOR), the execution graph router, and the verification test. Once a single primitive can be routed, executed, and inverted end-to-end, we vertically scale the system by adding subsequent primitives (such as addition modulo $2^w$ and S-boxes).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  block/.style={rectangle, draw, fill=blue!10, text width=8em, text centered, rounded corners, minimum height=2.5em},
+  line/.style={draw, -latex, thick}
+]
+  \node [block] (vert1) {1. Base Interface \\ (Abstract Class)};
+  \node [block] (vert2) [right of=vert1, node distance=4cm] {2. Single Primitive \\ (e.g., XOR)};
+  \node [block] (vert3) [right of=vert2, node distance=4cm] {3. Execution Engine \\ (End-to-End Slice)};
+  \node [block] (vert4) [right of=vert3, node distance=4cm] {4. Full Library \\ (Scale Vertically)};
+  
+  \path [line] (vert1) -- (vert2);
+  \path [line] (vert2) -- (vert3);
+  \path [line] (vert3) -- (vert4);
+\end{tikzpicture}
+\caption{Vertical Development Workflow for TCOG Operations}
+\label{fig:vertical_dev}
+\end{figure}
+
+---
+
+\section{Daily Development Workflow}
+Every developer contributing to the ENCF must execute a standardized daily workflow loop. This loop consists of 12 distinct steps, executed sequentially.
+
+\subsection{Standardized Workflow Steps}
+The following list details the objective, inputs, outputs, validation, common mistakes, debugging checklist, and completion criteria for each step in the daily workflow.
+
+\begin{enumerate}
+    \item \textbf{Read the Milestone:}
+    \begin{itemize}
+        \item \emph{Objective:} Understand the boundary of the current milestone.
+        \item \emph{Inputs:} The master roadmap (Chapter 3) and active GitHub milestone.
+        \item \emph{Outputs:} A mental model of the goals and dependencies.
+        \item \emph{Validation:} Verify that no prior milestone dependencies are unresolved.
+        \item \emph{Common Mistakes:} Attempting to implement tasks belonging to future milestones.
+        \item \emph{Debugging Checklist:} Consult the Gantt chart in Chapter 7; ensure predecessor phases have been signed off.
+        \item \emph{Completion Criteria:} A clear list of immediate tasks is written.
+    \end{itemize}
+
+    \item \textbf{Understand Prerequisites:}
+    \begin{itemize}
+        \item \emph{Objective:} Ensure the necessary developer environment is set up.
+        \item \emph{Inputs:} Active virtual environment, configuration schemas.
+        \item \emph{Outputs:} Correctly configured dependencies in \texttt{requirements.txt}.
+        \item \emph{Validation:} Execute \texttt{pip check} to verify package compatibility.
+        \item \emph{Common Mistakes:} Using incorrect library versions (e.g., mismatching PyTorch versions).
+        \item \emph{Debugging Checklist:} Print library versions at python prompt; verify GPU acceleration via \texttt{torch.cuda.is\_available()}.
+        \item \emph{Completion Criteria:} All system dependencies are active and validated.
+    \end{itemize}
+
+    \item \textbf{Review Theory:}
+    \begin{itemize}
+        \item \emph{Objective:} Master the mathematical or cryptographic equations underpinning the task.
+        \item \emph{Inputs:} The Learning Roadmap (Chapter 4) and referenced papers.
+        \item \emph{Outputs:} Mathematical specifications written down (or documented in comments).
+        \item \emph{Validation:} Validate equations using small analytical examples on paper.
+        \item \emph{Common Mistakes:} Misinterpreting equations (e.g., confusing Glicko-2 ratings equations with Glicko-1).
+        \item \emph{Debugging Checklist:} Re-derive formulas from first principles; check dimensional consistency.
+        \item \emph{Completion Criteria:} Comprehensive understanding of equations is achieved.
+    \end{itemize}
+
+    \item \textbf{Design Interfaces:}
+    \begin{itemize}
+        \item \emph{Objective:} Define the input, output, and type contracts of the code.
+        \item \emph{Inputs:} The mathematical requirements and reference code structures (Chapter 9).
+        \item \emph{Outputs:} An abstract base class or function signature with complete type hints.
+        \item \emph{Validation:} Run \texttt{mypy} on the interface file.
+        \item \emph{Common Mistakes:} Over-complicating interface definitions, coupling components.
+        \item \emph{Debugging Checklist:} Check that input/output shapes are generalized (e.g., utilizing \texttt{torch.Tensor} shapes).
+        \item \emph{Completion Criteria:} Interface passes strict static type-checking.
+    \end{itemize}
+
+    \item \textbf{Write Unit Tests (TDD):}
+    \begin{itemize}
+        \item \emph{Objective:} Define the tests that verify the code's correctness before writing the code.
+        \item \emph{Inputs:} Interface definition and functional requirements.
+        \item \emph{Outputs:} A test file under \texttt{tests/} directory containing multiple test cases.
+        \item \emph{Validation:} Run the tests and confirm they fail with \texttt{NotImplementedError} or assertion failures.
+        \item \emph{Common Mistakes:} Writing tests that pass even when the code is not implemented.
+        \item \emph{Debugging Checklist:} Verify that the test runner (\texttt{pytest}) executes the correct file; check assertion logic.
+        \item \emph{Completion Criteria:} Test suite is active, runs, and fails as expected.
+    \end{itemize}
+
+    \item \textbf{Implement Feature:}
+    \begin{itemize}
+        \item \emph{Objective:} Write the concrete code that fulfills the mathematical requirements.
+        \item \emph{Inputs:} Interface design, unit tests, and design principles (Chapter 10).
+        \item \emph{Outputs:} A concrete, fully typed Python module.
+        \item \emph{Validation:} Ensure the code compiles without warnings.
+        \item \emph{Common Mistakes:} Hardcoding configuration values, neglecting type safety.
+        \item \emph{Debugging Checklist:} Trace variable types; ensure no global states are modified.
+        \item \emph{Completion Criteria:} All code logic is written and ready for testing.
+    \end{itemize}
+
+    \item \textbf{Run Tests:}
+    \begin{itemize}
+        \item \emph{Objective:} Verify that the concrete implementation passes all unit tests.
+        \item \emph{Inputs:} The implemented module and test suite.
+        \item \emph{Outputs:} Successful test reports from \texttt{pytest}.
+        \item \emph{Validation:} All tests show green (100\% pass).
+        \item \emph{Common Mistakes:} Fixing the tests instead of fixing the code when a test fails.
+        \item \emph{Debugging Checklist:} Run \texttt{pytest -vv -s} to inspect printed debugging details.
+        \item \emph{Completion Criteria:} The module passes all local unit tests.
+    \end{itemize}
+
+    \item \textbf{Benchmark:}
+    \begin{itemize}
+        \item \emph{Objective:} Ensure the implementation meets performance constraints.
+        \item \emph{Inputs:} The implemented code and performance testing script.
+        \item \emph{Outputs:} Execution latency and memory allocation statistics.
+        \item \emph{Validation:} Verify execution speed is within specified limits; no GPU memory leaks are present.
+        \item \emph{Common Mistakes:} Ignoring small memory leaks that accumulate over thousands of iterations.
+        \item \emph{Debugging Checklist:} Use \texttt{torch.cuda.memory\_allocated()} before and after execution blocks.
+        \item \emph{Completion Criteria:} Code executes within memory and CPU/GPU time boundaries.
+    \end{itemize}
+
+    \item \textbf{Refactor:}
+    \begin{itemize}
+        \item \emph{Objective:} Clean up the code layout and eliminate duplicate logic.
+        \item \emph{Inputs:} The passing codebase.
+        \item \emph{Outputs:} Cleaned, readable, and structured code.
+        \item \emph{Validation:} Re-run the unit tests to ensure refactoring did not introduce regressions.
+        \item \emph{Common Mistakes:} Adding new features during refactoring.
+        \item \emph{Debugging Checklist:} Check git diff to isolate changes to layout and structure.
+        \item \emph{Completion Criteria:} Refactoring leaves code clean while preserving all functional tests.
+    \end{itemize}
+
+    \item \textbf{Document:}
+    \begin{itemize}
+        \item \emph{Objective:} Add clear documentation for classes, functions, and configuration parameters.
+        \item \emph{Inputs:} The final code and Sphinx/Google style guide.
+        \item \emph{Outputs:} Complete inline docstrings and updated local phase checklists.
+        \item \emph{Validation:} Verify documentation compiles cleanly using Sphinx (or is readable via IDE).
+        \item \emph{Common Mistakes:} Writing docstrings that only restate function names.
+        \item \emph{Debugging Checklist:} Check that all parameters, return types, and exceptions are explicitly documented.
+        \item \emph{Completion Criteria:} Public API documentation is complete.
+    \end{itemize}
+
+    \item \textbf{Commit:}
+    \begin{itemize}
+        \item \emph{Objective:} Save progress locally using Git.
+        \item \emph{Inputs:} The clean, documented, and passing files.
+        \item \emph{Outputs:} A Git commit matching the conventional commit standards.
+        \item \emph{Validation:} Run pre-commit hooks locally to verify no linter errors exist.
+        \item \emph{Common Mistakes:} Committing unnecessary files (e.g., build artifacts, log files).
+        \item \emph{Debugging Checklist:} Check \texttt{git status}; ensure \texttt{.gitignore} is configured correctly.
+        \item \emph{Completion Criteria:} A clean local git branch history.
+    \end{itemize}
+
+    \item \textbf{Merge:}
+    \begin{itemize}
+        \item \emph{Objective:} Integrate the feature branch into the main codebase.
+        \item \emph{Inputs:} Local feature branch and remote repository.
+        \item \emph{Outputs:} Pull request submitted and merged after successful review.
+        \item \emph{Validation:} Verify that all CI status checks (tests, lint, coverage) pass on the PR.
+        \item \emph{Common Mistakes:} Merging code with failing tests or unreviewed changes.
+        \item \emph{Debugging Checklist:} Inspect CI/CD pipeline outputs for failures.
+        \item \emph{Completion Criteria:} Feature branch is successfully merged and deleted.
+    \end{itemize}
+\end{enumerate}
+
+---
+
+\section{Feature Development Lifecycle}
+Every code change in the ENCF codebase—from a minor optimization of a TCOG primitive to a complete overhaul of the Alice RL policy network—must proceed through the standardized Feature Development Lifecycle (FDL). This lifecycle contains 12 sequential stages, as illustrated in Figure~\ref{fig:fdl_flow}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.8cm,
+  stage/.style={rectangle, draw, fill=blue!5, text width=12em, text centered, rounded corners, minimum height=2em},
+  line/.style={draw, -latex, thick}
+]
+  \node [stage] (idea) {1. Idea};
+  \node [stage] (spec) [below of=idea] {2. Specification};
+  \node [stage] (interface) [below of=spec] {3. Interface Design};
+  \node [stage] (unit) [below of=interface] {4. Unit Tests};
+  \node [stage] (impl) [below of=unit] {5. Implementation};
+  \node [stage] (local) [below of=impl] {6. Local Testing};
+  
+  \node [stage] (integ) [right of=idea, node distance=6.5cm] {7. Integration Testing};
+  \node [stage] (profile) [below of=integ] {8. Profiling};
+  \node [stage] (doc) [below of=profile] {9. Documentation};
+  \node [stage] (review) [below of=doc] {10. Code Review};
+  \node [stage] (merge) [below of=review] {11. Merge};
+  \node [stage] (release) [below of=merge] {12. Release};
+  
+  \path [line] (idea) -- (spec);
+  \path [line] (spec) -- (interface);
+  \path [line] (interface) -- (unit);
+  \path [line] (unit) -- (impl);
+  \path [line] (impl) -- (local);
+  
+  \path [line] (local) -- ++(3.25,0) |- (integ);
+  
+  \path [line] (integ) -- (profile);
+  \path [line] (profile) -- (doc);
+  \path [line] (doc) -- (review);
+  \path [line] (review) -- (merge);
+  \path [line] (merge) -- (release);
+\end{tikzpicture}
+\caption{The Standardized Feature Development Lifecycle (FDL)}
+\label{fig:fdl_flow}
+\end{figure}
+
+\subsection{Detailed FDL Phase Explanations}
+\begin{itemize}
+    \item \textbf{Stage 1: Idea:} A developer proposes a new capability. This could be an algorithm optimization, a new genetic selection mechanic, or a defensive cryptanalysis tool.
+    \item \textbf{Stage 2: Specification:} The developer drafts a mathematical definition of the feature, specifying exactly what inputs are accepted, what equations govern its internal transformations, and what outputs are returned.
+    \item \textbf{Stage 3: Interface Design:} The mathematical specification is converted into a concrete Python abstract class definition (utilizing the \texttt{abc} module) with explicit type annotations.
+    \item \textbf{Stage 4: Unit Tests:} A suite of tests is written to verify the interface behavior. In accordance with TDD principles, these tests must run and fail before any concrete implementation code is written.
+    \item \textbf{Stage 5: Implementation:} The developer writes the concrete class implementing the interface, ensuring it strictly follows the design principles and coding invariants.
+    \item \textbf{Stage 6: Local Testing:} The developer runs the new unit tests locally using \texttt{pytest}.
+    \item \textbf{Stage 7: Integration Testing:} The new component is wired into the system execution pipeline, and integration tests are executed to verify correct multi-component interactions.
+    \item \textbf{Stage 8: Profiling:} The developer profiles the execution of the new feature. Profiling metrics must verify that:
+    \begin{itemize}
+        \item Graph evaluations do not cause CPU-GPU serialization bottlenecks.
+        \item Memory utilization remains within constraints (no GPU memory leaks).
+        \item Thread execution is isolated (no race conditions on shared states).
+    \end{itemize}
+    \item \textbf{Stage 9: Documentation:} Sphinx-style documentation is written, documenting the class, public methods, and configurations.
+    \item \textbf{Stage 10: Code Review:} The developer opens a pull request (PR). The PR must be reviewed and approved by at least two other developers.
+    \item \textbf{Stage 11: Merge:} Once approved and all CI checks pass, the PR is merged into the \texttt{main} branch.
+    \item \textbf{Stage 12: Release:} At milestones or phase completions, a new Git tag is created to release the updated framework.
+\end{itemize}
+
+---
+
+\section{Git Workflow}
+The ENCF repository is managed using a strict Git branching and merging protocol to maintain a clean history, guarantee codebase integrity, and prevent regressions.
+
+\subsection{1. Branch Naming Conventions}
+Branches must conform to the following strict naming schemas:
+\begin{itemize}
+    \item \textbf{Features:} \texttt{feature/phase<N>-<milestone>-<short-description>}\\
+    Example: \texttt{feature/phase3-m3.1-vectorized-xor}
+    \item \textbf{Bugfixes:} \texttt{bugfix/issue<ID>-<short-description>}\\
+    Example: \texttt{bugfix/issue142-sqlite-db-lock}
+    \item \textbf{Research Experiments:} \texttt{research/<experiment-name>}\\
+    Example: \texttt{research/tournament-glicko-volatility}
+    \item \textbf{Hotfixes:} \texttt{hotfix/<short-description>}\\
+    Example: \texttt{hotfix/pytorch-deprecation-fix}
+    \item \textbf{Releases:} \texttt{release/v<version>}\\
+    Example: \texttt{release/v1.2.0}
+\end{itemize}
+
+\subsection{2. Commit Message Standards}
+We enforce the Conventional Commits specification. Commit messages must have the following format:
+\begin{verbatim}
+<type>(<scope>): <description>
+
+[optional body]
+
+[optional footer(s)]
+\end{verbatim}
+Allowed types are:
+\begin{itemize}
+    \item \texttt{feat}: A new feature (e.g., \texttt{feat(tcog): add modulo addition primitive}).
+    \item \texttt{fix}: A bug fix (e.g., \texttt{fix(seed): resolve seed leakage in thread worker}).
+    \item \texttt{docs}: Documentation changes (e.g., \texttt{docs(readme): update system requirements}).
+    \item \texttt{style}: Code formatting changes (e.g., applying black formatting).
+    \item \texttt{refactor}: Code restructuring that neither fixes a bug nor adds a feature.
+    \item \texttt{perf}: A code change that improves performance.
+    \item \texttt{test}: Adding missing tests or correcting existing tests.
+    \item \texttt{chore}: Changes to the build process or auxiliary tools.
+\end{itemize}
+All commit messages must be written in the imperative mood (e.g., ``add network'' instead of ``added network'').
+
+\subsection{3. Pull Request and Merge Workflow}
+\begin{enumerate}
+    \item \textbf{Create Branch:} Check out a new branch from the latest \texttt{main} head.
+    \item \textbf{Work and Commit:} Implement changes locally, committing in small, atomic units.
+    \item \textbf{Rebase Frequently:} Frequently rebase the feature branch against \texttt{main} using \texttt{git rebase main} to resolve merge conflicts early.
+    \item \textbf{Run Validation Locally:} Execute all unit, integration, and linting suites locally before pushing.
+    \item \textbf{Open Pull Request:} Push the branch to the remote repository and open a PR targeting the \texttt{main} branch.
+    \item \textbf{CI/CD Gate:} The PR automatically triggers the build pipeline. All tests, static type checks (\texttt{mypy}), and formatting checks (\texttt{black}) must pass.
+    \item \textbf{Peer Review:} At least two core developers must review the PR, providing code comments and approval.
+    \item \textbf{Merge Execution:} Once approved, the PR is merged into \texttt{main} using the \textbf{Squash and Merge} strategy. This squashes all commits on the branch into a single, clean commit on \texttt{main}, preserving a linear history.
+\end{enumerate}
+
+\subsection{4. Tagging and Versioning}
+The repository uses Semantic Versioning 2.0.0 (\texttt{MAJOR.MINOR.PATCH}):
+\begin{itemize}
+    \item \texttt{MAJOR}: Incremented when backward-incompatible framework changes are introduced.
+    \item \texttt{MINOR}: Incremented when backward-compatible features are added (e.g., completing an implementation phase).
+    \item \texttt{PATCH}: Incremented when backward-compatible bugfixes or patches are merged.
+\end{itemize}
+Upon phase completion, a Git tag must be created:
+\begin{verbatim}
+git tag -a v1.0.0 -m "Phase 0 Complete: Baseline Abadi-Andersen validation."
+git push origin v1.0.0
+\end{verbatim}
+
+\subsection{5. Hotfix Workflow}
+If a critical error is discovered in \texttt{main}:
+\begin{enumerate}
+    \item Create a branch from \texttt{main} named \texttt{hotfix/<description>}.
+    \item Fix the issue and write a unit test to prevent regression.
+    \item Open a PR, fast-track reviews, and merge immediately.
+\end{enumerate}
+
+\subsection{6. Rollback Workflow}
+In the rare event that a merged PR causes unforeseen failures on \texttt{main}:
+\begin{enumerate}
+    \item Identify the commit hash of the breaking merge.
+    \item Execute a git revert to create a new commit that reverses the changes:
+    \begin{verbatim}
+    git revert -m 1 <commit-hash>
+    \end{verbatim}
+    \item Push the revert commit directly to \texttt{main} to restore service.
+\end{enumerate}
+
+\subsection{7. Repository Hygiene and Large Files}
+\begin{designprinciple}
+Never check large binary files, datasets, or pre-trained PyTorch weight checkpoints directly into Git. Use Git Large File Storage (LFS) or external storage buckets, referencing them via text pointers.
+\end{designprinciple}
+The repository includes a strict \texttt{.gitignore} configured to block binary files:
+\begin{lstlisting}[language=bash]
+# .gitignore
+# PyTorch weight files
+*.pt
+*.pth
+# SQLite databases
+*.db
+*.sqlite
+# Logs and execution metrics
+*.log
+*.jsonl
+# Python cache files
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+\end{lstlisting}
+
+---
+
+\section{Issue Management}
+Every engineering activity must correspond to a tracked item in the issue tracking system (such as GitHub Issues). 
+
+\subsection{1. Task Decomposition Hierarchy}
+Roadmap phases are decomposed hierarchically into actionable tasks:
+\begin{center}
+\begin{tikzpicture}[
+  node distance=1.3cm,
+  level/.style={rectangle, draw, fill=blue!5, text width=12em, text centered, rounded corners, minimum height=1.8em},
+  line/.style={draw, -latex, thick}
+]
+  \node [level] (phase) {Phase};
+  \node [level] (milestone) [below of=phase] {Milestone};
+  \node [level] (task) [below of=milestone] {Task};
+  \node [level] (babystep) [below of=task] {Baby Step};
+  \node [level] (issue) [below of=babystep] {GitHub Issue};
+  \node [level] (pr) [below of=issue] {Pull Request};
+  \node [level] (merge) [below of=pr] {Merge};
+  \node [level] (done) [below of=merge] {Done};
+  
+  \path [line] (phase) -- (milestone);
+  \path [line] (milestone) -- (task);
+  \path [line] (task) -- (babystep);
+  \path [line] (babystep) -- (issue);
+  \path [line] (issue) -- (pr);
+  \path [line] (pr) -- (merge);
+  \path [line] (merge) -- (done);
+\end{tikzpicture}
+\end{center}
+
+\subsection{2. Issue Metadata Standards}
+GitHub issues must be populated with specific metadata:
+\begin{itemize}
+    \item \textbf{Labels:}
+    \begin{itemize}
+        \item \texttt{domain:A} (Mathematics \& Cryptography), \texttt{domain:B} (Machine Learning \& Evolution), or \texttt{domain:C} (Software Infrastructure).
+        \item \texttt{type:feature}, \texttt{type:bug}, \texttt{type:refactor}, or \texttt{type:performance}.
+        \item \texttt{phase:<N>} corresponding to the roadmap phase.
+    \end{itemize}
+    \item \textbf{Priority:}
+    \begin{itemize}
+        \item \texttt{P0}: Blocker, critical path task.
+        \item \texttt{P1}: Medium priority, required for milestone completion.
+        \item \texttt{P2}: Low priority, nice-to-have optimization.
+    \end{itemize}
+    \item \textbf{Milestone:} Explicitly linked to the active project milestone (e.g., Milestone 3.1).
+    \item \textbf{Dependencies:} Explicitly list predecessor issue numbers (e.g., ``Depends on \#42'').
+    \item \textbf{Estimates:} Documented in Story Points (using the Fibonacci sequence: 1, 2, 3, 5, 8). 1 Story Point corresponds to a simple bugfix; 8 Story Points corresponds to a major feature implementation.
+\end{itemize}
+
+---
+
+\section{Kanban / Project Management}
+The day-to-day progress of the project is managed using a Kanban board containing six stages.
+
+\subsection{Kanban Board Stages}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{2.2cm} p{6cm} p{6.8cm}}
+\toprule
+\textbf{Stage} & \textbf{Purpose} & \textbf{Movement Constraints} \\
+\midrule
+\textbf{Backlog} & Contains all tasks for future milestones. & Cards are added during phase planning. \\
+\textbf{Ready} & Contains verified tasks for the current sprint. & Moved from Backlog when prerequisites are met. \\
+\textbf{In Progress} & Tasks currently being worked on by a developer. & Max WIP limit of 2 cards per developer. \\
+\textbf{Review} & Feature complete, PR opened, under peer review. & Moves from In Progress when tests pass locally. \\
+\textbf{Testing} & Merged into integration test environment. & Moves from Review upon receiving approvals. \\
+\textbf{Completed} & Merged to \texttt{main}, tag released. & Moves from Testing when CI and QA sign off. \\
+\bottomrule
+\end{tabular}
+\caption{Kanban Board Stages and Movement Constraints}
+\label{fig:kanban_table}
+\end{table}
+
+\subsection{Sprint Cadence Recommendations}
+We recommend a two-week sprint planning cycle to maintain progress:
+\begin{itemize}
+    \item \textbf{Weekly Planning:} Held every Monday morning. The team reviews the active sprint board, identifies blockers, and assigns tasks.
+    \item \textbf{Monthly Milestones:} Every 4 weeks, the team evaluates progress against major milestone parameters, updating estimates and risk assessments.
+    \item \textbf{Research Review Meetings:} Held every alternate Friday. The team reviews ratings dynamics, Glicko-2 database updates, and security logs to verify that the evolved ciphers are progressing scientifically.
+    \item \textbf{Progress Tracking:} Measured using a Cumulative Flow Diagram (CFD) tracking card counts in each Kanban stage.
+\end{itemize}
+
+---
+
+\section{Code Review Checklist}
+Before a pull request can be merged into the \texttt{main} branch, it must pass every item on the Code Review Checklist. Reviewers must confirm compliance in their PR comments.
+
+\begin{enumerate}
+    \item \textbf{Architecture:}
+    \begin{itemize}
+        \item[\cmark] Does the code comply with the domain separation rules? (e.g., no cryptographic logic inside logging infrastructure).
+        \item[\cmark] Are new configurations declared as Pydantic fields in the configuration schema?
+    \end{itemize}
+    \item \textbf{Correctness:}
+    \begin{itemize}
+        \item[\cmark] Does the mathematical logic match the latex equations in the handbook?
+        \item[\cmark] Do all float-based operations utilize proper tolerances (e.g., \texttt{torch.allclose()}) instead of exact comparisons?
+    \end{itemize}
+    \item \textbf{Performance:}
+    \begin{itemize}
+        \item[\cmark] Are all tensor operations vectorized? (no python loops over batch elements).
+        \item[\cmark] Are tensors properly detached (\texttt{.detach()}) during evaluation runs?
+    \end{itemize}
+    \item \textbf{Security:}
+    \begin{itemize}
+        \item[\cmark] Does the mutation engine preserve the invertibility of Alice's TCOG?
+        \item[\cmark] Are there no hardcoded cryptographic keys or passwords?
+    \end{itemize}
+    \item \textbf{Documentation:}
+    \begin{itemize}
+        \item[\cmark] Do all new classes and public methods contain Sphinx-style docstrings?
+        \item[\cmark] Are the docstrings descriptive (explaining \emph{why} instead of just \emph{what})?
+    \end{itemize}
+    \item \textbf{Testing:}
+    \begin{itemize}
+        \item[\cmark] Do unit tests achieve 100\% line coverage on the new code?
+        \item[\cmark] Are edge cases (empty inputs, zero values, extreme ranges) fully tested?
+    \end{itemize}
+    \item \textbf{Edge Cases:}
+    \begin{itemize}
+        \item[\cmark] How does the system handle division by zero in float primitives?
+        \item[\cmark] Are potential tensor shape mismatches caught at runtime before training begins?
+    \end{itemize}
+    \item \textbf{Naming:}
+    \begin{itemize}
+        \item[\cmark] Do variable names use snake\_case and match mathematical notations where applicable?
+        \item[\cmark] Do class names use PascalCase and describe the component responsibilities?
+    \end{itemize}
+    \item \textbf{Logging:}
+    \begin{itemize}
+        \item[\cmark] Are all logs written using structured logging (JSON lines)?
+        \item[\cmark] Does the log record the active phase, milestone, and run ID?
+    \end{itemize}
+    \item \textbf{Configuration:}
+    \begin{itemize}
+        \item[\cmark] Are all default configurations realistic?
+        \item[\cmark] Is the configuration validated via Pydantic at startup?
+    \end{itemize}
+    \item \textbf{Reproducibility:}
+    \begin{itemize}
+        \item[\cmark] Are all random states managed locally using the \texttt{SeedManager}?
+        \item[\cmark] Running the unit test twice with the same seed results in bit-wise identical outputs?
+    \end{itemize}
+    \item \textbf{Maintainability:}
+    \begin{itemize}
+        \item[\cmark] Does the code reuse existing utilities instead of duplicating logic?
+        \item[\cmark] Are classes cohesive, focusing on a single responsibility?
+    \end{itemize}
+    \item \textbf{Readability:}
+    \begin{itemize}
+        \item[\cmark] Is the code layout clean and formatted with black?
+        \item[\cmark] Are complex formulas accompanied by explanatory comments?
+    \end{itemize}
+    \item \textbf{Scalability:}
+    \begin{itemize}
+        \item[\cmark] Does the code support parallel execution threads (thread-safe, isolated state)?
+        \item[\cmark] Can the database connection handle high-frequency writes via queue-based serialization?
+    \end{itemize}
+\end{enumerate}
+
+---
+
+\section{Testing Strategy}
+The ENCF testing suite is divided into nine test levels. The following subsections define the scope, schedule, and execution commands for each level.
+
+\subsection{1. Unit Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Individual methods, functions, and isolated classes.
+    \item \textbf{Schedule:} Run continuously during local development.
+    \item \textbf{Command:} \texttt{pytest tests/unit/}
+\end{itemize}
+
+\subsection{2. Integration Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Pipelines containing multiple components (e.g., TCOG parser executing multiple primitives).
+    \item \textbf{Schedule:} Run before pushing to feature branches.
+    \item \textbf{Command:} \texttt{pytest tests/integration/}
+\end{itemize}
+
+\subsection{3. Regression Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Verifying previously fixed bugs. Every resolved bug must have an associated regression test under \texttt{tests/regression/}.
+    \item \textbf{Schedule:} Run automatically in the CI pipeline.
+    \item \textbf{Command:} \texttt{pytest tests/regression/}
+\end{itemize}
+
+\subsection{4. Performance Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Execution latency of graph operations and deep learning training iterations.
+    \item \textbf{Schedule:} Run nightly.
+    \item \textbf{Command:} \texttt{python scripts/benchmark.py --check-limits}
+\end{itemize}
+
+\subsection{5. Stress Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Running the co-evolutionary loop under extreme settings (e.g., population size of 5000, graph depth of 100).
+    \item \textbf{Schedule:} Run before releasing major versions.
+    \item \textbf{Command:} \texttt{python scripts/stress\_test.py}
+\end{itemize}
+
+\subsection{6. Memory Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Tracking CPU/GPU memory consumption to identify memory leaks.
+    \item \textbf{Schedule:} Run weekly.
+    \item \textbf{Command:} \texttt{python -m memory\_profiler scripts/run\_evaluations.py}
+\end{itemize}
+
+\subsection{7. Deterministic Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Asserting that running the same config file with the same master seed results in bit-wise identical losses, ratings, and weights.
+    \item \textbf{Schedule:} Run automatically in CI on every PR.
+    \item \textbf{Command:} \texttt{pytest tests/deterministic/}
+\end{itemize}
+
+\subsection{8. Benchmark Tests}
+\begin{itemize}
+    \item \textbf{Scope:} Comparative execution metrics of different implementation styles (e.g., vectorized vs loop-based primitives).
+    \item \textbf{Schedule:} Run manually during profiling.
+    \item \textbf{Command:} \texttt{python scripts/profile\_primitives.py}
+\end{itemize}
+
+\subsection{9. Acceptance Tests}
+\begin{itemize}
+    \item \textbf{Scope:} End-to-end framework execution validating convergence and cryptographic security metrics.
+    \item \textbf{Schedule:} Run upon phase completion.
+    \item \textbf{Command:} \texttt{python scripts/run\_acceptance.py --phase <N>}
+\end{itemize}
+
+---
+
+\section{Definition of Done}
+No task, milestone, or feature is considered complete until it meets the strict Definition of Done (DoD). This checklist is non-negotiable.
+
+\begin{designprinciple}
+Do not mark a card as "Completed" on the Kanban board if even a single item on the Definition of Done checklist is outstanding. Shortcutting the DoD creates technical debt that compound exponentially in multi-agent environments.
+\end{designprinciple}
+
+\subsection{Definition of Done Checklist}
+\begin{itemize}
+    \item[\cmark] \textbf{Code Implemented:} All source code is written, conforms to PEP 8, and passes strict static type analysis via \texttt{mypy}.
+    \item[\cmark] \textbf{Tests Written:} Unit tests are written for all new components, achieving 100\% line coverage.
+    \item[\cmark] \textbf{Tests Passing:} All local and CI tests pass.
+    \item[\cmark] \textbf{Benchmarks Acceptable:} Profiling results prove that the new code does not degrade execution speed or violate memory limits.
+    \item[\cmark] \textbf{Documentation Updated:} In-code docstrings (Sphinx format) are complete. Local documentation pages are updated.
+    \item[\cmark] \textbf{Logging Added:} The component uses structured logging (JSON lines) to record metrics and states.
+    \item[\cmark] \textbf{Config Updated:} Any new execution parameters are declared in the Pydantic schema file.
+    \item[\cmark] \textbf{Reviewed:} The pull request has been approved by at least two core developers.
+    \item[\cmark] \textbf{Merged:} The branch is squashed and merged into the \texttt{main} branch, and the branch is deleted.
+    \item[\cmark] \textbf{No TODOs Remaining:} The code does not contain any \texttt{TODO}, \texttt{FIXME}, or placeholder stubs.
+\end{itemize}
+
+---
+
+\section{Phase Completion Checklist}
+To proceed from Phase $N$ to Phase $N+1$ on the Master Implementation Roadmap (Chapter 3), the development team must execute and sign off on the Phase Completion Checklist.
+
+\subsection{Phase Transition Flow}
+The transition between roadmap phases is governed by the following gate sequence:
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.8cm,
+  gate/.style={rectangle, draw, fill=blue!5, text width=12em, text centered, rounded corners, minimum height=2em},
+  line/.style={draw, -latex, thick}
+]
+  \node [gate] (impl) {1. Implementation Complete};
+  \node [gate] (unit) [below of=impl] {2. Unit Tests};
+  \node [gate] (integ) [below of=unit] {3. Integration Tests};
+  \node [gate] (bench) [below of=integ] {4. Benchmarks};
+  \node [gate] (doc) [below of=bench] {5. Documentation};
+  \node [gate] (tag) [right of=impl, node distance=6.5cm] {6. Git Tag};
+  \node [gate] (notes) [below of=tag] {7. Release Notes};
+  \node [gate] (app) [below of=notes] {8. Phase Approved};
+  \node [gate] (next) [below of=app] {9. Next Phase Begins};
+  
+  \path [line] (impl) -- (unit);
+  \path [line] (unit) -- (integ);
+  \path [line] (integ) -- (bench);
+  \path [line] (bench) -- (doc);
+  \path [line] (doc) -- ++(3.25,0) |- (tag);
+  \path [line] (tag) -- (notes);
+  \path [line] (notes) -- (app);
+  \path [line] (app) -- (next);
+\end{tikzpicture}
+\caption{Phase Transition Gate Sequence}
+\label{fig:phase_gate}
+\end{figure}
+
+\subsection{Phase Transition Criteria}
+\begin{enumerate}
+    \item \textbf{Implementation Complete:} Every milestone, task, and baby step declared for the phase in the roadmap (Chapter 3) has been implemented and merged to \texttt{main}.
+    \item \textbf{Unit Tests:} Pytest confirms 100\% pass rate on unit tests.
+    \item \textbf{Integration Tests:} Pytest confirms 100\% pass rate on integration tests.
+    \item \textbf{Benchmarks:} Phase-specific execution benchmarks meet performance thresholds.
+    \item \textbf{Documentation:} The phase summary report and user manuals are updated.
+    \item \textbf{Git Tag:} A release tag (e.g., \texttt{v0.3.0}) is pushed to the repository.
+    \item \textbf{Release Notes:} A markdown release notes file is generated detailing what was built, what was fixed, and what scientific parameters were verified.
+    \item \textbf{Phase Approved:} The lead research engineer formally signs off on the release notes.
+    \item \textbf{Next Phase Begins:} The Kanban board is initialized with the next phase's backlog cards.
+\end{enumerate}
+
+---
+
+\section{Weekly Engineering Plan}
+To maintain engineering momentum and prevent code quality regressions, the development team operates on a weekly workflow cycle. This schedule is designed to balance new feature development with refactoring and documentation, preventing the accumulation of technical debt.
+
+\subsection{Weekly Workflow Schedule}
+\begin{longtable}{l p{12cm}}
+\toprule
+\textbf{Day} & \textbf{Engineering Focus} \\
+\midrule
+\textbf{Monday} & \textbf{Research + Planning:}\\
+ & Review previous sprint outcomes. Read upcoming milestones and theory. Plan tasks and set Kanban cards. \\
+\textbf{Tuesday} & \textbf{Interface Design + Tests:}\\
+ & Write abstract base classes and functional interfaces. Write unit tests (TDD). Verify test failures. \\
+\textbf{Wednesday} & \textbf{Implementation:}\\
+ & Write concrete logic to satisfy unit tests. Focus on vectorized execution and type safety. \\
+\textbf{Thursday} & \textbf{Debugging + Optimization:}\\
+ & Fix failing test runs. Profile execution times and memory utilization. Resolve bottlenecks. \\
+\textbf{Friday} & \textbf{Integration:}\\
+ & Wire new features into the main pipeline. Run integration tests. Resolve multi-agent state conflicts. \\
+\textbf{Saturday} & \textbf{Documentation:}\\
+ & Write docstrings and update phase checklists. Maintain experimental logs and local wikis. \\
+\textbf{Sunday} & \textbf{Review + Merge + Next Sprint Planning:}\\
+ & Review open pull requests. Merge approved PRs. Draft the next sprint backlog. \\
+\bottomrule
+\end{longtable}
+
+---
+
+\section{Repository Organization}
+The ENCF project follows a strict directory layout to isolate code, data, checkpoints, and documentation. Adhering to this organization prevents file clutter and simplifies absolute path configurations.
+
+\subsection{Standard Directory Tree}
+The repository must maintain the following structure:
+\begin{verbatim}
+encf/
+|-- benchmarks/           # Execution time and performance benchmarks
+|-- checkpoints/          # Saved model weights (git-ignored)
+|-- configs/              # Pydantic JSON/YAML config files
+|-- datasets/             # Local datasets and text pointers (git-ignored)
+|-- docs/                 # Handbook, manuals, and API documentation
+|   |-- latex/            # LaTeX handbook source files
+|-- experiments/          # Saved training logs and metrics (JSONLines)
+|-- research_notes/       # Mathematical derivations and literature references
+|-- scripts/              # Executable entry points (train, evaluate, etc.)
+|-- tests/                # Comprehensive test suites
+|   |-- unit/             # Unit tests
+|   |-- integration/      # Integration tests
+|   |-- deterministic/    # Deterministic validation tests
+|-- utils/                # General utility modules (reproducibility, logging)
+|-- models.py             # Agent network definitions
+|-- requirements.txt      # Python dependencies
+|-- train.py              # Main training script
+\end{verbatim}
+
+\subsection{Naming Conventions}
+\begin{itemize}
+    \item \textbf{Directories:} Lowercase, snake\_case if containing multiple words (e.g., \texttt{research\_notes/}).
+    \item \textbf{Python Files:} Lowercase, snake\_case (e.g., \texttt{models.py}, \texttt{seed\_manager.py}).
+    \item \textbf{Python Classes:} PascalCase (e.g., \texttt{SeedManager}, \texttt{TCOGNode}).
+    \item \textbf{Functions and Variables:} Lowercase, snake\_case (e.g., \texttt{get\_generator()}).
+    \item \textbf{Global Constants:} UPPERCASE, snake\_case (e.g., \texttt{MAX\_GRAPH\_DEPTH}).
+\end{itemize}
+
+---
+
+\section{Engineering Best Practices}
+To ensure the scientific validity and long-term viability of the ENCF project, all developers must adhere to the following best practices:
+
+\begin{enumerate}
+    \item \textbf{Never Leave Broken Code on Main Branch:} The \texttt{main} branch is the single source of truth. It must compile and pass tests at all times.
+    \item \textbf{Keep Commits Atomic:} Each commit should represent a single logical change (e.g., fixing a specific bug or adding a single primitive). Avoid massive commits containing unrelated modifications.
+    \item \textbf{One Feature per Pull Request:} Keep pull requests focused and small (less than 400 lines of code change) to simplify peer reviews.
+    \item \textbf{Prefer Composition over Duplication:} Refactor repeating mathematical or graph operations into general utilities. Do not copy-paste code blocks.
+    \item \textbf{Always Benchmark Before Optimizing:} Optimization without profiling metrics is a waste of developer resources. Measure latency and memory footprint before modifying code for performance.
+    \item \textbf{Always Document Assumptions:} If a function assumes that an input tensor is sorted, shape-validated, or bound to a specific range, explicitly document this in the docstring and enforce it with \texttt{assert} statements.
+    \item \textbf{Avoid Hidden Dependencies:} Avoid importing modules or configuration files implicitly. All class parameters and database connections must be passed explicitly (Dependency Injection).
+    \item \textbf{Never Hardcode Experiment Parameters:} All learning rates, decay ratios, mutation sizes, and evaluation counts must be configured in Pydantic schema configs.
+    \item \textbf{Keep Reproducibility First:} Reproducibility is the foundational pillar of the project. Do not check in features that introduce non-determinism.
+    \item \textbf{Always Make Experiments Repeatable:} Save the active config JSON file and master seed alongside training checkpoints to enable exact execution replay.
+    \item \textbf{Always Isolate Randomness:} Never use global seeds or global random state generators in parallel execution contexts. Pass isolated PRNG generators explicitly to functions.
+    \item \textbf{Prefer Interfaces over Implementations:} Program to abstract interfaces (e.g., \texttt{BaseAgent}) rather than concrete implementations. This enables plug-and-play extensions for new agent designs.
+\end{enumerate}
+
+---
+
+\section{Complete Examples}
+To make this handbook completely executable, this section provides four real-world, step-by-step walkthroughs demonstrating the entire development workflow.
+
+\subsection{Example 1: Developing the XOR Primitive (Domain A to Merge)}
+This example walks through implementing a vectorized bitwise XOR primitive operation within the Typed Cryptographic Operation Graph (TCOG).
+
+\subsubsection{1. Idea \& Specification}
+The team proposes adding a bitwise XOR ($\oplus$) primitive operation. The mathematical specification is:
+\begin{equation}
+    f(x, y) = x \oplus y \quad \text{for } x, y \in \{0, 1\}^N
+\end{equation}
+The operation is self-inverting when the key/argument is known:
+\begin{equation}
+    (x \oplus y) \oplus y = x
+\end{equation}
+
+\subsubsection{2. Interface Design}
+We review the abstract class contract for TCOG nodes:
+\begin{lstlisting}[language=Python]
+# encf/cryptography/interfaces.py
+from abc import ABC, abstractmethod
+import torch
+
+class BaseTCOGNode(ABC):
+    @abstractmethod
+    def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        """Executes the forward operation."""
+        pass
+
+    @abstractmethod
+    def inverse(self, out: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        """Executes the inverse (decryption) operation."""
+        pass
+\end{lstlisting}
+
+\subsubsection{3. Writing Unit Tests}
+Before writing the concrete code, we write a test file under \texttt{tests/unit/test\_xor\_primitive.py}:
+\begin{lstlisting}[language=Python]
+# tests/unit/test_xor_primitive.py
+import pytest
+import torch
+from encf.cryptography.primitives import XORNode
+
+def test_xor_forward_and_inverse():
+    node = XORNode()
+    x = torch.randint(0, 2, (10, 64), dtype=torch.uint8)
+    y = torch.randint(0, 2, (10, 64), dtype=torch.uint8)
+    
+    # Run forward pass
+    out = node.forward(x, y)
+    assert out.shape == x.shape
+    
+    # Run inverse pass (should reconstruct x)
+    x_reconstructed = node.inverse(out, y)
+    assert torch.equal(x, x_reconstructed)
+\end{lstlisting}
+We run the test locally using \texttt{pytest tests/unit/test\_xor\_primitive.py} and verify that it fails with an \texttt{ImportError} (since \texttt{XORNode} does not yet exist).
+
+\subsubsection{4. Concrete Implementation}
+We write the implementation of \texttt{XORNode} inside \texttt{encf/cryptography/primitives.py}:
+\begin{lstlisting}[language=Python]
+# encf/cryptography/primitives.py
+import torch
+from encf.cryptography.interfaces import BaseTCOGNode
+
+class XORNode(BaseTCOGNode):
+    """Vectorized XOR Primitive Node."""
+    
+    def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        """Executes bitwise XOR on input tensors."""
+        # Enforce tensor type constraints
+        assert x.dtype == torch.uint8 and y.dtype == torch.uint8, "Inputs must be uint8 tensors"
+        return torch.bitwise_xor(x, y)
+
+    def inverse(self, out: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+        """Inverse of XOR is XOR."""
+        assert out.dtype == torch.uint8 and y.dtype == torch.uint8, "Inputs must be uint8 tensors"
+        return torch.bitwise_xor(out, y)
+\end{lstlisting}
+
+\subsubsection{5. Validation, Profiling \& Pull Request}
+\begin{enumerate}
+    \item Run pytest locally: \texttt{pytest tests/unit/test\_xor\_primitive.py} passes.
+    \item Run static type check: \texttt{mypy --strict encf/cryptography/primitives.py} passes.
+    \item Create branch: \texttt{git checkout -b feature/phase3-m3.1-xor-primitive}.
+    \item Commit changes: \texttt{git commit -am "feat(tcog): implement vectorized XOR primitive node"}.
+    \item Push and open a PR. Once reviewed by two team members, the PR is merged via squash-and-merge.
+\end{enumerate}
+
+---
+
+\subsection{Example 2: Developing the Mutation Engine (Roadmap to Implementation)}
+This example walks through building the structural Mutation Engine, which is responsible for mutating TCOG graph topologies without introducing directed cycles or violating algebraic constraints.
+
+\subsubsection{1. Specification}
+The Mutation Engine must accept a valid TCOG directed acyclic graph (DAG) and apply a topological mutation operator. In this example, we implement the **Node Insertion** operator:
+\begin{enumerate}
+    \item Identify a random active edge $(u, v)$ in the TCOG.
+    \item Create a new primitive node $w$ (e.g., an addition node).
+    \item Remove the edge $(u, v)$.
+    \item Add edges $(u, w)$ and $(w, v)$, verifying type compatibility.
+\end{enumerate}
+
+\subsubsection{2. Interface Design}
+We declare the abstract Mutation Engine interface:
+\begin{lstlisting}[language=Python]
+# encf/evolution/interfaces.py
+from abc import ABC, abstractmethod
+import numpy as np
+from encf.cryptography.models import TCOG
+
+class BaseMutationEngine(ABC):
+    @abstractmethod
+    def mutate(self, graph: TCOG, generator: np.random.Generator) -> TCOG:
+        """Applies a mutation to the graph and returns the modified instance."""
+        pass
+\end{lstlisting}
+
+\subsubsection{3. Writing Unit Tests}
+We write the unit test suite under \texttt{tests/unit/test\_mutation\_engine.py} asserting cycle-free outputs and correct mutation application:
+\begin{lstlisting}[language=Python]
+# tests/unit/test_mutation_engine.py
+import pytest
+import numpy as np
+from encf.cryptography.models import TCOG
+from encf.evolution.mutation import TCOGMutationEngine
+
+def test_node_insertion_mutator():
+    # Initialize a simple 3-node linear TCOG
+    graph = TCOG.create_linear_graph(num_nodes=3)
+    engine = TCOGMutationEngine()
+    rng = np.random.default_rng(seed=42)
+    
+    # Mutate graph
+    mutated_graph = engine.mutate(graph, rng)
+    
+    # Assert graph is still a DAG (no cycles)
+    assert mutated_graph.is_dag()
+    # Assert graph node count has increased by exactly 1
+    assert len(mutated_graph.nodes) == len(graph.nodes) + 1
+\end{lstlisting}
+
+\subsubsection{4. Concrete Implementation}
+We implement the engine inside \texttt{encf/evolution/mutation.py}:
+\begin{lstlisting}[language=Python]
+# encf/evolution/mutation.py
+import copy
+import numpy as np
+from encf.cryptography.models import TCOG
+from encf.evolution.interfaces import BaseMutationEngine
+
+class TCOGMutationEngine(BaseMutationEngine):
+    """Handles structural mutations on TCOG instances."""
+    
+    def mutate(self, graph: TCOG, generator: np.random.Generator) -> TCOG:
+        # Perform a copy-on-write operation to isolate mutations
+        mutated = copy.deepcopy(graph)
+        
+        edges = list(mutated.edges)
+        if not edges:
+            return mutated
+            
+        # Select a random edge (u, v)
+        edge_index = generator.integers(0, len(edges))
+        u, v = edges[edge_index]
+        
+        # Create a new node w
+        new_node_id = max(mutated.nodes.keys()) + 1
+        mutated.add_node(new_node_id, op_type="XOR")
+        
+        # Remove edge (u, v) and insert w
+        mutated.remove_edge(u, v)
+        mutated.add_edge(u, new_node_id)
+        mutated.add_edge(new_node_id, v)
+        
+        # Verify DAG invariant
+        if not mutated.is_dag():
+            raise RuntimeError("Mutation introduced a cycle")
+            
+        return mutated
+\end{lstlisting}
+
+\subsubsection{5. Local and Pipeline Verification}
+Run the unit test suite. If successful, integrate the Mutation Engine into the local execution loop of the Alice agent evolutionary pipeline to ensure that mutations execute without runtime exceptions.
+
+---
+
+\subsection{Example 3: Alice Agent Feature Development (Milestone to PR)}
+This example details implementing Alice's reinforcement learning policy network, which generates TCOG programs by predicting categorical distributions over primitive operations.
+
+\subsubsection{1. Specification}
+Alice uses a policy network $P_\theta(a|s)$ mapping a hidden representation of the active graph state $s$ to action logits $a$. The logits are passed to a Categorical distribution, allowing RL agents to sample actions:
+\begin{equation}
+    P(a = k) = \frac{e^{z_k}}{\sum_j e^{z_j}}
+\end{equation}
+
+\subsubsection{2. Coding the Policy Layer}
+We define Alice's policy network in \texttt{encf/models.py}:
+\begin{lstlisting}[language=Python]
+# encf/models.py
+import torch
+import torch.nn as nn
+from torch.distributions import Categorical
+
+class AlicePolicyNetwork(nn.Module):
+    """Alice RL Policy Network."""
+    
+    def __init__(self, input_dim: int, num_primitives: int):
+        super().__init__()
+        self.backbone = nn.Sequential(
+            nn.Linear(input_dim, 128),
+            nn.ReLU(),
+            nn.Linear(128, 64),
+            nn.ReLU()
+        )
+        self.primitive_head = nn.Linear(64, num_primitives)
+
+    def forward(self, state: torch.Tensor) -> Categorical:
+        features = self.backbone(state)
+        logits = self.primitive_head(features)
+        return Categorical(logits=logits)
+\end{lstlisting}
+
+\subsubsection{3. Writing the Unit Test}
+We verify that Alice's network behaves deterministically given fixed seeds:
+\begin{lstlisting}[language=Python]
+# tests/unit/test_alice_agent.py
+import torch
+from encf.models import AlicePolicyNetwork
+
+def test_alice_policy_determinism():
+    # Set PyTorch seed locally
+    torch.manual_seed(101)
+    net1 = AlicePolicyNetwork(input_dim=16, num_primitives=4)
+    
+    torch.manual_seed(101)
+    net2 = AlicePolicyNetwork(input_dim=16, num_primitives=4)
+    
+    # Assert weight identity
+    for p1, p2 in zip(net1.parameters(), net2.parameters()):
+        assert torch.equal(p1, p2)
+        
+    # Check categorical sampling output shape
+    state = torch.randn(1, 16)
+    dist = net1(state)
+    action = dist.sample()
+    assert action.ndim == 1
+\end{lstlisting}
+
+\subsubsection{4. Code Review \& Integration}
+Commit the changes using \texttt{feat(alice): add policy network for categorical action sampling}. Open a pull request. Reviewers will check that Alice's network utilizes standard PyTorch initializations and avoids modifying global state.
+
+---
+
+\subsection{Example 4: Conducting an Experiment (Planning to Publication)}
+This example outlines the lifecycle of conducting a scientific experiment to verify the security of evolved Alice ciphers under adaptive Eve attacks.
+
+\subsubsection{1. Planning the Experiment}
+We formulate the research hypothesis:
+\begin{designprinciple}
+Evolving Alice ciphers under an active Glicko-rating matchmaking schedule yields higher resistance to Eve attacks compared to ciphers evolved under random matchmaking schedules.
+\end{designprinciple}
+
+\subsubsection{2. Declaring the Experiment Configuration}
+We write the configuration file under \texttt{configs/experiments/glicko\_vs\_random.yaml}:
+\begin{lstlisting}
+# configs/experiments/glicko_vs_random.yaml
+experiment:
+  name: "glicko_vs_random_matchmaking"
+  master_seed: 2026
+  generations: 100
+  population_size: 50
+matchmaker:
+  mode: "glicko"  # Options: glicko, random
+  glicko_volatility: 0.06
+training:
+  alice_learning_rate: 0.001
+  eve_learning_rate: 0.0025
+  batch_size: 256
+\end{lstlisting}
+
+\subsubsection{3. Executing the Experiment Run}
+We run the experiment twice using the exact same config file and seeds to verify determinism:
+\begin{lstlisting}[language=bash]
+# Run experiment with Glicko matchmaking
+python scripts/train.py --config configs/experiments/glicko_vs_random.yaml --mode glicko
+# Run experiment with Random matchmaking
+python scripts/train.py --config configs/experiments/glicko_vs_random.yaml --mode random
+\end{lstlisting}
+
+\subsubsection{4. Analyzing Logs and Publication}
+The experiment outputs JSON lines log files to \texttt{experiments/glicko\_vs\_random\_matchmaking/}:
+\begin{lstlisting}
+{"timestamp": "2026-07-10T13:17:14Z", "generation": 1, "alice_rating": 1500.0, "eve_rating": 1500.0}
+{"timestamp": "2026-07-10T13:20:14Z", "generation": 50, "alice_rating": 1845.2, "eve_rating": 1712.9}
+\end{lstlisting}
+Using a plotting script, we generate ratings trajectories and compare the final security metrics (avalanche diffusion rate and NIST SP 800-22 passing rates) of the two populations. We export the figures directly to the research monograph directory for publication.

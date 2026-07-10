@@ -1,0 +1,257 @@
+%% sections/11_phase10_security_evaluation.tex
+%% Chapter 11: Security Evaluation
+
+\chapter{Phase 10: Security Evaluation}
+\label{chap:security}
+
+\epigraph{%
+  \textit{``Security without evaluation is merely hope.''}
+}{adapted from \citet{Menezes1996}}
+
+\section{Introduction}
+\label{sec:sec-intro}
+
+Security evaluation is the empirical backbone of the encf. Every
+evolved encryption algorithm must be subjected to a standardised battery
+of tests before its fitness can be meaningfully compared to other
+algorithms or to classical ciphers. This chapter defines every security
+metric used in the framework, derives its mathematical foundations,
+describes its computational implementation, and discusses its
+interpretation in the context of evolved ciphers.
+
+\section{Shannon Entropy Analysis}
+\label{sec:sec-entropy}
+
+\subsection{Definition and Motivation}
+
+A good encryption algorithm should produce ciphertexts that are
+indistinguishable from uniformly random bit strings. The Shannon entropy
+of the ciphertext distribution quantifies how close the distribution is
+to uniform:
+
+\begin{equation}
+  \Hent{C} = -\sum_{c \in \{0,1\}^n} \PP[C = c] \log_2 \PP[C = c].
+  \label{eq:entropy}
+\end{equation}
+
+For a uniform distribution over $\{0,1\}^n$, $\Hent{C} = n$ bits (the
+maximum). The normalised entropy metric used in the fitness function is:
+
+\begin{equation}
+  \Phi_{\text{ent}}(G) = \frac{\hat{H}(C)}{n},
+  \label{eq:ent-metric}
+\end{equation}
+
+where $\hat{H}(C)$ is the empirical entropy estimated from
+$N_{\text{eval}}$ ciphertext samples.
+
+\subsection{Estimation Bias Correction}
+
+The naive empirical estimator $\hat{H} = -\sum_c \hat{p}_c \log_2
+\hat{p}_c$ is biased downward for small sample sizes. The Miller--Madow
+corrected estimator is used:
+
+\begin{equation}
+  \hat{H}_{\text{MM}} = \hat{H} + \frac{m - 1}{2 N_{\text{eval}} \ln 2},
+  \label{eq:miller-madow}
+\end{equation}
+
+where $m$ is the number of distinct observed ciphertext values.
+
+\section{Avalanche Effect}
+\label{sec:sec-avalanche}
+
+\subsection{Mathematical Definition}
+
+The avalanche effect measures the sensitivity of the ciphertext to
+single-bit changes in the plaintext or key. Let $P' = P \xor e_i$
+(plaintext with bit $i$ flipped):
+
+\begin{equation}
+  \text{Av}_i(G, k) =
+    \frac{1}{n} \norm{G(P, k) \xor G(P', k)}_1,
+  \label{eq:avalanche-single}
+\end{equation}
+
+where $\norm{\cdot}_1$ counts the number of differing bits. The
+global avalanche coefficient is:
+
+\begin{equation}
+  \alpha_{\text{av}}(G) =
+    \frac{1}{n \cdot N_{\text{eval}}}
+    \sum_{j=1}^{N_{\text{eval}}} \sum_{i=1}^{n}
+    \text{Av}_i(G, k^{(j)}),
+  \label{eq:avalanche-global}
+\end{equation}
+
+evaluated over $N_{\text{eval}}$ random (plaintext, key) pairs and
+all $n$ bit positions. The ideal value is $\alpha_{\text{av}} = 0.5$.
+
+\subsection{Strict Avalanche Criterion}
+
+The \emph{Strict Avalanche Criterion} (SAC) \citep{Webster1986}
+requires that $\text{Av}_i(G, k) = 0.5$ for every bit position $i$.
+A global SAC score is defined:
+
+\begin{equation}
+  \text{SAC}(G) = 1 - \frac{1}{n}
+    \sum_{i=1}^{n} \abs{\text{Av}_i(G) - 0.5} / 0.5,
+  \label{eq:sac-score}
+\end{equation}
+
+normalised to $[0, 1]$ with $\text{SAC} = 1$ indicating perfect
+satisfaction of the SAC.
+
+\section{Diffusion Coefficient}
+\label{sec:sec-diffusion}
+
+Diffusion measures how much each plaintext bit influences the output.
+The \emph{diffusion coefficient} is:
+
+\begin{equation}
+  \rho_{\text{diff}}(G) =
+    \frac{1}{n^2 \cdot N_{\text{eval}}}
+    \sum_{j} \sum_{i=1}^{n} \sum_{l=1}^{n}
+    \abs{\frac{\partial C_l^{(j)}}{\partial P_i^{(j)}}},
+  \label{eq:diffusion}
+\end{equation}
+
+which, for binary inputs, reduces to counting the mean number of
+ciphertext bits changed per plaintext bit flipped, divided by $n$.
+A fully diffuse cipher has $\rho_{\text{diff}} = 1.0$.
+
+\section{Confusion Metrics}
+\label{sec:sec-confusion}
+
+Confusion measures the complexity of the relationship between key and
+ciphertext. The key avalanche coefficient $\alpha_k$ is analogous to
+the plaintext avalanche coefficient but measures sensitivity to
+single-bit key changes:
+
+\begin{equation}
+  \alpha_k(G) =
+    \frac{1}{\ell \cdot N_{\text{eval}}}
+    \sum_{j} \sum_{i=1}^{\ell}
+    \frac{1}{n}\norm{G(P^{(j)}, k^{(j)}) \xor
+    G(P^{(j)}, k^{(j)} \xor e_i)}_1.
+  \label{eq:key-avalanche}
+\end{equation}
+
+\section{Mutual Information Analysis}
+\label{sec:sec-mi}
+
+The mutual information $\MI{P}{C}$ measures the statistical dependence
+between plaintext and ciphertext for a fixed key. For a perfectly secure
+cipher, $\MI{P}{C} = 0$ (ciphertext reveals nothing about plaintext
+given the key is unknown). The normalised metric is:
+
+\begin{equation}
+  \phi_{\text{MI}}(G) = 1 - \frac{\widehat{\MI{P}{C}}}{\Hent{P}},
+  \label{eq:mi-metric}
+\end{equation}
+
+where $\hat{I}$ is the empirical mutual information estimated via the
+\emph{KSG estimator} for continuous embeddings of binary strings.
+
+\section{NIST Statistical Test Suite}
+\label{sec:sec-nist}
+
+The nist Statistical Test Suite (sts) \citep{NIST_STS}
+is the industry-standard battery for evaluating the randomness of
+binary sequences. The encf applies a subset of sts tests
+to the concatenated ciphertext output of each evolved algorithm:
+
+\begin{table}[htbp]
+  \centering
+  \caption{NIST STS tests applied in the ENCF security evaluation.}
+  \label{tab:nist-tests}
+  \small
+  \begin{tabularx}{\textwidth}{l X c}
+    \toprule
+    \textbf{Test} & \textbf{What it detects} & \textbf{Min. length} \\
+    \midrule
+    Frequency (monobit) & Deviation from equal 0/1 proportion &
+      100 bits \\
+    Block frequency & Non-random distribution in 128-bit blocks &
+      100 bits \\
+    Runs & Too few or too many runs of identical bits &
+      100 bits \\
+    Longest run of ones & Anomalously long runs of 1s &
+      128 bits \\
+    Linear complexity & Insufficient complexity of linear feedback
+      shift register & 10$^6$ bits \\
+    Serial & Overlapping $m$-bit pattern frequencies &
+      $2m \cdot 2^m$ bits \\
+    Approximate entropy & Deviation from maximum entropy &
+      $2m \cdot 2^m$ bits \\
+    Cumulative sums & Biased random walk & 100 bits \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Each test returns a $p$-value; the sequence passes the test if
+$p \geq 0.01$. An overall NIST score $S_{\text{NIST}} \in [0,1]$ is
+the fraction of tests passed.
+
+\section{Composite Security Score}
+\label{sec:sec-composite}
+
+All individual metrics are combined into a single \emph{composite
+security score} $\Sigma(G) \in [0,1]$ for ranking and reporting:
+
+\begin{equation}
+  \Sigma(G) = \omega_1 \Phi_{\text{ent}} + \omega_2 \alpha_{\text{av}}
+    + \omega_3 \rho_{\text{diff}} + \omega_4 \alpha_k
+    + \omega_5 \phi_{\text{MI}} + \omega_6 S_{\text{NIST}},
+  \label{eq:composite-score}
+\end{equation}
+
+with default weights $\boldsymbol{\omega} = (0.15, 0.25, 0.2, 0.15,
+0.1, 0.15)$, summing to 1. The weights reflect the relative importance
+of each metric in classical cryptographic analysis, with avalanche and
+diffusion given highest priority.
+
+\section{Evaluation Infrastructure}
+\label{sec:sec-infra}
+
+\begin{lstlisting}[language=Python, caption={Security evaluator}]
+class SecurityEvaluator:
+    def __init__(self, config, rng):
+        self.n_eval = config.evaluation.n_eval_samples
+        self.rng    = rng
+
+    def evaluate(self, enc_graph, dec_graph=None):
+        P, K = self._sample_pairs(self.n_eval)
+        C    = enc_graph.execute(P, K)
+
+        report = SecurityReport(
+            entropy     = self._entropy(C),
+            avalanche   = self._avalanche(enc_graph, P, K),
+            diffusion   = self._diffusion(enc_graph, P, K),
+            key_aval    = self._key_avalanche(enc_graph, P, K),
+            mi          = self._mutual_info(P, C),
+            nist_score  = self._nist_subset(C.ravel()),
+            bob_error   = self._bob_error(enc_graph, dec_graph,
+                                          P, K) if dec_graph else None
+        )
+        report.composite = self._composite(report)
+        return report
+\end{lstlisting}
+
+\section{Summary}
+\label{sec:sec-summary}
+
+This chapter has defined a complete, mathematically rigorous security
+evaluation pipeline covering entropy, avalanche effect (plain and SAC),
+diffusion, confusion (key avalanche), mutual information, NIST STS tests,
+and a composite score. All metrics are implemented in the
+\texttt{SecurityEvaluator} class and applied uniformly to every evolved
+algorithm in the encf.
+
+\index{security evaluation}
+\index{entropy}
+\index{avalanche effect}
+\index{diffusion coefficient}
+\index{NIST STS}
+\index{mutual information}
+\index{composite security score}

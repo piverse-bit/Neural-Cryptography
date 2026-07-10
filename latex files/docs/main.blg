@@ -1,0 +1,55 @@
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plainnat.bst
+Database file #1: bibliography.bib
+Warning--entry type for "FIPS197" isn't style-file defined
+--line 93 of file bibliography.bib
+Warning--empty journal in Elo1978
+Warning--empty journal in Matsui1994
+Warning--can't use both volume and number fields in Shannon1949
+Warning--empty publisher in Shannon1949
+Warning--empty journal in Vaswani2017
+Warning--empty journal in Webster1986
+You've used 33 entries,
+            2773 wiz_defined-function locations,
+            814 strings with 9784 characters,
+and the built_in function-call counts, 13594 in all, are:
+= -- 1160
+> -- 745
+< -- 28
++ -- 258
+- -- 225
+* -- 1014
+:= -- 2133
+add.period$ -- 104
+call.type$ -- 33
+change.case$ -- 162
+chr.to.int$ -- 33
+cite$ -- 72
+duplicate$ -- 686
+empty$ -- 1175
+format.name$ -- 276
+if$ -- 2827
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 44
+newline$ -- 178
+num.names$ -- 132
+pop$ -- 383
+preamble$ -- 1
+purify$ -- 140
+quote$ -- 0
+skip$ -- 503
+stack$ -- 0
+substring$ -- 362
+swap$ -- 53
+text.length$ -- 5
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 298
+warning$ -- 6
+while$ -- 126
+width$ -- 0
+write$ -- 430
+(There were 7 warnings)

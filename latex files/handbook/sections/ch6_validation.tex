@@ -1,0 +1,105 @@
+%% sections/ch6_validation.tex
+%% Chapter 6: Validation Roadmap
+%% ============================================================
+
+\chapter{Validation Roadmap}
+\label{chap:validation}
+
+\epigraph{%
+  ``If it is not tested, it is broken.''
+}{System Engineering Axiom}
+
+\section{Introduction}
+System-wide correctness in the \textbf{Evolutionary Neural Cryptography Framework (ENCF)} is maintained through a strict validation strategy. Because the framework integrates stochastic co-evolution, reinforcement learning, and structural program synthesis, silent bugs can easily masquerade as learning failures. This chapter maps out the validation roadmap, defining the testing suite, correctness checks, performance benchmarks, and telemetry metrics for the four key software subsystems.
+
+\section{Subsystem A: Configuration \& Seed Management}
+This subsystem manages the parser, Pydantic validation schemas, and isolated pseudo-random number generator (PRNG) routing.
+
+\subsection{1. Correctness \& Unit Tests}
+\begin{itemize}
+    \item \textbf{Unit Test A.1 (Config Schema Validation):} Assert that invalid parameter ranges (e.g., learning rate $\le 0$, mutation rate $> 1.0$) raise a \texttt{ValidationError}.
+    \item \textbf{Unit Test A.2 (Seed Isolation):} Instantiated generators for separate modules (e.g., \texttt{"Alice\_Evolution"} and \texttt{"Eve\_Attacker"}) must yield different random sequences even if initialized under the same master seed.
+    \item \textbf{Unit Test A.3 (Serialization):} Verify that an instantiated \texttt{ENCFConfig} object can be exported to a JSON file and reloaded to yield an identical object.
+\end{itemize}
+
+\subsection{2. Integration Tests \& Benchmarks}
+\begin{itemize}
+    \item \textbf{Integration Test A.4 (Full Pipeline Setup):} Run the initialization sequence from a raw YAML configuration file, verifying that all folders, seed managers, and loggers are created correctly.
+    \item \textbf{Benchmark Target:} Configuration validation and engine setup must complete in $< 100\text{ms}$ on a single CPU thread.
+    \item \textbf{Telemetry Metrics:} Config schema errors, initialization time, initialized seed lists.
+\end{itemize}
+
+\section{Subsystem B: TCOG Execution \& Invertibility Engine}
+This subsystem represents, checks types for, and executes the Typed Cryptographic Operation Graphs.
+
+\subsection{1. Correctness \& Unit Tests}
+\begin{itemize}
+    \item \textbf{Unit Test B.1 (Bijective Inversion):} For every operation in the Primitives Library (XOR, modular addition, bitwise rotation, S-box), verify that executing the forward operation followed by the mapped inverse operation returns the identical input tensor.
+    \item \textbf{Unit Test B.2 (Type Enforcement):} Assert that connecting incompatible node dimensions (e.g., an 8-bit input to a 32-bit output) raises a compile-time \texttt{TypeError} in the TCOG engine.
+    \item \textbf{Unit Test B.3 (Cycle Detection):} Verify that attempting to add an edge that creates a directed loop in the graph raises a \texttt{ValueError} and aborts the operation.
+\end{itemize}
+
+\subsection{2. Integration Tests \& Benchmarks}
+\begin{itemize}
+    \item \textbf{Integration Test B.4 (End-to-End Execution):} Execute a 50-node TCOG and its topological inverse on a batch of $10,000$ messages. Assert that the decryption output tensor matches the input plaintext tensor.
+    \item \textbf{Benchmark Target:} A 50-node TCOG must execute on a batch of $10,000$ 32-bit messages in $< 10\text{ms}$ on a single NVIDIA RTX 3080/4080 GPU.
+    \item \textbf{Telemetry Metrics:} Execution latency, memory usage, graph validation success rate, node count, edge density.
+\end{itemize}
+
+\section{Subsystem C: Mutation Engine \& Scheduler}
+This subsystem controls the structural mutations, search operators, and population management.
+
+\subsection{1. Correctness \& Unit Tests}
+\begin{itemize}
+    \item \textbf{Unit Test C.1 (Structural Integrity):} Mutated TCOGs must be valid Directed Acyclic Graphs (DAGs) and contain no floating (disconnected) nodes.
+    \item \textbf{Unit Test C.2 (Copy-on-Write Invariant):} Assert that mutating a TCOG does not modify the parent graph object in memory, protecting the integrity of the active population.
+    \item \textbf{Unit Test C.3 (Scheduler Boundaries):} Verify that the mutation scheduler correctly scales mutation rates based on population fitness variance.
+\end{itemize}
+
+\subsection{2. Integration Tests \& Benchmarks}
+\begin{itemize}
+    \item \textbf{Integration Test C.4 (Population Mutation Iteration):} Run the mutation engine over a population of $100$ agents for $50$ generations, asserting that no invalid topologies are generated.
+    \item \textbf{Benchmark Target:} Graph mutation operations (including validation checks) must complete in $< 1\text{ms}$ per graph on a single CPU core.
+    \item \textbf{Telemetry Metrics:} Mutation rate, graph depth distribution, unique graph counts, topological invalidation rate.
+\end{itemize}
+
+\section{Subsystem D: Adversarial Training \& Co-evolution Loop}
+This subsystem manages the RL policy gradients, co-evolution steps, Glicko-2 ratings, and database persistence.
+
+\subsection{1. Correctness \& Unit Tests}
+\begin{itemize}
+    \item \textbf{Unit Test D.1 (Gradient Detachment Invariant):} Verify that during the attacker evaluation phase, gradients are detached and PyTorch's computational graph is cleared.
+    \item \textbf{Unit Test D.2 (Glicko-2 Calculation):} Test the Glicko-2 rating update logic against the standard reference calculations, asserting correct adjustments in rating, deviation (RD), and volatility.
+    \item \textbf{Unit Test D.3 (Database Transaction Isolation):} Assert that SQLite database write operations do not conflict or cause database lock timeouts under multi-threaded execution.
+\end{itemize}
+
+\subsection{2. Integration Tests \& Benchmarks}
+\begin{itemize}
+    \item \textbf{Integration Test D.4 (Run resumption):} Run training for 10 epochs, save a checkpoint, reload the checkpoint, run for another 10 epochs, and verify that the final agent weights are identical to a continuous 20-epoch run.
+    \item \textbf{Benchmark Target:} The Glicko-2 database must handle $1,000$ tournament match writes per second without transaction locks.
+    \item \textbf{Telemetry Metrics:} Agent losses, Glicko-2 ratings, rating deviations, match latency, database write queues, GPU memory allocation.
+\end{itemize}
+
+\section{Quality Criteria Matrix}
+To determine if the framework implementation is complete and of sufficient quality, the system must meet the thresholds defined in Table~\ref{tab:quality_criteria}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{l l l}
+\toprule
+\textbf{Subsystem Metric} & \textbf{Measurement Method} & \textbf{Quality Threshold} \\
+\midrule
+Test Coverage & \texttt{pytest-cov} reports & $\ge 95\%$ on all modules \\
+Linter Compliance & \texttt{flake8} & Zero warnings/errors \\
+Type Checking & \texttt{mypy --strict} & Zero errors \\
+Reproducibility & Hash validation on logs & 100.0\% bit-wise match \\
+Inversion Accuracy & Float differences on tensor & $\le 10^{-7}$ absolute error \\
+Memory Leakage & Continuous profiling logs & $0.0\text{MB}$ memory growth \\
+Execution Speed & CPU/GPU latency tests & $\ge 1,000$ steps/sec (batch=1024) \\
+NIST Test Pass Rate & SP 800-22 evaluation suite & $\ge 80\%$ tests passed on top ciphers \\
+\bottomrule
+\end{tabular}
+\caption{ENCF Software Quality Criteria and Benchmarks Matrix}
+\label{tab:quality_criteria}
+\end{table}
+If any metric drops below the defined threshold, development must be halted, and a bug-fix ticket must be opened to address the quality regression.

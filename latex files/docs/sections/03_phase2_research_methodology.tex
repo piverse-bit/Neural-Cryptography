@@ -1,0 +1,305 @@
+%% sections/03_phase2_research_methodology.tex
+%% Chapter 3: Research Methodology
+
+\chapter{Phase 2: Research Methodology}
+\label{chap:methodology}
+
+\epigraph{%
+  \textit{``The first principle is that you must not fool yourself,
+  and you are the easiest person to fool.''}
+}{Richard P. Feynman}
+
+\section{Introduction}
+\label{sec:meth-intro}
+
+Rigorous scientific methodology is a prerequisite for producing results
+that are credible, reproducible, and useful to the broader research
+community. This chapter describes the experimental design principles,
+evaluation protocols, statistical analysis methods, and reproducibility
+standards that govern all experiments conducted within the encf.
+
+The challenge of applying rigorous scientific methodology to evolutionary
+and neural cryptography is non-trivial. Evolutionary systems are
+inherently stochastic, exhibit path-dependent dynamics, and occupy
+extremely high-dimensional search spaces. Cryptographic evaluation
+requires specialised metrics that are distinct from the classification
+accuracy or regression loss metrics familiar from supervised learning.
+This chapter addresses both challenges.
+
+\section{Scientific Methodology Framework}
+\label{sec:meth-framework}
+
+\subsection{Hypothesis-Driven Research}
+
+All experiments in the encf are structured around explicit,
+falsifiable hypotheses derived from the five research questions stated
+in Section~\ref{sec:intro-rq}. Each hypothesis takes the following form:
+
+\begin{definition}[Experimental Hypothesis]
+  \label{def:hypothesis}
+  An experimental hypothesis $\mathcal{H}$ is a tuple
+  $(\mathcal{H}_0, \mathcal{H}_1, \alpha, \mathcal{M}, \mathcal{D})$
+  where:
+  \begin{itemize}
+    \item $\mathcal{H}_0$ is the null hypothesis;
+    \item $\mathcal{H}_1$ is the alternative hypothesis;
+    \item $\alpha \in (0,1)$ is the significance level;
+    \item $\mathcal{M}$ is the primary evaluation metric;
+    \item $\mathcal{D}$ is the experimental design (conditions,
+      controls, sample sizes).
+  \end{itemize}
+\end{definition}
+
+\subsection{Experimental Variables}
+
+Each experiment is characterised by three types of variables:
+
+\begin{itemize}
+  \item \textbf{Independent variables:} parameters actively manipulated
+    by the experimenter (e.g., population size, mutation rate,
+    algorithm complexity budget);
+  \item \textbf{Dependent variables:} outcomes measured as a function
+    of the independent variables (e.g., avalanche coefficient, \Bob's
+    reconstruction error, \Eve's best attack success rate);
+  \item \textbf{Control variables:} parameters held constant to prevent
+    confounding (e.g., random seed sets, message length, key length,
+    hardware platform).
+\end{itemize}
+
+\section{Experiment Design Protocol}
+\label{sec:meth-design}
+
+\subsection{Factorial Design}
+
+For experiments involving multiple independent variables, the encf
+employs a structured factorial design to avoid confounding. For $k$
+independent variables, each taking $m$ values, a full factorial design
+requires $m^k$ experiment runs. When $k$ is large, a fractional factorial
+or Latin hypercube design is used to sample the parameter space
+efficiently.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Example $2^3$ full factorial design for evolution
+           hyperparameter experiments.}
+  \label{tab:factorial}
+  \small
+  \begin{tabular}{ccc cc}
+    \toprule
+    \textbf{Pop. Size} & \textbf{Mut. Rate} & \textbf{Generations}
+      & \textbf{Avalanche} & \textbf{Bob Error} \\
+    \midrule
+    20  & 0.1 & 500  & $\mu_{111}$ & $\varepsilon_{111}$ \\
+    20  & 0.1 & 1000 & $\mu_{112}$ & $\varepsilon_{112}$ \\
+    20  & 0.3 & 500  & $\mu_{121}$ & $\varepsilon_{121}$ \\
+    20  & 0.3 & 1000 & $\mu_{122}$ & $\varepsilon_{122}$ \\
+    50  & 0.1 & 500  & $\mu_{211}$ & $\varepsilon_{211}$ \\
+    50  & 0.1 & 1000 & $\mu_{212}$ & $\varepsilon_{212}$ \\
+    50  & 0.3 & 500  & $\mu_{221}$ & $\varepsilon_{221}$ \\
+    50  & 0.3 & 1000 & $\mu_{222}$ & $\varepsilon_{222}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Replication and Seeds}
+
+Each experimental condition is replicated $R \geq 10$ times with
+different random seeds drawn from a pre-specified seed set. The seed set
+is generated once at the beginning of the project and fixed throughout,
+ensuring that the same seeds are used across all experiments for
+comparability. All results are reported as means with 95\% confidence
+intervals over replications.
+
+\subsection{Ablation Studies}
+
+For each major encf component, an ablation study is performed in
+which that component is disabled or replaced with a simpler baseline.
+Ablation studies establish the causal contribution of each component to
+the overall system performance, preventing the attribution of performance
+gains to components that do not in fact contribute them.
+
+\section{Statistical Analysis Methods}
+\label{sec:meth-statistics}
+
+\subsection{Comparison of Multiple Conditions}
+
+When comparing more than two experimental conditions on a single metric,
+the non-parametric Friedman test \citep{Demsar2006} is used as the
+primary statistical test, followed by post-hoc pairwise comparisons
+using the Nemenyi test with Bonferroni correction. The Friedman test is
+preferred because:
+
+\begin{enumerate}
+  \item Evolutionary fitness distributions are frequently non-normal;
+  \item Sample sizes per condition are often modest ($R \sim 10$--30);
+  \item Rank-based tests are robust to outliers induced by occasional
+    evolutionary collapse.
+\end{enumerate}
+
+\subsection{Effect Size}
+
+Statistical significance ($p$-value) is reported alongside effect size
+measures. For continuous metrics, Cohen's $d$ \citep{Cohen1988} is
+computed:
+
+\begin{equation}
+  d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}},
+  \quad
+  s_{\text{pooled}} = \sqrt{\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}
+                                  {n_1+n_2-2}},
+  \label{eq:cohens-d}
+\end{equation}
+
+where $\bar{x}_i$, $s_i^2$, $n_i$ are the mean, variance, and sample
+size for condition $i$. Thresholds of $d = 0.2$, $0.5$, $0.8$ are
+used to classify effects as small, medium, and large respectively.
+
+\subsection{Convergence Analysis}
+
+For evolutionary experiments, convergence is assessed using:
+
+\begin{enumerate}
+  \item \textbf{Fitness stagnation:} the maximum fitness has not
+    improved by more than $\delta_{\text{stag}} = 0.01$ over the last
+    $\tau_{\text{stag}} = 100$ generations;
+  \item \textbf{Population diversity collapse:} the population
+    diversity index (Definition~\ref{def:diversity}) falls below
+    $D_{\min} = 0.05$;
+  \item \textbf{Maximum generation budget:} the experiment reaches
+    the configured maximum of $G_{\max}$ generations.
+\end{enumerate}
+
+\begin{definition}[Population Diversity Index]
+  \label{def:diversity}
+  For a population $\Pop = \{g_1, \ldots, g_N\}$ of operation graphs,
+  the diversity index $D(\Pop)$ is:
+  \begin{equation}
+    D(\Pop) = 1 - \frac{1}{N^2} \sum_{i,j} \text{sim}(g_i, g_j),
+    \label{eq:diversity}
+  \end{equation}
+  where $\text{sim}(g_i, g_j) \in [0,1]$ is a graph similarity measure
+  (e.g., normalised graph edit distance). $D = 0$ indicates all
+  individuals are identical; $D = 1$ indicates maximum diversity.
+\end{definition}
+
+\section{Evaluation Protocol}
+\label{sec:meth-eval}
+
+\subsection{Security Evaluation Pipeline}
+
+Every evolved algorithm undergoes a standardised security evaluation
+pipeline upon completion of each experimental run:
+
+
+\begin{figure}[htbp]
+\begin{center}\small
+\begin{minipage}{0.92\textwidth}
+\textbf{Algorithm:} Security Evaluation Pipeline
+
+\medskip\hrule\medskip
+\begin{verbatim}
+Input:  Encryption graph $G_$, key length $$,
+sample size $N_{$}
+Output: Security report $
+Generate $N_{}$ random (plaintext, key) pairs
+Compute ciphertexts: $\{C_i = G_(P_i, k_i)\}$
+// Bit-error rate (Bob's decryption quality)
+$_B $ mean bit error of paired decryption
+// Avalanche coefficient
+$_{} $ AvalancheCoefficient($G_$)
+// Diffusion coefficient
+$_{} $ DiffusionCoefficient($G_$)
+// Entropy of ciphertext distribution
+$H_C $ Shannon entropy of $\{C_i\}$
+// NIST STS (subset of tests)
+$_{} $ RunNISTSubset($\{C_i\}$)
+// Mutual information Alice-Eve
+$I_{AE} $ MutualInformation($\{P_i\}$, $\{C_i\}$)
+return $ = (_B, _{},
+_{}, H_C, _{}, I_{AE})$
+\end{verbatim}
+\end{minipage}
+\end{center}
+\caption{Security Evaluation Pipeline}\label{alg:eval-pipeline}
+\end{figure}
+
+
+\section{Reproducibility Standards}
+\label{sec:meth-repro}
+
+\subsection{Seed Management}
+
+All stochastic processes in the encf---population initialisation,
+mutation sampling, mini-batch construction, evaluation sampling---use
+a seeded prng whose state is captured in the experiment checkpoint.
+The following hierarchy of seeds is used:
+
+\begin{enumerate}
+  \item \textbf{Master seed:} set in the experiment configuration;
+  \item \textbf{Component seeds:} derived from the master seed using
+    a deterministic seed-derivation function for each component;
+  \item \textbf{Replication seeds:} derived from the master seed and
+    the replication index for cross-replication comparability.
+\end{enumerate}
+
+\subsection{Environment Specification}
+
+Each experiment records its complete execution environment: Python
+version, package versions (with hashes), hardware specification,
+operating system, and compilation flags. This information is stored
+alongside the checkpoint and results files.
+
+\subsection{Code Versioning}
+
+All experimental code is versioned using \texttt{git}. Each result file
+is annotated with the git commit hash from which it was produced.
+
+\section{Benchmarking Strategy}
+\label{sec:meth-benchmark}
+
+Evolved algorithms are compared against the following baselines:
+
+\begin{table}[htbp]
+  \centering
+  \caption{Benchmark algorithms used for security metric comparison.}
+  \label{tab:benchmarks}
+  \small
+  \begin{tabularx}{\textwidth}{l X c}
+    \toprule
+    \textbf{Algorithm} & \textbf{Description} & \textbf{Key Length} \\
+    \midrule
+    Phase~0 (\Alice/\Bob) & Neural cipher, single pair &
+      16 bits \\
+    Random permutation & Uniform random permutation of $\{0,1\}^n$ &
+      N/A \\
+    AES-128 (single round) & One AES round: SubBytes + ShiftRows
+      + MixColumns & 128 bits \\
+    DES S-box (1 layer) & Single DES substitution layer &
+      48 bits \\
+    Caesar cipher & Monoalphabetic shift (baseline insecurity) &
+      5 bits \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Summary}
+\label{sec:meth-summary}
+
+This chapter has established the scientific methodology for all encf
+experiments. Key points:
+
+\begin{itemize}
+  \item All experiments are hypothesis-driven with stated null and
+    alternative hypotheses;
+  \item Factorial or Latin-hypercube designs with $\geq 10$ replications;
+  \item Non-parametric statistical tests with effect size reporting;
+  \item Standardised security evaluation pipeline for every evolved algorithm;
+  \item Complete reproducibility through seed management, environment
+    recording, and code versioning.
+\end{itemize}
+
+\index{research methodology}
+\index{statistical significance}
+\index{reproducibility}
+\index{benchmarking}
+\index{ablation study}

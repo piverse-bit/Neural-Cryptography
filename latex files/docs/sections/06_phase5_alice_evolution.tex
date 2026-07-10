@@ -1,0 +1,273 @@
+%% sections/06_phase5_alice_evolution.tex
+%% Chapter 6: Alice Evolution
+
+\chapter{Phase 5: \Alice\ Evolution}
+\label{chap:alice}
+
+\epigraph{%
+  \textit{``The goal is not to find the perfect cipher today,
+  but to become better at finding good ciphers tomorrow.''}
+}{paraphrased from \citet{Holland1975}}
+
+\section{Introduction}
+\label{sec:alice-intro}
+
+\Alice\ is the encryption agent of the encf. Her evolutionary task
+is to search the space of valid TCOGs for encryption algorithms that
+simultaneously satisfy two competing objectives: (1) producing ciphertext
+that \Bob\ can decrypt correctly using the shared key, and (2) producing
+ciphertext that reveals no exploitable information to \Eve. This chapter
+describes \Alice's agent architecture, policy, reward signal, and
+exploration strategy in complete detail.
+
+\section{Alice as an Optimisation Agent}
+\label{sec:alice-agent}
+
+\Alice\ is modelled as a Markov Decision Process (MDP) agent whose:
+\begin{itemize}
+  \item \textbf{State} $s_t$ is the current population of encryption
+    graphs, together with the fitness history and the current security
+    evaluation results;
+  \item \textbf{Action} $a_t$ is a mutation proposal: a triple
+    $(\text{parent graph}, \text{operator}, \text{target})$;
+  \item \textbf{Reward} $r_t = \Fitness(G') - \Fitness(G)$ is the
+    fitness improvement of the proposed offspring over its parent;
+  \item \textbf{Policy} $\pi_A(a_t | s_t; \theta_A)$ is a neural
+    network that maps the current state to a distribution over
+    mutation actions.
+\end{itemize}
+
+\subsection{State Representation}
+
+The state $s_t$ at generation $t$ is represented as a fixed-length
+feature vector $\mathbf{s}_t \in \RR^{d_s}$ obtained by:
+
+\begin{equation}
+  \mathbf{s}_t = \bigl[
+    \bar{\Fitness}_t,\;
+    \max \Fitness_t,\;
+    D(\Pop_t),\;
+    \bar{\Phi}_{\text{av},t},\;
+    \bar{\Phi}_{\text{diff},t},\;
+    \bar{\varepsilon}_{B,t},\;
+    \bar{\mathcal{L}}_{E,t},\;
+    \text{stag}_t,\;
+    p_{m,t}
+  \bigr]^\top,
+  \label{eq:alice-state}
+\end{equation}
+
+where $\bar{(\cdot)}_t$ denotes population mean at generation $t$,
+$D(\Pop_t)$ is the diversity index, $\text{stag}_t$ is the stagnation
+counter, and $p_{m,t}$ is the current mutation rate.
+
+\subsection{Action Space}
+
+\Alice's action space is a discrete-continuous hybrid:
+\begin{equation}
+  \mathcal{A} = \{j_1, j_2, \ldots, j_{|\mathcal{T}|}\}
+    \times \{0, \ldots, C_{\max}\}
+    \times [0,1]^{d_\sigma},
+  \label{eq:alice-actions}
+\end{equation}
+
+where the first component selects the operator type, the second selects
+the target node index, and the third selects the parameter perturbation
+vector. In practice, the continuous components are discretised to a
+manageable number of options.
+
+\section{Policy Gradient Formulation}
+\label{sec:alice-policy}
+
+\Alice's policy is trained using the REINFORCE algorithm
+\citep{Williams1992}, a Monte Carlo policy gradient method.
+The policy gradient objective is:
+
+\begin{equation}
+  \nabla_{\theta_A} J(\theta_A) =
+    \Exp{\sum_{t=0}^{T} \nabla_{\theta_A} \log \pi_A(a_t|s_t;\theta_A)
+    \cdot G_t},
+  \label{eq:reinforce}
+\end{equation}
+
+where $G_t = \sum_{t'=t}^{T} \gamma^{t'-t} r_{t'}$ is the discounted
+return from step $t$ with discount factor $\gamma \in (0,1]$.
+
+To reduce variance in the gradient estimate, a baseline $b(s_t)$ is
+subtracted from the return:
+
+\begin{equation}
+  \nabla_{\theta_A} J(\theta_A) \approx
+    \frac{1}{N} \sum_{i=1}^{N}
+    \sum_{t=0}^{T} \nabla_{\theta_A}
+    \log \pi_A(a_t^{(i)}|s_t^{(i)};\theta_A)
+    \cdot (G_t^{(i)} - b(s_t^{(i)})),
+  \label{eq:reinforce-baseline}
+\end{equation}
+
+where $b(s_t) = V_{\phi}(s_t)$ is a learned value function parameterised
+by $\phi$, trained by minimising the mean squared error
+$\mathbb{E}[(V_\phi(s_t) - G_t)^2]$.
+
+\subsection{Policy Network Architecture}
+
+\Alice's policy network $\pi_A(\cdot;\theta_A)$ is a two-headed actor-critic
+network:
+
+\begin{itemize}
+  \item \textbf{Shared encoder:} 3-layer MLP with hidden sizes
+    $(128, 256, 128)$, ReLU activations, mapping state $\mathbf{s}_t
+    \in \RR^{d_s}$ to a shared representation $\mathbf{h} \in \RR^{128}$;
+  \item \textbf{Actor head:} outputs logits over operator types
+    (a softmax distribution over $|\mathcal{T}|$ choices);
+  \item \textbf{Critic head:} outputs a scalar value estimate
+    $V_\phi(s_t)$.
+\end{itemize}
+
+\section{Reward Signal Design}
+\label{sec:alice-reward}
+
+The reward signal must balance:
+\begin{enumerate}
+  \item \textbf{Security reward:} ciphertext that \Eve\ cannot decode;
+  \item \textbf{Correctness reward:} ciphertext that \Bob\ can decode;
+  \item \textbf{Novelty reward:} ciphertexts that are structurally
+    distinct from existing population members (prevents convergence
+    to a single dominant strategy).
+\end{enumerate}
+
+\begin{equation}
+  r_t = \underbrace{
+    \alpha \cdot (\mathcal{L}_{E,t} - \mathcal{L}_{E,t-1})
+  }_{\text{security gain}}
+  - \underbrace{
+    \beta \cdot \varepsilon_{B,t}
+  }_{\text{correctness penalty}}
+  + \underbrace{
+    \gamma_n \cdot \text{Nov}(G'_t, \Pop_t)
+  }_{\text{novelty bonus}},
+  \label{eq:alice-reward}
+\end{equation}
+
+where $\text{Nov}(G'_t, \Pop_t) = \min_{G \in \Pop_t} d(G'_t, G)$ is
+the novelty score (minimum graph edit distance to any existing population
+member), and $(\alpha, \beta, \gamma_n)$ are configurable weights.
+
+\section{Exploration and Exploitation}
+\label{sec:alice-explore}
+
+\Alice\ faces a classic exploration-exploitation dilemma: exploiting
+known good mutation operators risks premature convergence, while
+excessive exploration wastes evaluation budget. The encf employs
+three mechanisms to maintain a productive balance:
+
+\begin{enumerate}
+  \item \textbf{Entropy regularisation:} an entropy bonus
+    $\lambda_H H(\pi_A(\cdot|s_t))$ is added to the policy gradient
+    objective, preventing the policy from collapsing to a deterministic
+    action;
+  \item \textbf{Novelty archive:} a growing archive of high-novelty
+    graphs (the $k$ most novel graphs ever evaluated) is maintained,
+    and occasional ``archive exploitation'' steps sample mutations from
+    archive members rather than the current population;
+  \item \textbf{Restarts:} if the stagnation counter $\text{stag}_t$
+    exceeds $\tau_{\text{restart}} = 200$ generations, \Alice's policy
+    is re-initialised and a subset of the population is replaced with
+    randomly generated graphs.
+\end{enumerate}
+
+\section{Multi-Objective Optimisation}
+\label{sec:alice-moopt}
+
+In the advanced configuration, \Alice's evolution is treated as a
+multi-objective optimisation problem with objectives:
+
+\begin{equation}
+  \mathbf{F}(G) = \bigl(
+    \Phi_{\text{av}}(G),\;
+    \Phi_{\text{diff}}(G),\;
+    \Phi_{\text{ent}}(G),\;
+    -\Phi_{\text{cpx}}(G),\;
+    -\varepsilon_B(G)
+  \bigr).
+  \label{eq:alice-mobjectives}
+\end{equation}
+
+The NSGA-II algorithm \citep{Deb2002} is used to maintain a
+Pareto-optimal front of non-dominated encryption graphs. This produces
+a population that is diverse in the security-complexity trade-off space,
+providing a richer starting point for the tournament phase.
+
+\begin{definition}[Pareto Dominance]
+  \label{def:pareto}
+  Graph $G_1$ \emph{Pareto-dominates} $G_2$ (written $G_1 \succ G_2$)
+  if:
+  \begin{equation}
+    \forall i:\; F_i(G_1) \geq F_i(G_2) \quad \text{and} \quad
+    \exists j:\; F_j(G_1) > F_j(G_2).
+  \end{equation}
+  The Pareto front $\mathcal{PF} \subseteq \Pop$ is the set of
+  individuals not dominated by any other individual in $\Pop$.
+\end{definition}
+
+\section{Implementation Guidelines}
+\label{sec:alice-impl}
+
+\begin{lstlisting}[language=Python, caption={AliceAgent core interface}]
+class AliceAgent(AbstractAgent):
+    """
+    Alice: Encryption graph evolution agent.
+    Uses REINFORCE with baseline for policy gradient updates.
+    """
+    def __init__(self, config: ENCFConfig, rng: np.random.Generator):
+        self.policy = ActorCriticNet(
+            state_dim=9,
+            action_dim=len(PRIMITIVE_TYPES),
+            hidden=[128, 256, 128]
+        )
+        self.optimizer = torch.optim.Adam(
+            self.policy.parameters(),
+            lr=config.evolution.alice_lr
+        )
+        self.rng = rng
+        self.novelty_archive = NoveltyArchive(k=100)
+        self.history = []
+
+    def propose_mutation(self,
+                          graph: OperationGraph) -> OperationGraph:
+        state = self._encode_state(graph)
+        action_dist = self.policy.actor(state)
+        action = action_dist.sample()
+        operator = OPERATORS[action['op_type']]
+        candidate = operator.apply(graph, action['target'],
+                                   action['params'])
+        return candidate if candidate.validate() else graph
+
+    def update_policy(self, reward: float,
+                      graph: OperationGraph) -> None:
+        self.history.append((reward, graph))
+        if len(self.history) >= self.config.batch_size:
+            self._gradient_step()
+            self.history.clear()
+\end{lstlisting}
+
+\section{Summary}
+\label{sec:alice-summary}
+
+\Alice's evolution subsystem provides:
+\begin{itemize}
+  \item A policy gradient (REINFORCE with baseline) framework for
+    adaptive mutation operator selection;
+  \item A composite reward signal balancing security, correctness,
+    and novelty;
+  \item Entropy regularisation and novelty archiving for exploration;
+  \item Optional multi-objective (NSGA-II) mode for Pareto-optimal
+    population maintenance.
+\end{itemize}
+
+\index{Alice@\Alice}
+\index{policy gradient}
+\index{REINFORCE}
+\index{novelty archive}
+\index{multi-objective optimisation}
+\index{Pareto front}

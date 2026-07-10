@@ -1,0 +1,31 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Phase~0 architecture. \leavevmode {\color {aliceblue}\textsf {Alice}}\ encrypts plaintext $P$ using shared key $k$ to produce ciphertext $C$. \leavevmode {\color {bobgreen}\textsf {Bob}}\ decrypts $C$ using the same key. \leavevmode {\color {evered}\textsf {Eve}}\ attempts to recover $P$ from $C$ without the key.}}{32}{figure.2.1}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Phase~0 Alternating Training Protocol}}{33}{figure.2.2}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Idealised training dynamics of the Phase~0 system. \leavevmode {\color {bobgreen}\textsf {Bob}}'s reconstruction error decreases to near zero while \leavevmode {\color {evered}\textsf {Eve}}'s remains near 0.5 (random guessing) after the phase transition.}}{34}{figure.2.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Module dependency graph of the encf. Arrows indicate ``depends on'' relationships. Lower-level modules (utils, config, representation) have no upward dependencies.}}{46}{figure.3.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Security Evaluation Pipeline}}{50}{figure.4.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces TCOG Validation}}{56}{figure.5.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Mutation Engine: Single-Step Offspring Generation}}{63}{figure.6.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces \leavevmode {\color {bobgreen}\textsf {Bob}}'s Approximate Tracking Algorithm}}{71}{figure.8.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {10.1}{\ignorespaces Co-evolutionary Generation Loop}}{80}{figure.10.1}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {11.1}{\ignorespaces Swiss-System Pairing Algorithm}}{84}{figure.11.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {13.1}{\ignorespaces Schematic evolution tree. Blue nodes indicate high composite security score. The champion lineage path is shown in blue. Node 2c$^*$ and 3$^*$ are the top-performing algorithms.}}{94}{figure.13.1}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

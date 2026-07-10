@@ -1,0 +1,170 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{\numberline {1}Phase 0: Baseline Validation (Abadi--Andersen Model)}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Objective}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Dependencies}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Folder Structure}{1}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Files to Create}{2}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Classes to Create}{2}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Interfaces}{2}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Methods / Functions}{2}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Implementation Order}{2}{section.1.8}%
+\contentsline {section}{\numberline {1.9}Integration Points}{3}{section.1.9}%
+\contentsline {section}{\numberline {1.10}Testing}{3}{section.1.10}%
+\contentsline {section}{\numberline {1.11}Completion Criteria}{3}{section.1.11}%
+\contentsline {section}{\numberline {1.12}Next Phase}{3}{section.1.12}%
+\contentsline {chapter}{\numberline {2}Phase 1: Framework Design and Abstractions}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Objective}{4}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Dependencies}{4}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Folder Structure}{4}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Files to Create}{5}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Classes to Create}{5}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Interfaces}{5}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Methods / Functions}{5}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Implementation Order}{5}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Integration Points}{6}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Testing}{6}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Completion Criteria}{6}{section.2.11}%
+\contentsline {section}{\numberline {2.12}Next Phase}{6}{section.2.12}%
+\contentsline {chapter}{\numberline {3}Phase 2: Research Methodology and Statistical Setup}{7}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Objective}{7}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Dependencies}{7}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Folder Structure}{7}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Files to Create}{7}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Classes to Create}{8}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Interfaces}{8}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Methods / Functions}{8}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Implementation Order}{8}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Integration Points}{8}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Testing}{8}{section.3.10}%
+\contentsline {section}{\numberline {3.11}Completion Criteria}{9}{section.3.11}%
+\contentsline {section}{\numberline {3.12}Next Phase}{9}{section.3.12}%
+\contentsline {chapter}{\numberline {4}Phase 3: Algorithm Representation (TCOG)}{10}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Objective}{10}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Dependencies}{10}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Folder Structure}{10}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Files to Create}{10}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Classes to Create}{11}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Interfaces}{11}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Methods / Functions}{11}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Implementation Order}{11}{section.4.8}%
+\contentsline {section}{\numberline {4.9}Integration Points}{11}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Testing}{12}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Completion Criteria}{12}{section.4.11}%
+\contentsline {section}{\numberline {4.12}Next Phase}{12}{section.4.12}%
+\contentsline {chapter}{\numberline {5}Phase 4: Mutation Engine}{13}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Objective}{13}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Dependencies}{13}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Folder Structure}{13}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Files to Create}{13}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Classes to Create}{14}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Interfaces}{14}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Methods / Functions}{14}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Implementation Order}{14}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Integration Points}{14}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Testing}{15}{section.5.10}%
+\contentsline {section}{\numberline {5.11}Completion Criteria}{15}{section.5.11}%
+\contentsline {section}{\numberline {5.12}Next Phase}{15}{section.5.12}%
+\contentsline {chapter}{\numberline {6}Phase 5: Alice Agent Evolution}{16}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Objective}{16}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Dependencies}{16}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Folder Structure}{16}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Files to Create}{16}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Classes to Create}{17}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Interfaces}{17}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Methods / Functions}{17}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Implementation Order}{17}{section.6.8}%
+\contentsline {section}{\numberline {6.9}Integration Points}{17}{section.6.9}%
+\contentsline {section}{\numberline {6.10}Testing}{18}{section.6.10}%
+\contentsline {section}{\numberline {6.11}Completion Criteria}{18}{section.6.11}%
+\contentsline {section}{\numberline {6.12}Next Phase}{18}{section.6.12}%
+\contentsline {chapter}{\numberline {7}Phase 6: Bob Agent Evolution}{19}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Objective}{19}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Dependencies}{19}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Folder Structure}{19}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Files to Create}{19}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Classes to Create}{20}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Interfaces}{20}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Methods / Functions}{20}{section.7.7}%
+\contentsline {section}{\numberline {7.8}Implementation Order}{20}{section.7.8}%
+\contentsline {section}{\numberline {7.9}Integration Points}{20}{section.7.9}%
+\contentsline {section}{\numberline {7.10}Testing}{20}{section.7.10}%
+\contentsline {section}{\numberline {7.11}Completion Criteria}{21}{section.7.11}%
+\contentsline {section}{\numberline {7.12}Next Phase}{21}{section.7.12}%
+\contentsline {chapter}{\numberline {8}Phase 7: Eve Agent Evolution}{22}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Objective}{22}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Dependencies}{22}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Folder Structure}{22}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Files to Create}{22}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Classes to Create}{23}{section.8.5}%
+\contentsline {section}{\numberline {8.6}Interfaces}{23}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Methods / Functions}{23}{section.8.7}%
+\contentsline {section}{\numberline {8.8}Implementation Order}{23}{section.8.8}%
+\contentsline {section}{\numberline {8.9}Integration Points}{23}{section.8.9}%
+\contentsline {section}{\numberline {8.10}Testing}{23}{section.8.10}%
+\contentsline {section}{\numberline {8.11}Completion Criteria}{24}{section.8.11}%
+\contentsline {section}{\numberline {8.12}Next Phase}{24}{section.8.12}%
+\contentsline {chapter}{\numberline {9}Phase 8: Co-evolutionary System Integration}{25}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Objective}{25}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Dependencies}{25}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Folder Structure}{25}{section.9.3}%
+\contentsline {section}{\numberline {9.4}Files to Create}{25}{section.9.4}%
+\contentsline {section}{\numberline {9.5}Classes to Create}{26}{section.9.5}%
+\contentsline {section}{\numberline {9.6}Interfaces}{26}{section.9.6}%
+\contentsline {section}{\numberline {9.7}Methods / Functions}{26}{section.9.7}%
+\contentsline {section}{\numberline {9.8}Implementation Order}{26}{section.9.8}%
+\contentsline {section}{\numberline {9.9}Integration Points}{26}{section.9.9}%
+\contentsline {section}{\numberline {9.10}Testing}{26}{section.9.10}%
+\contentsline {section}{\numberline {9.11}Completion Criteria}{27}{section.9.11}%
+\contentsline {section}{\numberline {9.12}Next Phase}{27}{section.9.12}%
+\contentsline {chapter}{\numberline {10}Phase 9: Tournament Framework}{28}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Objective}{28}{section.10.1}%
+\contentsline {section}{\numberline {10.2}Dependencies}{28}{section.10.2}%
+\contentsline {section}{\numberline {10.3}Folder Structure}{28}{section.10.3}%
+\contentsline {section}{\numberline {10.4}Files to Create}{28}{section.10.4}%
+\contentsline {section}{\numberline {10.5}Classes to Create}{29}{section.10.5}%
+\contentsline {section}{\numberline {10.6}Interfaces}{29}{section.10.6}%
+\contentsline {section}{\numberline {10.7}Methods / Functions}{29}{section.10.7}%
+\contentsline {section}{\numberline {10.8}Implementation Order}{29}{section.10.8}%
+\contentsline {section}{\numberline {10.9}Integration Points}{29}{section.10.9}%
+\contentsline {section}{\numberline {10.10}Testing}{29}{section.10.10}%
+\contentsline {section}{\numberline {10.11}Completion Criteria}{30}{section.10.11}%
+\contentsline {section}{\numberline {10.12}Next Phase}{30}{section.10.12}%
+\contentsline {chapter}{\numberline {11}Phase 10: Security Evaluation Suite}{31}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Objective}{31}{section.11.1}%
+\contentsline {section}{\numberline {11.2}Dependencies}{31}{section.11.2}%
+\contentsline {section}{\numberline {11.3}Folder Structure}{31}{section.11.3}%
+\contentsline {section}{\numberline {11.4}Files to Create}{31}{section.11.4}%
+\contentsline {section}{\numberline {11.5}Classes to Create}{32}{section.11.5}%
+\contentsline {section}{\numberline {11.6}Interfaces}{32}{section.11.6}%
+\contentsline {section}{\numberline {11.7}Methods / Functions}{32}{section.11.7}%
+\contentsline {section}{\numberline {11.8}Implementation Order}{32}{section.11.8}%
+\contentsline {section}{\numberline {11.9}Integration Points}{32}{section.11.9}%
+\contentsline {section}{\numberline {11.10}Testing}{33}{section.11.10}%
+\contentsline {section}{\numberline {11.11}Completion Criteria}{33}{section.11.11}%
+\contentsline {section}{\numberline {11.12}Next Phase}{33}{section.11.12}%
+\contentsline {chapter}{\numberline {12}Phase 11: Visualization Dashboards and Analytics}{34}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Objective}{34}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Dependencies}{34}{section.12.2}%
+\contentsline {section}{\numberline {12.3}Folder Structure}{34}{section.12.3}%
+\contentsline {section}{\numberline {12.4}Files to Create}{34}{section.12.4}%
+\contentsline {section}{\numberline {12.5}Classes to Create}{35}{section.12.5}%
+\contentsline {section}{\numberline {12.6}Interfaces}{35}{section.12.6}%
+\contentsline {section}{\numberline {12.7}Methods / Functions}{35}{section.12.7}%
+\contentsline {section}{\numberline {12.8}Implementation Order}{35}{section.12.8}%
+\contentsline {section}{\numberline {12.9}Integration Points}{35}{section.12.9}%
+\contentsline {section}{\numberline {12.10}Testing}{35}{section.12.10}%
+\contentsline {section}{\numberline {12.11}Completion Criteria}{35}{section.12.11}%
+\contentsline {section}{\numberline {12.12}Next Phase}{36}{section.12.12}%
+\contentsline {chapter}{\numberline {13}Phase 12: Future Work Extensions}{37}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Objective}{37}{section.13.1}%
+\contentsline {section}{\numberline {13.2}Dependencies}{37}{section.13.2}%
+\contentsline {section}{\numberline {13.3}Folder Structure}{37}{section.13.3}%
+\contentsline {section}{\numberline {13.4}Files to Create}{37}{section.13.4}%
+\contentsline {section}{\numberline {13.5}Classes to Create}{38}{section.13.5}%
+\contentsline {section}{\numberline {13.6}Interfaces}{38}{section.13.6}%
+\contentsline {section}{\numberline {13.7}Methods / Functions}{38}{section.13.7}%
+\contentsline {section}{\numberline {13.8}Implementation Order}{38}{section.13.8}%
+\contentsline {section}{\numberline {13.9}Integration Points}{38}{section.13.9}%
+\contentsline {section}{\numberline {13.10}Testing}{39}{section.13.10}%
+\contentsline {section}{\numberline {13.11}Completion Criteria}{39}{section.13.11}%
+\contentsline {section}{\numberline {13.12}Next Phase}{39}{section.13.12}%
